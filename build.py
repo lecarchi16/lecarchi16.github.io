@@ -126,11 +126,37 @@ class Linker:
         return f"[{label}]({rel_href(page, hit['out'])})" if hit else label
 
 
+_META_RE = re.compile(r"AI 초안|자동 초안|사람 검증|사람 검토|그룹 \d+편 중")
+
+
+def strip_meta_quote(text):
+    """제목 바로 뒤 인용문에서 작업 메모 문장만 뺀다. 같은 인용문 안의 도입 문장은 남긴다."""
+    m = re.search(r"^#[^\n]*\n\n*((?:>[^\n]*\n)+)", text, re.M)
+    if not m:
+        return text
+    kept, dropping = [], False
+    for line in m.group(1).splitlines():
+        inner = line[1:].strip()
+        if _META_RE.search(inner):
+            dropping = True
+        elif dropping and not prev_ended:
+            pass  # 메모 문장이 다음 줄로 이어진 것
+        else:
+            dropping = False
+        if not dropping:
+            kept.append(line)
+        prev_ended = bool(re.search(r"[.!?。)]$|다\.?$", inner))
+    block = "".join(f"{k}\n" for k in kept)
+    return text[:m.start(1)] + block + text[m.end(1):]
+
+
 def publicize_md(page, linker):
     """frontmatter·안내 인용 제거, 공개 페이지 간 링크는 상대경로로, 그 밖은 글자만, 로컬 그림은 설명만."""
     text = core.strip_frontmatter(page["src"].read_text(encoding="utf-8"))
     if page["kind"] != "arch":
         text = core.strip_orientation_quote(text)
+    else:
+        text = strip_meta_quote(text)
 
     def md_link(m):
         bang, label, target = m.groups()
@@ -201,8 +227,10 @@ def public_head(title, depth, fields):
                 .replace("@BRAND@", SITE_BRAND).replace("@BRANDHREF@", f"{up}index.html")
                 .replace("@BREADCRUMB@", "").replace("@TOPNAV@", "")
                 .replace("@AXISNAV@", site_nav(depth, fields)))
-    page = page.replace('<a href="/" class="brandmark">CS Atlas</a>',
-                        f'<a href="{up}index.html" class="brandmark">{SITE_BRAND}</a>')
+    # Atlas 상단 띠(사이트명+전체 이동)는 공개 사이트에선 제목과 겹치기만 한다
+    page, n = re.subn(r'\s*<div class="topbar">[\s\S]*?</div>\n', "\n", page, count=1)
+    if not n:
+        raise SystemExit("Atlas HEAD의 topbar 구성이 바뀌었다 — build.py를 맞춰야 한다")
     return page.replace('"/static/', f'"{up}static/')
 
 
@@ -238,20 +266,62 @@ def field_body(page_tpl, name):
 
 
 INDEX_BODY = """
-<main style="max-width:900px">
-  <div class="rh2" id="{{arch_dir}}">{{arch_label}}</div><div class="rrule"></div>
-  {% for group in groups %}
-  <div class="eyebrow" style="margin-top:var(--sp-3)">{{group.label}}</div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:var(--sp-3)">
-    {% for t in group.topics %}<a href="{{arch_dir}}/{{t.stem|urlencode}}.html">{{t.name}}</a>{% endfor %}
+<style>
+.home { margin-top:var(--sp-5); }
+.home .rtwo { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.home .wide { grid-column:1 / -1; }
+.home .rbox h4 a { color:inherit; }
+.home .subfields { margin-top:var(--sp-3); }
+.home .subfields a.sf:hover { color:var(--fg); text-decoration:none; border-color:var(--line-2); }
+.home .start { margin-top:var(--sp-3); font-size:var(--fs-sm); }
+.toc { margin-top:var(--sp-7); }
+.toc details { border-top:1px solid var(--line); padding:var(--sp-3) 0; }
+.toc summary { cursor:pointer; font-weight:700; }
+.toc summary span { color:var(--sub); font-weight:400; margin-left:6px; }
+.toc .grp { margin-top:var(--sp-3); }
+.toc .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:4px; word-break:keep-all; }
+@media (max-width:920px) { .home .rtwo { grid-template-columns:minmax(0,1fr); } }
+</style>
+<main class="home">
+  <div class="rtwo">
+    <div class="rbox libcard wide" id="{{arch_dir}}">
+      <h4><a href="{{arch_dir}}/{{groups[0].topics[0].stem|urlencode}}.html">{{arch_label}}</a>
+        <span class="rchip">{{arch_n}}편</span></h4>
+      <div class="subfields">
+        {% for g in groups %}<a class="sf" href="{{arch_dir}}/{{g.topics[0].stem|urlencode}}.html">{{g.label}} {{g.topics|length}}</a>{% endfor %}
+      </div>
+      <div class="start"><a href="{{arch_dir}}/{{groups[0].topics[0].stem|urlencode}}.html">{{groups[0].topics[0].name}} →</a></div>
+    </div>
+    {% for f in fields %}
+    <div class="rbox libcard" id="{{f.fslug}}">
+      <h4><a href="{{f.fslug}}/index.html">{{f.label}}</a> <span class="rchip">{{f.notes|length}}편</span></h4>
+      <div class="subfields">
+        {% for n in f.notes[:8] %}<a class="sf" href="{{f.fslug}}/{{n.stem|urlencode}}.html">{{n.title}}</a>{% endfor %}
+        {% if f.notes|length > 8 %}<span class="sf">외 {{f.notes|length - 8}}편</span>{% endif %}
+      </div>
+      <div class="start"><a href="{{f.fslug}}/index.html">분야 개요 →</a></div>
+    </div>
+    {% endfor %}
   </div>
-  {% endfor %}
-  {% for f in fields %}
-  <div class="rh2" style="margin-top:var(--sp-6)" id="{{f.fslug}}"><a href="{{f.fslug}}/index.html">{{f.label}}</a></div><div class="rrule"></div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:var(--sp-3)">
-    {% for n in f.notes %}<a href="{{f.fslug}}/{{n.stem|urlencode}}.html">{% if n.num %}{{n.num}}. {% endif %}{{n.title}}</a>{% endfor %}
-  </div>
-  {% endfor %}
+
+  <section class="toc">
+    <div class="rh2">전체 노트</div>
+    <details>
+      <summary>{{arch_label}}<span>{{arch_n}}편</span></summary>
+      {% for g in groups %}
+      <div class="grp"><div class="eyebrow">{{g.label}}</div>
+        <div class="links">{% for t in g.topics %}<a href="{{arch_dir}}/{{t.stem|urlencode}}.html">{{t.name}}</a>{% endfor %}</div>
+      </div>
+      {% endfor %}
+    </details>
+    {% for f in fields %}
+    <details>
+      <summary>{{f.label}}<span>{{f.notes|length}}편</span></summary>
+      <div class="links grp"><a href="{{f.fslug}}/index.html">분야 개요</a>
+        {% for n in f.notes %}<a href="{{f.fslug}}/{{n.stem|urlencode}}.html">{% if n.num %}{{n.num}}. {% endif %}{{n.title}}</a>{% endfor %}</div>
+    </details>
+    {% endfor %}
+  </section>
 </main>
 </body></html>"""
 
@@ -259,13 +329,16 @@ INDEX_BODY = """
 def main():
     pages, fields = collect_pages()
     linker = Linker(pages)
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir()
+    # docs 자체는 남기고 안만 비운다 — 탐색기·셸이 폴더를 열어 두면 rmdir이 실패한다
+    OUT.mkdir(exist_ok=True)
+    for child in OUT.iterdir():
+        shutil.rmtree(child) if child.is_dir() else child.unlink()
     shutil.copytree(ATLAS / "static" / "vendor", OUT / "static" / "vendor")
 
     app = Flask(__name__)
-    groups = core.notes_groups()
+    # Atlas 내부 분류명은 공개 화면에 맞게 바꾼다
+    groups = [dict(g, label="기타" if g["label"].startswith("기타(") else g["label"])
+              for g in core.notes_groups()]
     tpl_arch = arch_body()
     tpl_field = field_body(cs_app.PAGE_FIELD, "PAGE_FIELD")
     tpl_fnote = field_body(cs_app.PAGE_FIELD_NOTE, "PAGE_FIELD_NOTE")
@@ -296,7 +369,8 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
         index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + INDEX_BODY,
-                                            groups=groups, fields=fields, arch_label=ARCH_LABEL, arch_dir=ARCH_DIR)
+                                            groups=groups, fields=fields, arch_label=ARCH_LABEL, arch_dir=ARCH_DIR,
+                                            arch_n=sum(len(g["topics"]) for g in groups))
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
