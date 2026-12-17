@@ -130,24 +130,24 @@ _META_RE = re.compile(r"AI 초안|자동 초안|사람 검증|사람 검토|그�
 
 
 def strip_meta_quote(text):
-    """제목 바로 뒤 인용문에서 작업 메모 문장만 뺀다. 같은 인용문 안의 도입 문장은 남긴다."""
-    m = re.search(r"^#[^\n]*\n\n*((?:>[^\n]*\n)+)", text, re.M)
-    if not m:
-        return text
-    kept, dropping = [], False
-    for line in m.group(1).splitlines():
+    """인용문 속 작업 메모 문장만 뺀다. 같은 인용문 안의 다른 문장과 코드블록은 그대로 둔다."""
+    out, dropping, prev_ended, in_code = [], False, True, False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+        if in_code or not line.startswith(">"):
+            out.append(line)
+            dropping, prev_ended = False, True
+            continue
         inner = line[1:].strip()
         if _META_RE.search(inner):
             dropping = True
-        elif dropping and not prev_ended:
-            pass  # 메모 문장이 다음 줄로 이어진 것
-        else:
+        elif not (dropping and not prev_ended):  # 메모 문장이 다음 줄로 이어진 경우만 계속 뺀다
             dropping = False
         if not dropping:
-            kept.append(line)
+            out.append(line)
         prev_ended = bool(re.search(r"[.!?。)]$|다\.?$", inner))
-    block = "".join(f"{k}\n" for k in kept)
-    return text[:m.start(1)] + block + text[m.end(1):]
+    return "\n".join(out)
 
 
 def publicize_md(page, linker):
