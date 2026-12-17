@@ -783,17 +783,17 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
       class="">02. 모델링</a></div><div><a href="03_Space_And_Transformations.html"
       class="">03. 공간과 변환</a></div><div><a href="04_Rotation_Representations.html"
       class="">04. 회전 표현</a></div><div><a href="05_Input_Assembly.html"
-      class="">05. Input Assembler — 입력 조립</a></div><div><a href="06_Vertex_Shader.html"
+      class="">05. Input Assembler — 입력 조립</a></div><div><a href="06-0_Vertex_Shader.html"
       class="">06. Vertex Shader</a></div><div><a href="06-1_Vertex_Processing.html"
       class="">06-1. Vertex Processing</a></div><div><a href="06-2_Projection.html"
       class="">06-2. Projection</a></div><div><a href="07_Tessellation.html"
       class="">07. Tessellation — Hull Shader·Tessellator·Domain Shader</a></div><div><a href="08_Geometry_Shader.html"
       class="">08. Geometry Shader와 Stream Output/Transform Feedback 분기</a></div><div><a href="09_Rasterization.html"
-      class="">09. Rasterizer — 래스터화</a></div><div><a href="10_Pixel_Shader.html"
+      class="">09. Rasterizer — 래스터화</a></div><div><a href="10-0_Pixel_Shader.html"
       class="">10. Pixel Shader</a></div><div><a href="10-1_Texturing.html"
       class="">10-1. Texture</a></div><div><a href="10-2_Lighting.html"
       class="">10-2. Lighting</a></div><div><a href="11_Output_Merging.html"
-      class="">11. Output Merger — 출력 병합</a></div><div><a href="12_Outside_The_Pipeline.html"
+      class="">11. Output Merger — 출력 병합</a></div><div><a href="12-0_Outside_The_Pipeline.html"
       class="">12. 파이프라인 밖</a></div><div><a href="12-1_Character_Animation.html"
       class="">12-1. 캐릭터 애니메이션</a></div><div><a href="12-2_Global_Illumination.html"
       class="">12-2. 전역 조명</a></div><div><a href="13_Mesh_Shader.html"
@@ -1237,7 +1237,7 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 
 (function(){
   const box = document.getElementById('notemd');
-  renderMdInto(box, "\n# 13. Mesh Shader (Mesh Shader)\n\n## \uac1c\uc694\n\n\uc99d\ud3ed(task)\u00b7\uba54\uc2dc \uc170\uc774\ub354\uac00 5\u20138\ub2e8\uc6d0\uc758 \uc785\ub825 \uc870\ub9bd\u00b7\uc815\uc810\u00b7\ud14c\uc140\ub808\uc774\uc158\u00b7\uc9c0\uc624\uba54\ud2b8\ub9ac \ub2e8\uacc4\ub97c \ud558\ub098\uc758 \uacc4\uc0b0\ud615 \ud615\uc0c1 \ub2e8\uacc4\ub85c \ub300\uccb4\ud55c\ub2e4. DirectX 12 Ultimate(2020)\uc5d0 \ub808\uc774\ud2b8\ub808\uc774\uc2f1\u00b7Variable Rate Shading\u00b7Sampler Feedback\uacfc \ud568\uaed8 \ub4e4\uc5b4\uac14\ub2e4.\n\n## \uad00\ub828 \ub2e8\uc6d0\n\n- [Input Assembler \u2014 \uc785\ub825 \uc870\ub9bd](05_Input_Assembly.html)\n- [Vertex Shader](06_Vertex_Shader.html)\n- [Tessellation \u2014 Hull Shader\u00b7Tessellator\u00b7Domain Shader](07_Tessellation.html)\n- [Geometry Shader\uc640 Stream Output/Transform Feedback \ubd84\uae30](08_Geometry_Shader.html)\n- [\uc131\ub2a5\uacfc \uac00\uc18d](27_Performance_And_Acceleration.html)\n");
+  renderMdInto(box, "\n# 13. Mesh Shader (Mesh Shader)\n\n## \uac1c\uc694\n\n\uc99d\ud3ed(task)\u00b7\uba54\uc2dc \uc170\uc774\ub354\uac00 5\u20138\ub2e8\uc6d0\uc758 \uc785\ub825 \uc870\ub9bd\u00b7\uc815\uc810\u00b7\ud14c\uc140\ub808\uc774\uc158\u00b7\uc9c0\uc624\uba54\ud2b8\ub9ac \ub2e8\uacc4\ub97c \ud558\ub098\uc758 \uacc4\uc0b0\ud615 \ud615\uc0c1 \ub2e8\uacc4\ub85c \ub300\uccb4\ud55c\ub2e4. DirectX 12 Ultimate(2020)\uc5d0 \ub808\uc774\ud2b8\ub808\uc774\uc2f1\u00b7Variable Rate Shading\u00b7Sampler Feedback\uacfc \ud568\uaed8 \ub4e4\uc5b4\uac14\ub2e4.\n\n## \uad00\ub828 \ub2e8\uc6d0\n\n- [Input Assembler \u2014 \uc785\ub825 \uc870\ub9bd](05_Input_Assembly.html)\n- [Vertex Shader](06-0_Vertex_Shader.html)\n- [Tessellation \u2014 Hull Shader\u00b7Tessellator\u00b7Domain Shader](07_Tessellation.html)\n- [Geometry Shader\uc640 Stream Output/Transform Feedback \ubd84\uae30](08_Geometry_Shader.html)\n- [\uc131\ub2a5\uacfc \uac00\uc18d](27_Performance_And_Acceleration.html)\n");
   const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
   const nav = document.getElementById('fieldnav');
   const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;

@@ -14,7 +14,7 @@ note: Claude 초안. 검수 필요 — 출처 원문 대조 안 됨.
 ## 관련 단원
 
 - [[05_Input_Assembly]]
-- [[06_Vertex_Shader]]
+- [[06-0_Vertex_Shader]]
 - [[07_Tessellation]]
 - [[08_Geometry_Shader]]
 - [[27_Performance_And_Acceleration]]

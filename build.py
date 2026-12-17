@@ -63,8 +63,10 @@ def collect_pages():
             raise SystemExit(f"Atlas에서 분야 {fslug}를 못 찾음")
         notes = []
         for n in core.flat_field_notes(item.get("notes", [])):
-            notes.append({"stem": n["stem"], "slug": n["slug"], "num": n.get("num"),
-                          "title": str(n["title"]).strip('"')})
+            title = str(n["title"]).strip('"')
+            if title == n["stem"]:  # frontmatter title이 없으면 Atlas는 파일명을 준다 — 본문 첫 제목을 쓴다
+                title = h1_title(lookup[n["slug"]], title)
+            notes.append({"stem": n["stem"], "slug": n["slug"], "num": n.get("num"), "title": title})
         for n in item.get("aux_notes", []):
             notes.append({"stem": n["stem"], "slug": n["slug"], "num": None,
                           "title": h1_title(lookup[n["slug"]], n["title"])})
