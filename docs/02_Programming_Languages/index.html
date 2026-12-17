@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로그래밍 언어 — 컴퓨터 시스템</title>
+<!-- 전부 로컬 static/vendor에서 서빙(2026-10-05, CDN 단일장애점 제거 — jsdelivr가 막히거나 느리면
+     이 페이지의 모든 수식·마크다운·다이어그램이 전부 날것으로 깨져 보이던 문제의 근본 원인이었다).
+     버전 올릴 땐 static/vendor/update_vendor.py 로 재다운로드. -->
+<script src="../static/vendor/marked.min.js"></script>
+<script src="../static/vendor/chart.min.js"></script>
+<script src="../static/vendor/mermaid.min.js"></script>
+<link rel="stylesheet" href="../static/vendor/katex/katex.min.css">
+<!-- defer를 걸면 본문 인라인 <script>의 renderMd()가 먼저 돌아 KaTeX가 없는 채로 지나간다(수식이 날것으로 남음).
+     marked·mermaid와 같이 동기 로드해서 렌더 시점에 반드시 존재하게 한다. -->
+<script src="../static/vendor/katex/katex.min.js"></script>
+<script src="../static/vendor/katex/auto-render.min.js"></script>
+<style>
+/* ============ DESIGN TOKENS (mockup 이식) ============
+   1) 타입 스케일 7단 고정  2) 간격 --sp-* 4px 배수
+   3) radius 카드10/내부6/알약999  4) accent=인터랙티브·현재상태만
+   5) 그림자 1종, hover는 border만 변화 */
+:root {
+  --fs-2xs: .72rem; --fs-xs: .8rem; --fs-sm: .87rem; --fs-md: .93rem;
+  --fs-lg: 1.1rem; --fs-xl: 1.35rem; --fs-num: 1.6rem;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-10: 40px;
+  --r-card: 10px; --r-in: 6px; --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(32,29,25,.04);
+  --bg:#f3f1ec; --card:#fdfcf9; --inset:#f6f4ef;
+  --fg:#211e19; --sub:#756f63; --line:#e3ded3; --line-2:#cfc8ba;
+  --accent:#8f231c; --accent-ink:#711711; --accent-soft:rgba(143,35,28,.07);
+  --c-arch:#8f231c; --c-ml:#3d5a99; --c-circ:#96650f;
+  --c-eda:#2f7a6b; --c-fpga:#7a4a78; --c-hpc:#5b6470;
+  --c-aiml:#3d7a5a; --c-sec:#a83a5c; --c-netdb:#2f6f8a; --c-plse:#8a6a2f; --c-robgfx:#6a5a9a;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#16181c; --card:#1e2126; --inset:#181b1f;
+  --fg:#e9e6df; --sub:#9b958a; --line:#2e323a; --line-2:#454b55;
+  --accent:#e0756b; --accent-ink:#eb9188; --accent-soft:rgba(224,117,107,.1);
+  --shadow-card:0 1px 2px rgba(0,0,0,.2);
+  --c-arch:#e0756b; --c-ml:#88a7e4; --c-circ:#d5a54a;
+  --c-eda:#63bcaa; --c-fpga:#bd8fbb; --c-hpc:#9ca7b5;
+  --c-aiml:#7fc0a0; --c-sec:#de8aa8; --c-netdb:#7fbcd6; --c-plse:#ccaa72; --c-robgfx:#a99fd6;
+} }
+
+
+:root[data-theme="dark"] {
+  --bg:#16181c; --card:#1e2126; --inset:#181b1f;
+  --fg:#e9e6df; --sub:#9b958a; --line:#2e323a; --line-2:#454b55;
+  --accent:#e0756b; --accent-ink:#eb9188; --accent-soft:rgba(224,117,107,.1);
+  --shadow-card:0 1px 2px rgba(0,0,0,.2);
+  --c-arch:#e0756b; --c-ml:#88a7e4; --c-circ:#d5a54a;
+  --c-eda:#63bcaa; --c-fpga:#bd8fbb; --c-hpc:#9ca7b5;
+  --c-aiml:#7fc0a0; --c-sec:#de8aa8; --c-netdb:#7fbcd6; --c-plse:#ccaa72; --c-robgfx:#a99fd6;
+}
+:root[data-theme="light"] {
+  --bg:#f3f1ec; --card:#fdfcf9; --inset:#f6f4ef;
+  --fg:#211e19; --sub:#756f63; --line:#e3ded3; --line-2:#cfc8ba;
+  --accent:#8f231c; --accent-ink:#711711; --accent-soft:rgba(143,35,28,.07);
+  --c-arch:#8f231c; --c-ml:#3d5a99; --c-circ:#96650f;
+  --c-eda:#2f7a6b; --c-fpga:#7a4a78; --c-hpc:#5b6470;
+  --c-aiml:#3d7a5a; --c-sec:#a83a5c; --c-netdb:#2f6f8a; --c-plse:#8a6a2f; --c-robgfx:#6a5a9a;
+}
+
+/* ============ BASE ============ */
+* { box-sizing:border-box; margin:0; }
+[id] { scroll-margin-top: calc(var(--hdr-h, 64px) + 62px); }  /* 고정 헤더+칩바 아래로 앵커 착지 */
+html { scroll-behavior:smooth; overflow-y:scroll; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body {
+  background:var(--bg); color:var(--fg);
+  font:15.5px/1.68 "Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  word-break:keep-all; text-wrap:pretty; font-feature-settings:"tnum";
+}
+/* overflow-wrap:break-word를 전역에 걸면 keep-all이 무력화돼 좁은 화면에서
+   "아키텍처"가 "아키텍/처"로, 두 자리 숫자가 "1/0"으로 음절·자릿수 단위로 깨진다.
+   URL·경로처럼 진짜 끊어야 하는 긴 토큰에만 국소적으로 적용한다. */
+.mono, code, pre { overflow-wrap:anywhere; }
+/* 카드 설명은 짧아 balance가 두 줄을 고르게 나눔 — 고아줄 방지 */
+.rbox > div, .libcard > div, .aitree .tcard p, .rdef, .rwhy { text-wrap:balance; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.mono { font-family:Consolas,"JetBrains Mono",monospace; font-size:.88em; }
+.wrap { max-width:1500px; margin:0 auto; padding:0 var(--sp-6) 80px; }
+
+/* ============ HEADER ============ */
+header {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; row-gap:2px;
+  padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-2);
+  position:sticky; top:0; z-index:20; background:var(--bg);
+}
+/* 전체 이동은 축 nav와 같은 줄에 두지 않는다 — 헤더 위 별도 띠로 분리 */
+header .topbar {
+  grid-column:1 / -1; grid-row:1; display:grid; grid-template-columns:auto minmax(0,1fr) repeat(5,auto);
+  align-items:center; gap:var(--sp-1); padding:var(--sp-2) 0; margin-bottom:var(--sp-2);
+  border-bottom:1px solid var(--line);
+}
+header .topbar a { font-size:var(--fs-2xs); font-weight:600; color:var(--sub); white-space:nowrap;
+  padding:3px 9px; border-radius:var(--r-pill); border:1px solid transparent; }
+header .topbar a:hover { color:var(--fg); background:var(--inset); text-decoration:none; }
+header .topbar a.on { color:var(--fg); border-color:var(--line-2); background:var(--card); }
+/* 사이트명은 링크지만 버튼이 아니다 — 공통 a 스타일(알약·패딩)을 되돌린다 */
+header .topbar a.brandmark { font-size:var(--fs-lg); font-weight:800; color:var(--fg);
+  letter-spacing:.025em; text-transform:uppercase;
+  padding:3px 0; margin-right:var(--sp-3); border:none; background:none; flex:none; }
+header .topbar a.brandmark:hover { color:var(--fg); background:none; }
+header .fieldnav { grid-column:1 / -1; min-width:0; display:flex; gap:2px; overflow-x:auto; white-space:nowrap;
+  scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+header .fieldnav a { flex:none; font-size:var(--fs-xs); padding:5px 9px; }
+header .fieldnav a.focus { color:var(--accent); }
+header .fieldnav .fieldgroup { flex:none; align-self:center; margin-left:var(--sp-2);
+  padding:0 var(--sp-2); border-left:1px solid var(--line-2); color:var(--sub);
+  font-size:var(--fs-2xs); font-weight:700; }
+header .fieldnav .fieldgroup:first-child { margin-left:0; padding-left:0; border-left:0; }
+header h1 { grid-column:1; grid-row:2; }
+header .sub { grid-column:1; grid-row:3; }
+header .sitenav { grid-column:2; grid-row:2 / span 2; }
+header h1 { font-size:var(--fs-xl); font-weight:800; letter-spacing:-.015em; }
+header h1 a { color:inherit; } header h1 a:hover { text-decoration:none; }
+header h1 .crumb { display:block; margin-bottom:3px; color:var(--sub);
+  font-size:var(--fs-xs); font-weight:600; letter-spacing:0; }
+header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
+header .sub { color:var(--sub); font-size:var(--fs-sm); }
+.sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
+.sitenav a {
+  font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
+  border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
+}
+.sitenav a:hover { color:var(--fg); border-color:var(--line-2); text-decoration:none; }
+.sitenav a.on { background:var(--fg); color:var(--bg); }
+.sitenav .navlbl { font-size:var(--fs-2xs); letter-spacing:.06em; color:var(--sub); font-weight:700;
+  padding:0 2px 0 var(--sp-2); border-left:1px solid var(--line-2); margin-left:var(--sp-1); align-self:center; }
+@media (max-width:820px) { .sitenav .navlbl { display:none; } }
+/* 좁은 화면: 축 nav가 제목 옆 한 줄에 안 들어가 헤더가 가로로 밀린다 — 아래 줄로 내리고 감싼다 */
+@media (max-width:620px) {
+  header { grid-template-columns:minmax(0,1fr); }
+  header .sitenav { grid-column:1; grid-row:auto; margin-left:0; flex-wrap:wrap;
+    justify-content:flex-start; margin-top:var(--sp-2); }
+  .sitenav a { padding:5px 11px; }
+}
+.themebtn { width:34px; height:34px; border-radius:var(--r-pill); border:1px solid var(--line);
+  background:var(--card); color:var(--fg); font-size:15px; cursor:pointer; margin-left:var(--sp-2);
+  display:flex; align-items:center; justify-content:center; }
+.themebtn:hover { border-color:var(--line-2); }
+
+.eyebrow {
+  font-size:var(--fs-2xs); font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--sub); margin:var(--sp-8) 0 var(--sp-3);
+}
+
+/* ============ 홈 타일 ============ */
+.tiles {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:var(--sp-3); margin:var(--sp-6) 0 var(--sp-2);
+}
+.tile {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-card); padding:var(--sp-4) var(--sp-5); box-shadow:var(--shadow-card);
+}
+.tile b { display:block; font-size:var(--fs-num); font-weight:700; letter-spacing:-.015em; line-height:1.25; }
+.tile b.now { color:var(--accent); }
+.tile span { color:var(--sub); font-size:var(--fs-sm); }
+
+/* ============ 레이아웃 ============ */
+.cols { display:grid; grid-template-columns:224px minmax(0,1160px); gap:var(--sp-10); padding-top:var(--sp-5); }
+/* 1fr은 grid item min-width:auto(=내용 최소폭)까지만 줄어든다 — 표·SVG처럼
+   안 줄어드는 내용이 있으면 트랙이 그 폭까지 부풀어 페이지 전체가 가로로 밀린다.
+   minmax(0,1fr)로 진짜 0까지 줄어들게 해야 내부 요소의 자체 스크롤(overflow-x:auto)이 작동한다. */
+@media (max-width:920px) { .cols { grid-template-columns:minmax(0,1fr); gap:var(--sp-5); } }
+/* 트랙을 minmax(0,1fr)로 줄여도 grid item 자신의 min-width:auto는 그 안의 SVG·표 같은
+   교체 요소의 min-content(예: viewBox 800px)를 그대로 물려받아 트랙을 다시 부풀린다.
+   .cols의 직계 아이템(.side·main)에 min-width:0을 줘야 진짜로 뷰포트까지 줄어든다. */
+.cols > .side, .cols > main { min-width:0; }
+.side { align-self:start; padding:var(--sp-2) var(--sp-1) var(--sp-5) 0; }
+.side .eyebrow:first-child { margin-top:var(--sp-2); }
+nav.weeks a {
+  display:block; padding:5px var(--sp-3); border-radius:var(--r-in);
+  color:var(--fg); font-size:var(--fs-sm);
+}
+nav.weeks a:hover { background:var(--line); color:var(--fg); text-decoration:none; }
+nav.weeks a.now { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+nav.weeks a.prog { color:var(--sub); font-style:normal; }
+nav.weeks a.prog::before { content:"◌ "; color:var(--accent); }
+.linkgroup div { padding:3px var(--sp-3) 3px 0; font-size:var(--fs-sm); }
+.linkgroup b { font-weight:600; }
+.linkgroup .grouphead { font-weight:400; color:var(--fg); }
+.linkgroup a.now { background:var(--accent-soft); color:var(--accent); font-weight:600; border-radius:var(--r-in); padding:2px 6px; margin-left:-6px; }
+.linkgroup .subnote { padding-left:var(--sp-4); }
+details.sidelinks { margin-top:var(--sp-5); }
+details.sidelinks summary {
+  cursor:pointer; font-size:var(--fs-2xs); font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--sub); padding:var(--sp-1) 0; list-style:none;
+}
+details.sidelinks summary::after { content:" ▾"; font-size:.9em; }
+details[open].sidelinks summary::after { content:" ▴"; }
+details.sidelinks summary:hover { color:var(--fg); }
+
+/* ============ 칩 목차 ============ */
+.pagenav {
+  position:sticky; top:var(--hdr-h, 0px); z-index:5; display:flex; flex-wrap:wrap; gap:var(--sp-1);
+  background:var(--bg); padding:var(--sp-3) 0; margin-bottom:var(--sp-4);
+  border-bottom:1px solid var(--line);
+}
+.pagenav a {
+  font-size:var(--fs-xs); font-weight:600; color:var(--sub);
+  border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:4px var(--sp-3); background:var(--card);
+}
+.pagenav a:hover { color:var(--fg); border-color:var(--line-2); text-decoration:none; }
+.pagenav a .n { color:var(--accent); margin-left:3px; font-feature-settings:"tnum"; }
+.daybar {
+  position:sticky; top:var(--hdr-h, 0px); z-index:5; background:var(--bg);
+  padding:var(--sp-3) 0; margin-bottom:var(--sp-4); border-bottom:1px solid var(--line);
+}
+.daybar-lbl { font-size:var(--fs-2xs); color:var(--sub); margin-bottom:var(--sp-2); }
+.daytabs { display:flex; flex-wrap:wrap; gap:var(--sp-1); }
+.daytab {
+  font-size:var(--fs-xs); font-weight:600; color:var(--sub); cursor:pointer;
+  border:1px solid var(--line); border-radius:var(--r-pill); padding:4px var(--sp-3);
+  background:var(--card); font-feature-settings:"tnum";
+}
+.daytab:hover { color:var(--fg); border-color:var(--line-2); }
+.daytab.on { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+
+/* ============ 섹션 제목 ============ */
+.sectitle {
+  font-size:var(--fs-xl); font-weight:700; letter-spacing:-.015em;
+  margin:var(--sp-10) 0 var(--sp-4); padding-left:0; border-left:none;
+}
+.sec:first-child .sectitle { margin-top:var(--sp-2); }
+.sectitle .cnt { font-size:var(--fs-sm); font-weight:600; color:var(--sub); margin-left:var(--sp-2); }
+
+/* ============ 마크다운 박스 ============ */
+.mdbox {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-6) var(--sp-7); box-shadow:var(--shadow-card); overflow-x:auto;
+}
+.mdbox > :first-child { margin-top:0; } /* h2/h3의 margin-top이 박스 패딩 위에 또 쌓여 윗공간이 빈 것처럼 보이는 문제 */
+.mdbox p { margin-bottom:.5em; } .mdbox p:last-child { margin-bottom:0; }
+.mdbox p, .mdbox li { line-height:1.68; text-wrap:pretty; }
+.mdbox ul { padding-left:1.3em; margin-bottom:.6em; }
+.mdbox strong { color:inherit; font-weight:700; }
+.mdbox h1 { font-size:var(--fs-xl); letter-spacing:-.015em; margin-bottom:.6em; text-wrap:balance; }
+.mdbox h2 { font-size:var(--fs-lg); margin:1.5em 0 .5em; padding-bottom:6px; border-bottom:1px solid var(--line); }
+.mdbox h3 { font-size:var(--fs-md); font-weight:700; margin:1.2em 0 .35em; }
+.mdbox blockquote { border-left:2px solid var(--line-2); padding-left:var(--sp-4); color:var(--sub); margin:.7em 0; }
+/* KaTeX 수식 — 본문 크기에 맞추고 긴 수식은 가로 스크롤(줄 깨짐 방지). */
+.mdbox .katex { font-size:1.04em; }
+.mdbox .katex-display { margin:.7em 0; overflow-x:auto; overflow-y:hidden; padding-bottom:2px; }
+/* 강의 도식. 원본이 투명배경·검은 글씨라 다크모드에서 안 보이므로 흰 판을 깐다.
+   8배 렌더 PNG라 본문 폭(width:100%)으로 늘려도 선명하다. */
+.mdbox img { display:block; width:100%; height:auto; margin:1em auto;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; }
+/* marked가 만드는 <pre><code>에는 .mono 클래스가 안 붙어 브라우저 기본 monospace로 떨어진다.
+   그러면 글자가 얇고 작아 픽셀처럼 보인다 — 코드블록 스타일을 여기서 직접 준다. */
+.mdbox pre { background:var(--inset); border:1px solid var(--line); border-radius:var(--r-in);
+  padding:var(--sp-4); margin:.9em 0; overflow-x:auto; }
+.mdbox pre code { font-family:Consolas,"D2Coding","JetBrains Mono",ui-monospace,monospace;
+  font-size:.92em; line-height:1.62; color:var(--fg); background:none; border:0; padding:0;
+  -webkit-font-smoothing:antialiased; }
+.mdbox :not(pre) > code { font-family:Consolas,"D2Coding",ui-monospace,monospace; font-size:.9em;
+  background:var(--inset); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+/* table-layout:auto + width:100%면 폭이 부족할 때 각 열을 필요한 만큼만(min-content까지) 줄이고
+   가장 긴 열이 줄바꿈을 떠안는다 — fixed로 균등 배분하면 짧은 열(계열·폭·ROB)에 빈 여백이 남는데,
+   auto는 그 여백을 없애고 전부 서술형 열로 몰아준다. 폭 지정 없이 이것만으로 스크롤도 안 생긴다. */
+.mdbox table { table-layout:auto; width:100%; border-collapse:collapse; margin:.8em 0; font-size:var(--fs-sm); }
+.mdbox th, .mdbox td { border:1px solid var(--line); padding:6px var(--sp-3); text-align:left;
+  overflow-wrap:break-word; }
+.mdbox th { background:var(--inset); font-weight:600; }
+.mdbox .mermaid { display:flex; justify-content:center; margin:var(--sp-4) 0; overflow-x:auto; padding-top:var(--sp-2); }
+.mdbox .mermaid svg { overflow:visible; max-width:100%; height:auto; }
+.mdbox figure { margin:16px 0; width:100%; }
+.mdbox figure svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.mdbox figure svg text { font-family:inherit; }
+
+/* ============ 논문 카드 ============ */
+.papers { display:flex; flex-direction:column; gap:var(--sp-4); }
+.pcard {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-6) var(--sp-7) var(--sp-5);
+  display:flex; flex-direction:column; gap:var(--sp-3);
+  box-shadow:var(--shadow-card); transition:border-color .15s;
+}
+.pcard:hover { border-color:var(--line-2); }
+.phead { display:flex; gap:var(--sp-3); align-items:baseline; }
+.pnum {
+  flex:none; font-size:var(--fs-lg); font-weight:800;
+  color:var(--sub); font-feature-settings:"tnum"; min-width:1.4em;
+}
+.phead h3 { font-size:var(--fs-lg); font-weight:700; line-height:1.45; letter-spacing:-.015em; }
+.pmeta { font-size:var(--fs-sm); color:var(--sub); margin-left:calc(1.4em + var(--sp-3)); margin-top:calc(-1 * var(--sp-2)); }
+
+/* 문제·해법·결과 3칸. 균등 3등분이면 한글 문장이 좁은 칸에서 서너 줄로 쪼개져,
+   폭이 모자라면 칸 수를 줄여 가로로 눕힌다 */
+.flow {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0;
+  background:var(--inset); border:1px solid var(--line); border-radius:var(--r-in);
+  padding:var(--sp-1);
+}
+.fstep { min-width:0; background:none; border:none; padding:var(--sp-2) var(--sp-4);
+  font-size:var(--fs-sm); line-height:1.6; word-break:keep-all; text-wrap:pretty; }
+.fstep + .farr + .fstep { border-left:1px solid var(--line); }
+.fstep i {
+  display:block; font-style:normal; font-weight:700; color:var(--sub);
+  font-size:var(--fs-2xs); letter-spacing:.08em; margin-bottom:2px;
+}
+.farr { display:none; }
+/* 3칸을 유지할 만큼 넓지 않으면 2+1로 어정쩡하게 떨어뜨리지 말고 통째로 세로 */
+@media (max-width:1240px) {
+  .flow { grid-template-columns:minmax(0,1fr); }
+  .fstep + .farr + .fstep { border-left:none; border-top:1px solid var(--line); }
+}
+
+.psum { font-size:1rem; line-height:1.7; text-wrap:pretty; }
+
+.why {
+  font-size:var(--fs-md); background:var(--accent-soft);
+  border-radius:var(--r-in); padding:var(--sp-3) var(--sp-4); line-height:1.6;
+}
+.why b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.08em; margin-right:var(--sp-2); text-transform:uppercase; vertical-align:1px; }
+.bthru {
+  font-size:var(--fs-sm); background:var(--accent-soft); border:1px solid var(--accent);
+  border-radius:var(--r-in); padding:var(--sp-2) var(--sp-4); line-height:1.6;
+}
+.bthru b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.06em; margin-right:var(--sp-2); }
+.ptool {
+  font-size:var(--fs-sm); color:var(--sub); background:var(--inset); border:1px solid var(--line);
+  border-radius:var(--r-in); padding:var(--sp-2) var(--sp-4); line-height:1.55;
+}
+.ptool b { color:var(--fg); font-size:var(--fs-2xs); letter-spacing:.06em; margin-right:var(--sp-2); }
+.pfilter {
+  display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2);
+  margin-bottom:var(--sp-4); padding:var(--sp-2) var(--sp-3);
+  background:var(--inset); border:1px solid var(--line); border-radius:var(--r-in);
+}
+.pfilter button {
+  font:inherit; font-size:var(--fs-xs); font-weight:600; color:var(--sub);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:4px var(--sp-3); cursor:pointer; white-space:nowrap;
+}
+.pfilter button:hover { color:var(--fg); border-color:var(--line-2); }
+.pfilter button.on { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.pfilter input[type=search] {
+  flex:1; min-width:160px; font:inherit; font-size:var(--fs-xs); color:var(--fg);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:5px var(--sp-3); outline:none;
+}
+.pfilter input[type=search]:focus { border-color:var(--accent); }
+.pfilter .pfstat { font-size:var(--fs-2xs); color:var(--sub); margin-left:auto; font-feature-settings:"tnum"; }
+.pcard[hidden] { display:none; }
+
+.airev {
+  position:relative; background:var(--inset); border:1px solid var(--line);
+  border-radius:var(--r-in); padding:var(--sp-4) var(--sp-4) var(--sp-3);
+  margin-top:var(--sp-2); font-size:var(--fs-md); line-height:1.7;
+}
+.airev .rtag {
+  position:absolute; top:-9px; left:var(--sp-3);
+  background:var(--fg); color:var(--bg);
+  font-size:var(--fs-2xs); font-weight:700; letter-spacing:.08em;
+  border-radius:var(--r-pill); padding:1px 10px;
+}
+.airev p { margin:2px 0 var(--sp-2); text-wrap:pretty; }
+.pmmd { display:flex; justify-content:center; overflow-x:auto; padding:var(--sp-2) 0 var(--sp-1); border-top:1px dashed var(--line-2); margin-top:var(--sp-2); }
+.pmmd figure { margin:0; width:100%; }
+.pmmd svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.pmmd svg text { font-family:inherit; }
+.figcap { display:block; text-align:center; margin-top:var(--sp-2); font-size:var(--fs-2xs); color:var(--sub); }
+.wikibroken { color:#b23b3b; border-bottom:1px dashed #b23b3b; cursor:help; }
+.wikibroken::after { content:" ⚠"; font-size:.85em; }
+/* 신뢰상태 라벨 — 검증된 기초와 미검증 항목을 같은 위계로 안 보이게(P1 요구사항).
+   .rchip 베이스 재사용, 상태별로 색만 다르게. 주장 바로 옆에 인라인으로 붙이는 용도. */
+.trust { font-size:var(--fs-2xs); padding:1px 8px; border-radius:var(--r-pill); font-weight:600;
+  border:1px solid var(--line-2); color:var(--sub); background:var(--inset); white-space:nowrap; }
+.trust-base { color:#2f7a4f; border-color:#2f7a4f; background:rgba(47,122,79,.08); }      /* 검증된 기초 원리 */
+.trust-paper { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); } /* 특정 논문 주장 */
+.trust-product { color:#8a6a2f; border-color:#8a6a2f; background:rgba(138,106,47,.08); } /* 제품·산업 사례 */
+.trust-trend { color:#2f6f8a; border-color:#2f6f8a; background:rgba(47,111,138,.08); }   /* 최신 연구 동향 */
+.trust-unverified { color:#b23b3b; border-color:#b23b3b; background:rgba(178,59,59,.08); } /* 미검증 */
+
+.rev { display:flex; gap:var(--sp-1); align-items:center; margin-top:var(--sp-1); }
+.rstat {
+  font:inherit; font-size:var(--fs-xs); font-weight:600; padding:3px var(--sp-3);
+  cursor:pointer; border:1px solid var(--line); border-radius:var(--r-pill);
+  background:none; color:var(--sub);
+}
+.rstat:hover { color:var(--fg); border-color:var(--line-2); }
+.rstat.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.rstat:disabled { opacity:.55; cursor:default; }
+.rsave { font-size:var(--fs-2xs); color:var(--sub); margin-left:2px; }
+
+/* ============ 홈 카드 ============ */
+.homegrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-3); }
+.homecard {
+  display:block; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-card); padding:var(--sp-5) var(--sp-6);
+  color:var(--fg); box-shadow:var(--shadow-card); transition:border-color .15s;
+}
+a.homecard:hover { border-color:var(--line-2); text-decoration:none; }
+.homecard .eyebrow { margin:0 0 var(--sp-2); }
+.homecard p { font-size:var(--fs-md); line-height:1.65; margin-bottom:var(--sp-2); }
+.homecard .go { color:var(--accent); font-weight:600; font-size:var(--fs-sm); }
+/* 홈 카드 = 판단용 요약. 흐름 제목만 줄 단위로 세우고 본문은 다이제스트에 맡긴다 */
+.hpts { list-style:none; margin:0 0 var(--sp-2); padding:0; }
+.hpts li { position:relative; padding-left:14px; margin:7px 0; font-size:var(--fs-sm);
+  line-height:1.6; word-break:keep-all; }
+.hpts li::before { content:"·"; position:absolute; left:3px; color:var(--sub); font-weight:700; }
+.hval { color:var(--sub); font-size:var(--fs-xs); line-height:1.6; word-break:keep-all;
+  margin-bottom:var(--sp-2); }
+/* 데이터 신선도 줄 — 타일 아래 한 줄, 오래된 항목만 경고색 */
+.freshline { display:flex; flex-wrap:wrap; gap:6px 18px; margin:var(--sp-2) 0 var(--sp-3);
+  font-size:var(--fs-2xs); color:var(--sub); }
+.freshline .fitem { white-space:nowrap; }
+.freshline .fitem b { font-weight:600; color:var(--sub); margin-right:4px; }
+.freshline .fitem.stale { color:var(--accent); }
+.freshline .fitem.stale b { color:inherit; }
+/* 지금 읽을 것 — 제목 한 줄 + 이유 한 줄 */
+.rnrow { padding:7px 0; border-top:1px solid var(--line); word-break:keep-all; }
+.rnrow:first-of-type { border-top:none; padding-top:0; }
+.rnwhy { color:var(--sub); font-size:var(--fs-sm); line-height:1.6; margin-top:2px; }
+.chip {
+  display:inline-block; font-size:var(--fs-2xs); font-weight:600; line-height:1.4;
+  border-radius:var(--r-in); padding:2px var(--sp-2);
+  color:var(--c); background:color-mix(in srgb, var(--c) 10%, transparent);
+  border:1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.confrow { display:flex; gap:var(--sp-2); align-items:baseline; padding:var(--sp-1) 0; font-size:var(--fs-sm); flex-wrap:wrap; }
+.note { color:var(--sub); font-size:var(--fs-sm); margin-top:var(--sp-4); }
+
+/* ============ 학회 지도 (목업 미포함 — 토큰 원칙 적용) ============ */
+/* 12칸 고정이면 좁은 화면에서 가로 스크롤이 생기고, 그 전에 칩 글자가 음절 단위로 깨진다.
+   칸 최소폭을 주고 모자라면 다음 줄로 접는다 — 월 순서는 좌→우로 그대로 읽힌다 */
+.timeline {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)); gap:var(--sp-1);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-4) var(--sp-3); box-shadow:var(--shadow-card);
+}
+.mcell { min-width:0; border-radius:var(--r-in); padding:var(--sp-2) var(--sp-1); }
+.mcell.now { background:var(--accent-soft); }
+.mcell .mname { font-size:var(--fs-2xs); font-weight:700; letter-spacing:.08em; color:var(--sub); text-align:center; margin-bottom:var(--sp-2); }
+.mcell.now .mname { color:var(--accent); }
+/* 학회명은 단어 중간에서 끊지 않는다 (USENIX Security → 두 줄) */
+.mcell .chip { display:block; text-align:center; margin-bottom:var(--sp-1);
+  overflow-wrap:normal; word-break:keep-all; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(390px,1fr)); gap:var(--sp-3); }
+.cluster {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-5) var(--sp-6); border-top:3px solid var(--c); box-shadow:var(--shadow-card);
+}
+.cluster h3 { font-size:var(--fs-lg); font-weight:700; letter-spacing:-.015em; }
+.cluster .side2, .cluster .side { position:static; max-height:none; overflow:visible; padding:0;
+  font-size:var(--fs-2xs); font-weight:700; color:var(--c); text-transform:uppercase;
+  letter-spacing:.08em; margin-left:var(--sp-2); }
+.cluster .why { background:none; border:none; padding:0; font-size:var(--fs-sm); color:var(--sub);
+  margin:var(--sp-2) 0 var(--sp-3); line-height:1.6; }
+.cluster table { width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+.cluster td { padding:6px var(--sp-1); border:none; border-top:1px solid var(--line); vertical-align:top; line-height:1.5; }
+.cluster td.d { color:var(--sub); font-feature-settings:"tnum"; }
+.cluster td.crole { border-top:none; padding-top:0; padding-bottom:8px; color:var(--sub);
+  font-size:var(--fs-2xs); line-height:1.45; word-break:keep-all; }
+.rchip.tier-0 { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.rchip.tier-1 { color:var(--fg); }
+.rchip.tier-2 { color:var(--sub); }
+
+/* ============ 동향 지도 보드 ============ */
+.tmap { display:flex; flex-direction:column; gap:var(--sp-2); }
+.trow { display:grid; grid-template-columns:136px minmax(0,1fr); gap:var(--sp-4);
+  background:var(--inset); border:1px solid var(--line); border-left:3px solid var(--c, var(--line-2));
+  border-radius:var(--r-in); padding:var(--sp-3) var(--sp-4); }
+@media (max-width:640px) { .trow { grid-template-columns:minmax(0,1fr); gap:var(--sp-1); } }
+.taxis { font-size:var(--fs-2xs); font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sub); padding-top:4px; line-height:1.5; }
+.tlist .titem { font-size:var(--fs-md); line-height:1.65; padding:2px 0; color:var(--sub); }
+.tlist .titem b { color:var(--fg); font-weight:700; }
+.tcross { margin-top:var(--sp-3); font-size:var(--fs-sm); color:var(--sub); line-height:1.6; }
+.tcross b { color:var(--fg); font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase; margin-right:var(--sp-2); }
+
+/* ============ 상반기 타임라인 ============ */
+.tline { display:flex; flex-direction:column; }
+.tlrow { display:grid; grid-template-columns:72px minmax(0,1fr); gap:var(--sp-4); padding:var(--sp-3) 0; }
+.tlrow + .tlrow { border-top:1px solid var(--line); }
+.tlm { font-size:var(--fs-lg); font-weight:800; color:var(--fg); }
+.tlbody div { font-size:var(--fs-md); line-height:1.65; padding:2px 0; }
+
+/* ============ 연구 레이더 ============ */
+.rhero { border-bottom:2px solid var(--fg); padding:var(--sp-5) 0 var(--sp-4); }
+.rhero h1 { font-size:var(--fs-xl); font-weight:800; letter-spacing:-.015em; margin-bottom:2px; }
+.rhero p { color:var(--sub); font-size:var(--fs-md); }
+/* KPI가 6칸이면 좁은 화면에서 한 줄에 다 못 들어가 페이지 전체가 가로로 밀린다 —
+   줄바꿈시키고 각 칸에 최소폭을 준다 (넓은 화면 모양은 그대로) */
+.rkpis { display:flex; flex-wrap:wrap; margin-top:var(--sp-4); border:1px solid var(--line); border-radius:var(--r-card);
+  overflow:hidden; background:var(--card); box-shadow:var(--shadow-card); }
+.rkpi { flex:1 1 145px; min-width:0; padding:var(--sp-3) var(--sp-4); border-right:1px solid var(--line); text-align:center; }
+@media (max-width:760px) { .rkpi { border-bottom:1px solid var(--line); } }
+.rkpi:last-child { border-right:none; }
+.rkpi b { display:block; font-size:var(--fs-num); font-weight:700; letter-spacing:-.02em; color:var(--fg); }
+.rkpi span { font-size:var(--fs-2xs); color:var(--sub); }
+a.rkpi { color:inherit; text-decoration:none; }
+a.rkpi:hover { background:var(--inset); }
+.rh2 { font-size:var(--fs-sm); letter-spacing:.1em; color:var(--accent); text-transform:uppercase;
+  margin:var(--sp-8) 0 var(--sp-2); font-weight:700; }
+.rrule { height:1px; background:var(--line); margin-bottom:var(--sp-4); }
+.rrow { background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  box-shadow:var(--shadow-card); padding:var(--sp-4) var(--sp-5); margin-bottom:var(--sp-2);
+  display:flex; gap:var(--sp-4); align-items:baseline; }
+.rrow .rn { flex:none; font-size:1.35rem; font-weight:800; color:var(--accent); width:26px; }
+.rrow h3 { font-size:1rem; font-weight:700; margin-bottom:3px; }
+.rrow .rwhy { font-size:var(--fs-sm); color:var(--sub); }
+.rrow .rfc { font-size:var(--fs-sm); margin-top:var(--sp-1); }
+.rrow .rfc b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.08em; margin-right:var(--sp-1); }
+.rdef { font-size:var(--fs-sm); color:var(--fg); margin-bottom:2px; }
+.rmat { display:flex; align-items:center; gap:var(--sp-2); margin:var(--sp-1) 0; }
+.rmatbar { width:120px; height:6px; border-radius:var(--r-pill); background:var(--inset); border:1px solid var(--line); overflow:hidden; }
+.rmatbar i { display:block; height:100%; background:var(--sub); }
+.rmat span { font-size:var(--fs-2xs); color:var(--sub); }
+.rmat span.warn { color:var(--accent); font-weight:600; }
+.rmat span.op { color:var(--c-eda); font-weight:600; }
+.rmat span.warn ~ * {}
+.rpapers { margin-top:var(--sp-2); font-size:var(--fs-sm); line-height:1.6; border-top:1px dashed var(--line); padding-top:var(--sp-2); }
+.rpapers b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.08em; margin-right:var(--sp-2); }
+.rpapers span { color:var(--sub); }
+.rchips { margin-top:var(--sp-2); display:flex; gap:var(--sp-2); flex-wrap:wrap; }
+a.libcard { display:block; color:var(--fg); }
+a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
+.libbar { height:6px; border-radius:var(--r-pill); background:var(--inset); border:1px solid var(--line);
+  overflow:hidden; margin:var(--sp-2) 0 var(--sp-1); }
+.libbar i { display:block; height:100%; background:var(--accent); opacity:.75; }
+/* md 위젯 */
+.wdg .wrow { display:flex; align-items:center; gap:12px; margin:8px 0; flex-wrap:wrap; }
+.wdg .wrow > span:first-child { min-width:120px; color:var(--sub); font-size:var(--fs-sm); word-break:keep-all; }
+.wdg input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
+.wdg .wout { margin-top:var(--sp-3); }
+.wdg .wout > b { font-size:var(--fs-lg); }
+.wdg .aitoggle { margin:0; }
+.wdg .kvfields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:12px 18px; margin:12px 0; }
+.wdg label { font-size:var(--fs-sm); color:var(--sub); }
+.wdg .kvfields label > span { display:block; margin-bottom:4px; }
+.wdg input[type=number], .wdg select { min-width:0; width:100%; padding:8px 10px; border:1px solid var(--line-2);
+  border-radius:6px; background:var(--card); color:var(--fg); font:inherit; }
+.wdg .wrow select { flex:1; }
+.wdg .kvresult { font-size:var(--fs-lg); color:var(--fg); }
+.wdg .kverror { color:var(--accent); }
+/* AI 기초 인터랙티브 */
+:root { --cmp:#2f8f70; --cmp-soft:#2f8f7026; --mem:#b5813a; --mem-soft:#b5813a26; }
+.aitoggle { display:inline-flex; background:var(--inset); border:1px solid var(--line-2);
+  border-radius:var(--r-pill); padding:3px; gap:2px; margin:0 0 14px; }
+.aitoggle button, .aiplay { border:0; background:transparent; color:var(--sub); font:inherit;
+  font-size:var(--fs-sm); padding:6px 16px; border-radius:var(--r-pill); cursor:pointer; word-break:keep-all; }
+.aitoggle button.on.cmp { background:var(--cmp-soft); color:var(--cmp); font-weight:600; }
+.aitoggle button.on.mem { background:var(--mem-soft); color:var(--mem); font-weight:600; }
+.aiplay { border:1px solid var(--line-2); background:var(--inset); margin:0 0 14px 10px; }
+.aiplay:hover { border-color:var(--mem); color:var(--fg); }
+.aibox { background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:var(--sp-4); box-shadow:var(--shadow-card); }
+.aibox svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.aibox svg text { font-family:inherit; }
+.aichips { display:flex; gap:var(--sp-2); flex-wrap:wrap; margin-top:var(--sp-3); }
+.aitree { display:flex; flex-direction:column; }
+.aitree .tnode { display:flex; gap:14px; }
+.aitree .trail { display:flex; flex-direction:column; align-items:center; width:16px; flex:none; }
+.aitree .trdot { width:11px; height:11px; border-radius:50%; margin-top:22px; flex:none; }
+.aitree .trline { width:2px; flex:1; background:var(--line-2); }
+.aitree a.tcard, .aitree div.tcard { flex:1; display:block; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-out); padding:14px 18px; margin-bottom:12px; color:var(--fg); }
+.aitree a.tcard:hover { border-color:var(--accent); text-decoration:none; background:var(--inset); }
+.aitree .tcard h4 { margin:0 0 3px; font-size:var(--fs-md); display:flex; align-items:center; gap:8px; }
+.aitree .tcard p { margin:0; color:var(--sub); font-size:var(--fs-sm); line-height:1.55; }
+/* 지식 4층 — 층마다 하드웨어로 번역되는 지점 */
+.klayer { background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:16px 18px; margin-bottom:10px; box-shadow:var(--shadow-card); }
+.klayer > h4 { margin:0 0 10px; font-size:var(--fs-md); display:flex; align-items:baseline;
+  gap:10px; flex-wrap:wrap; word-break:keep-all; }
+.klayer > h4 .knum { font-size:var(--fs-2xs); color:var(--sub); letter-spacing:.1em; flex:none; }
+.kgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+.kgrid > div { min-width:0; }
+.kgrid dt { font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sub); margin-bottom:5px; }
+.kgrid dd { margin:0; font-size:var(--fs-sm); line-height:1.65; word-break:keep-all; }
+.kgrid dd ul { margin:0; padding-left:1.15em; }
+.kgrid dd li { margin-bottom:3px; }
+.kdepth { border-left:2px solid var(--accent); padding-left:12px; }
+.kskip { background:var(--inset); border:1px dashed var(--line-2); border-radius:var(--r-out);
+  padding:14px 18px; font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; }
+/* 산업 밸류체인 — 왼쪽 층 선택 · 오른쪽 상세 */
+.vchain { display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:var(--sp-4);
+  align-items:start; }
+.vchain > * { min-width:0; }
+.vstack { display:flex; flex-direction:column; gap:5px; }
+.vstack button { font:inherit; text-align:left; cursor:pointer; width:100%;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:9px 13px; color:var(--fg); line-height:1.4; word-break:keep-all;
+  display:flex; align-items:center; gap:9px; }
+.vstack button:hover { border-color:var(--accent); background:var(--inset); }
+.vstack button.on { border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.vstack .vdot { width:9px; height:9px; border-radius:50%; flex:none; }
+.vstack .vname { min-width:0; font-size:var(--fs-sm); }
+.vpanel { background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:18px 20px; box-shadow:var(--shadow-card); }
+.vpanel h4 { margin:0 0 4px; font-size:var(--fs-lg); word-break:keep-all; }
+.vpanel .vlead { color:var(--sub); font-size:var(--fs-sm); line-height:1.6;
+  margin:0 0 14px; word-break:keep-all; }
+.vpanel dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:14px; margin:0; }
+.vpanel dl > div { min-width:0; }
+.vpanel dt { font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sub); margin-bottom:5px; }
+.vpanel dd { margin:0; font-size:var(--fs-sm); line-height:1.65; word-break:keep-all; }
+.vplayers { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.vplayers dl { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.vaxis { font-size:var(--fs-2xs); color:var(--sub); letter-spacing:.06em;
+  display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+.vaxis i { flex:1; height:1px; background:var(--line-2); }
+@media (max-width:760px) { .vchain { grid-template-columns:minmax(0,1fr); } }
+/* 도메인·문서 카드 제목. .rbox h4 기본값(대문자 변환·자간 확대·회색)은 짧은 라벨용이라
+   한글 제목·칩이 섞이면 cs.PL이 CS.PL로 바뀌고 노트 제목까지 전부 대문자가 된다 */
+.rbox.libcard h4 { text-transform:none; letter-spacing:-.01em; color:var(--fg);
+  font-size:var(--fs-lg); font-weight:700; display:flex; flex-wrap:wrap;
+  align-items:center; gap:6px; margin-bottom:0; word-break:keep-all; }
+/* 한글은 영어 제목 아래 보조 라벨로 */
+.dkr { font-size:var(--fs-sm); color:var(--sub); word-break:keep-all;
+  margin:1px 0 9px; letter-spacing:0; }
+.den { font-size:var(--fs-2xs); font-weight:400; color:var(--sub); }
+/* 세부 분야 — 산문 한 줄로 이어붙이면 아무데서나 접힌다. 칩으로 끊어 준다 */
+.subfields { display:flex; flex-wrap:wrap; gap:5px; margin-top:3px; }
+.sf { font-size:var(--fs-2xs); color:var(--sub); background:var(--inset); white-space:nowrap;
+  border:1px solid var(--line); border-radius:var(--r-pill); padding:2px 9px; letter-spacing:0;
+  text-transform:none; font-weight:400; }
+.libcard:hover .sf { border-color:var(--line-2); }
+/* 분야 축 — 학습(무엇을 쌓나)과 동향(이번 주 무엇이)을 한 줄에 */
+.fieldax { display:flex; flex-direction:column; gap:1px; }
+.fax { display:flex; align-items:center; gap:6px; min-width:0; }
+.fax .faname { flex:1; min-width:0; display:flex; align-items:baseline; gap:6px;
+  padding:4px 6px; border-radius:6px; color:var(--fg); font-size:var(--fs-sm); }
+.fax .faname:hover { background:var(--inset); text-decoration:none; }
+.fax .fanm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fax .facode { font-size:var(--fs-2xs); color:var(--sub); flex:none; }
+.fax .facnt { font-size:var(--fs-2xs); color:var(--sub); flex:none; margin-left:auto;
+  font-feature-settings:"tnum"; }
+.fax .fabasic { flex:none; font-size:var(--fs-2xs); color:var(--sub); padding:2px 7px;
+  border:1px solid var(--line); border-radius:var(--r-pill); white-space:nowrap; }
+.fax .fabasic:hover { color:var(--accent); border-color:var(--accent); text-decoration:none; }
+.cstabs { position:sticky; top:var(--hdr-h,64px); z-index:5; display:flex; gap:8px;
+  padding:14px 0 12px; margin-bottom:var(--sp-2); background:var(--bg); }
+.cstabs button { font:inherit; font-size:var(--fs-sm); padding:6px 18px; border-radius:var(--r-pill);
+  border:1px solid var(--line-2); background:var(--inset); color:var(--sub); cursor:pointer; word-break:keep-all; }
+.cstabs button.on { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
+.fitems { margin:var(--sp-2) 0; padding-left:18px; list-style:disc; }
+.fitems li { margin:3px 0; word-break:keep-all; }
+/* 표는 min-content 아래로 안 줄어든다 — 좁은 화면에서 페이지째 가로로 밀리지 않도록
+   표만 자기 상자 안에서 스크롤시킨다 */
+.tblwrap { overflow-x:auto; }
+.hm { width:100%; border-collapse:collapse; }
+.hm th, .hm td { padding:6px 10px; border-bottom:1px solid var(--line); text-align:center; word-break:keep-all; }
+.hm th { font-size:var(--fs-2xs); color:var(--sub); font-weight:600; }
+.hm td:first-child, .hm th:first-child { text-align:left; }
+.hm td.on { color:var(--accent); font-weight:700; }
+.covrow { display:flex; align-items:center; gap:8px; padding:3px 0; }
+.covrow > span:first-child { width:110px; color:var(--sub); font-size:var(--fs-2xs); word-break:keep-all; }
+.covrow .libbar { flex:1; margin:0; }
+.estnote { color:var(--sub); font-size:var(--fs-2xs); margin-top:var(--sp-2); }
+.rchip { display:inline-block; white-space:nowrap; vertical-align:middle; max-width:100%;
+  overflow:hidden; text-overflow:ellipsis; line-height:1.45;
+  font-size:var(--fs-2xs); padding:2px 10px; border-radius:var(--r-pill);
+  border:1px solid var(--line-2); color:var(--sub); background:var(--inset); }
+/* 레이더 필터·펼치기 — rchip 계열 재사용, 눌린 상태만 accent */
+.rfilters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:var(--sp-3); }
+.rflbl { font-size:var(--fs-2xs); font-weight:700; color:var(--sub); margin-left:var(--sp-2); }
+.rflbl:first-child { margin-left:0; }
+.rfbtn { font-size:var(--fs-2xs); padding:3px 11px; border-radius:var(--r-pill); cursor:pointer;
+  border:1px solid var(--line-2); color:var(--sub); background:var(--inset); }
+.rfbtn:hover { color:var(--fg); border-color:var(--fg); }
+.rfbtn.on { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.rfcount { font-size:var(--fs-2xs); color:var(--accent); font-weight:600; margin-left:auto; }
+.rmore { display:block; width:100%; margin:var(--sp-1) 0 var(--sp-3); padding:9px 0; cursor:pointer;
+  font-size:var(--fs-sm); font-weight:600; color:var(--accent); background:var(--card);
+  border:1px dashed var(--line-2); border-radius:var(--r-card); }
+.rmore:hover { border-color:var(--accent); }
+.rchip.hot { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.op { color:var(--sub); font-size:var(--fs-2xs); font-weight:500; }
+.tierdot { font-size:.72em; vertical-align:middle; }
+.tierdot.core { color:var(--accent); }
+.tierdot.focus { color:var(--mem); }
+.gendot { font-size:.82em; vertical-align:middle; margin-right:3px; }
+.gendot.gen-g { color:var(--accent); }
+.gendot.gen-h { color:var(--mem); }
+.gendot.gen-n { color:var(--sub); }
+.glance { display:flex; flex-direction:column; gap:var(--sp-2); }
+.glance .grow { display:flex; flex-direction:column; gap:1px; }
+.glance .gk { font-size:var(--fs-2xs); color:var(--sub); letter-spacing:.04em; }
+.glance .gv { font-size:var(--fs-sm); color:var(--fg); word-break:keep-all; line-height:1.45; }
+.rchip.tier-b { display:inline-block; }
+.rchip.tier-b.core { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.rchip.tier-b.focus { color:var(--mem); border-color:var(--mem); }
+.dday { color:var(--accent); font-feature-settings:"tnum"; }
+.dday.past { color:var(--sub); font-weight:500; }
+.dday.imminent { color:#d94a4a; font-weight:800; }
+.fname { font-size:var(--fs-md); font-weight:700; color:var(--fg); letter-spacing:-.01em; margin-bottom:var(--sp-2); word-break:keep-all; }
+.fname .faff { font-size:var(--fs-2xs); font-weight:500; color:var(--sub); }
+.pub { padding:var(--sp-2) 0; border-top:1px solid var(--line); }
+.pub:first-of-type { border-top:none; padding-top:0; }
+.pub .pubt { font-size:var(--fs-sm); line-height:1.5; color:var(--fg); word-break:keep-all; }
+.pub .pubt:hover { color:var(--accent); }
+.pub .pubm { font-size:var(--fs-2xs); color:var(--sub); margin-top:2px; font-feature-settings:"tnum"; }
+.ddlstrip { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:var(--sp-3) 0; }
+.ddlstrip a { font-size:var(--fs-xs); border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:4px var(--sp-3); background:var(--card); color:var(--fg); font-weight:600; }
+.ddlstrip a b { color:#d94a4a; }
+.rtwo { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:var(--sp-3); }
+.rbox { background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-4) var(--sp-5); box-shadow:var(--shadow-card); font-size:var(--fs-sm); }
+.rbox h4 { font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase; color:var(--sub); margin-bottom:var(--sp-2); }
+.rbox.archfocus { border-left:3px solid var(--accent); }
+.rbox.archfocus .eyebrow { margin:0 0 var(--sp-2); }
+.rbox li { margin-bottom:var(--sp-1); line-height:1.6; }
+.rbox ul { padding-left:1.2em; }
+
+/* ============ 나머지 목록 접이 ============ */
+.restbox { margin-top:var(--sp-7); }
+.restbox summary { cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--sub); padding:var(--sp-2) 0; }
+.restbox summary:hover { color:var(--fg); }
+.restbox .mdbox { margin-top:var(--sp-3); }
+@media (max-width:620px) {
+  .wrap { padding:0 var(--sp-4) 56px; }
+  header { position:relative; top:auto; }
+  header .topbar { display:flex; flex-wrap:wrap; gap:2px var(--sp-1); }
+  header .topbar .tspacer { display:none; }
+  header .topbar a.brandmark { margin-right:auto; }
+  header .fieldnav { flex:1 0 100%; margin-top:var(--sp-1); }
+  header .sitenav:has(> .themebtn:only-child) {
+    position:absolute; right:0; bottom:var(--sp-3); margin:0;
+  }
+  header:has(.sitenav > .themebtn:only-child) .sub { padding-right:48px; }
+  .cols { gap:var(--sp-3); padding-top:var(--sp-3); }
+  .cols > .side {
+    display:flex; align-items:center; gap:var(--sp-2); overflow-x:auto;
+    white-space:nowrap; padding:0 0 var(--sp-2); border-bottom:1px solid var(--line);
+    scrollbar-width:thin;
+  }
+  .cols > .side > .eyebrow { display:none; }
+  .cols > .side > .linkgroup, .cols > .side > nav.weeks {
+    display:flex; align-items:center; gap:var(--sp-1); flex:none;
+  }
+  .cols > .side .linkgroup div { padding:0; flex:none; }
+  .cols > .side .linkgroup a, .cols > .side nav.weeks a {
+    display:block; padding:5px var(--sp-2); border:1px solid var(--line);
+    border-radius:var(--r-pill); background:var(--card);
+  }
+  .cols > .side details.sidelinks { flex:none; margin:0; }
+  .homegrid, .grid, .kgrid, .vpanel dl, .vplayers dl {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+</style></head><body><div class="wrap">
+<header>
+  <h1><a href="../index.html">컴퓨터 시스템</a></h1>
+  <span class="sub">컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스</span>
+  <nav class="sitenav">
+    <a href="../01_Theory_of_Computation/index.html" data-m="/01_Theory_of_Computation/">계산 이론</a>
+    <a href="../02_Programming_Languages/index.html" data-m="/02_Programming_Languages/">프로그래밍 언어</a>
+    <a href="../03_Compilers/index.html" data-m="/03_Compilers/">컴파일러</a>
+    <a href="../index.html#04_Computer_Architecture" data-m="/04_Computer_Architecture/">컴퓨터 아키텍처</a>
+    <a href="../05_Computer_Graphics/index.html" data-m="/05_Computer_Graphics/">그래픽스</a>
+    <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
+  </nav>
+</header>
+<script>(function(){var p=location.pathname;
+document.querySelectorAll('.sitenav a[data-m], .topbar a[data-m]').forEach(function(a){
+  try{ if(new RegExp(a.dataset.m).test(p)) a.classList.add('on'); }catch(e){}
+});})();
+(function(){var h=document.querySelector('header');function s(){document.documentElement.style.setProperty('--hdr-h',h.offsetHeight+'px');}s();addEventListener('resize',s);})();
+(function(){var root=document.documentElement,b=document.getElementById('themeBtn');if(!b)return;
+var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
+function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
+apply(saved);
+b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
+<div class="cols"><div class="side">
+  
+  <div class="eyebrow">돌아가기</div>
+  <div class="linkgroup">
+    <div><a href="../index.html"><b>← 처음으로</b></a></div>
+  </div>
+  
+  
+  
+  <div class="eyebrow">이 분야 노트</div>
+  <div class="linkgroup">
+    <div><a href="00_Scala_Basics.html"
+      class="">00. Scala Basics</a></div><div><a href="01_Syntax_and_Syntactic_Sugar.html"
+      class="">01. Syntax and Syntactic Sugar</a></div><div><a href="02_Semantics.html"
+      class="">02. Semantics</a></div><div><a href="03_Names_and_Binding.html"
+      class="">03. Names and Binding</a></div><div><a href="04_Functions_and_Lambda_Calculus.html"
+      class="">04. Functions and Lambda Calculus</a></div><div><a href="05_State_and_Memory.html"
+      class="">05. State and Memory</a></div><div><a href="06_Memory_Management.html"
+      class="">06. Memory Management</a></div><div><a href="07_Evaluation_Strategies.html"
+      class="">07. Evaluation Strategies</a></div><div><a href="08_Control_and_Continuations.html"
+      class="">08. Control and Continuations</a></div><div><a href="09_Type_Systems.html"
+      class="">09. Type Systems</a></div><div><a href="10_Composite_Types.html"
+      class="">10. Composite Types</a></div><div><a href="11_Polymorphism_and_Subtyping.html"
+      class="">11. Polymorphism and Subtyping</a></div><div><a href="12_Type_Inference.html"
+      class="">12. Type Inference</a></div><div><a href="13_Advanced_Type_Systems.html"
+      class="">13. Advanced Type Systems</a></div><div><a href="14_Substructural_and_Resource_Types.html"
+      class="">14. Substructural and Resource Types</a></div><div><a href="15_Dependent_Types.html"
+      class="">15. Dependent Types</a></div><div><a href="16_Effects_and_Regions.html"
+      class="">16. Effects and Regions</a></div><div><a href="17_Modules_and_Data_Abstraction.html"
+      class="">17. Modules and Data Abstraction</a></div><div><a href="18_Execution_Models.html"
+      class="">18. 언어 실행모델 — 컴파일 vs 인터프리터 vs 바이트코드/VM</a></div><div><a href="19_Semantics_Flow.html"
+      class="">19. 언어 의미론의 흐름 — 언어에 기능을 하나씩 얹으면 무엇이 따라오나</a></div>
+  </div>
+  
+  
+  <div class="eyebrow">이 문서 목차</div>
+  <div class="linkgroup" id="fieldnav"></div>
+</div>
+<main>
+  <section class="rhero">
+    <h1>프로그래밍 언어</h1>
+  </section>
+  <div id="fieldmd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
+</main></div>
+<script>
+function protectMath(raw) {
+  const store = [];
+  const KEY = 'MB' + Math.random().toString(36).slice(2, 8);
+  const put = (s) => { store.push(s); return KEY + (store.length - 1) + KEY; };
+  const mathRe = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\\\n])+\$/g;
+  const codeRe = /```[\s\S]*?```|`[^`\n]*`/g;
+  let out = '', last = 0, m;
+  while ((m = codeRe.exec(raw))) {
+    out += raw.slice(last, m.index).replace(mathRe, put) + m[0];
+    last = codeRe.lastIndex;
+  }
+  out += raw.slice(last).replace(mathRe, put);
+  return { text: out, store, KEY };
+}
+function restoreMathNodes(el, store, KEY) {
+  if (!store.length) return;
+  const re = new RegExp(KEY + '(\\d+)' + KEY, 'g');
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const targets = [];
+  let n;
+  while ((n = walker.nextNode())) { if (n.nodeValue.indexOf(KEY) !== -1) targets.push(n); }
+  targets.forEach(node => {
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(node.nodeValue))) {
+      frag.appendChild(document.createTextNode(node.nodeValue.slice(last, m.index)));
+      frag.appendChild(document.createTextNode(store[+m[1]]));
+      last = re.lastIndex;
+    }
+    frag.appendChild(document.createTextNode(node.nodeValue.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+const strip = t => t.replace(/^---[\s\S]*?---\n/, '');
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad:false, theme: 'base', securityLevel:'loose',
+  themeVariables: {
+    fontFamily: "'Pretendard Variable',Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif",
+    fontSize: '13px',
+    primaryColor: dark ? '#242830' : '#faf8f4',
+    primaryTextColor: dark ? '#e8e5df' : '#221f1b',
+    primaryBorderColor: dark ? '#3a3f48' : '#d8d2c6',
+    lineColor: dark ? '#6b7280' : '#a29a8c',
+    edgeLabelBackground: dark ? '#1b1e23' : '#fbfaf7',
+    clusterBkg: 'transparent',
+  },
+  flowchart: { htmlLabels: true, useMaxWidth: true, nodeSpacing: 28, rankSpacing: 42, padding: 8, curve: 'basis' } });
+// marked(CommonMark)는 닫는 **가 문장부호 뒤·CJK 앞이면 flanking 규칙상 안 닫힘 → 제로폭공백 삽입으로 복구
+function cjkBold(s) { return s.replace(/([)\]}）】.,·:;!?])(\*\*?)(?=[가-힣])/g, '$1​$2'); }
+/* GFM 취소선 끄기 — 강의노트에 ~ 가 범위(1~3)·근사·수식으로 자주 나오는데 마크다운이 이를
+   취소선으로 렌더해 글이 지워진 것처럼 보인다. 이 사이트에서 취소선은 쓸 일이 없다. */
+marked.use({ tokenizer: { del() { return false; } } });
+/* marked 최신판은 heading id를 자동 생성 안 함(구버전 headerIds가 빠짐) — 허브 페이지에서
+   섹션으로 바로 스크롤하는 앵커 링크(#세미나 등)가 필요해서 직접 붙인다. 중복 제목은 -2, -3… */
+function slugifyHeadings(el) {
+  const seen = {};
+  el.querySelectorAll('h2, h3').forEach(h => {
+    let base = h.textContent.trim().replace(/\s+/g, '-');
+    seen[base] = (seen[base] || 0) + 1;
+    h.id = seen[base] > 1 ? `${base}-${seen[base]}` : base;
+  });
+}
+function hydrateWidgets(root) {
+  root.querySelectorAll('[data-widget="kvcalc"]').forEach(widget => {
+    if (widget.dataset.ready) return;
+    widget.classList.add('wdg', 'aibox');
+    widget.innerHTML = `
+      <h3>KV 캐시 용량 계산기</h3>
+      <label class="wrow"><span>모델 구조</span><select data-kv="model">
+        <option value="mha">MHA 예시 · 32층 / 32 KV 헤드</option>
+        <option value="gqa">GQA 예시 · 32층 / 8 KV 헤드</option>
+        <option value="large">큰 GQA 예시 · 80층 / 8 KV 헤드</option>
+        <option value="custom">직접 입력</option>
+      </select></label>
+      <div class="kvfields">
+        <label><span>층수</span><input data-kv="layers" type="number" min="1" max="1024" step="1" value="32" required></label>
+        <label><span>KV 헤드 수</span><input data-kv="heads" type="number" min="1" max="1024" step="1" value="32" required></label>
+        <label><span>헤드 차원</span><input data-kv="dim" type="number" min="1" max="4096" step="1" value="128" required></label>
+        <label><span>시퀀스 길이 · 토큰</span><input data-kv="tokens" type="number" min="1" max="10000000" step="1" value="4096" required></label>
+        <label><span>배치 크기</span><input data-kv="batch" type="number" min="1" max="1000000" step="1" value="1" required></label>
+        <label><span>메모리 용량 · GiB</span><input data-kv="memory" type="number" min="0.125" max="1048576" step="any" value="80" required></label>
+      </div>
+      <label class="wrow"><span>KV 정밀도</span><select data-kv="bytes">
+        <option value="2">FP16 / BF16 · 2바이트</option>
+        <option value="1">8-bit · 1바이트 (이론값)</option>
+        <option value="0.5">4-bit · 0.5바이트 (이론값)</option>
+      </select></label>
+      <div class="wout" aria-live="polite">
+        <div data-kv="result"><b class="kvresult" data-kv="total"></b>
+          <div class="estnote" data-kv="per-token"></div>
+          <div class="libbar"><i data-kv="bar"></i></div>
+          <div data-kv="ratio"></div>
+        </div>
+        <div class="kverror" data-kv="error"></div>
+      </div>
+      <p class="estnote" style="margin-top:12px">2(K·V) × 층수 × KV 헤드 수 × 헤드 차원 × 토큰 수 × 배치 × 원소 바이트</p>
+      <p class="estnote">요청마다 같은 시퀀스 길이를 가정한 KV 용량 추정입니다. 모델 가중치·활성값·양자화 메타데이터·단편화는 제외합니다. 1 GiB = 2³⁰바이트.</p>`;
+    const get = key => widget.querySelector('[data-kv="' + key + '"]');
+    const fields = ['layers', 'heads', 'dim', 'tokens', 'batch', 'memory'];
+    function update() {
+      const valid = fields.every(key => get(key).validity.valid && Number.isFinite(get(key).valueAsNumber));
+      const values = Object.fromEntries(fields.map(key => [key, get(key).valueAsNumber]));
+      const perToken = 2 * values.layers * values.heads * values.dim * Number(get('bytes').value);
+      const bytes = perToken * values.tokens * values.batch;
+      const safe = Number.isFinite(bytes) && bytes <= Number.MAX_SAFE_INTEGER;
+      get('result').hidden = !valid || !safe;
+      get('error').textContent = !valid ? '입력값을 확인하세요. 모든 항목에 범위 안의 양수를 입력하세요.' : !safe ? '계산 범위를 초과했습니다. 입력값을 줄여주세요.' : '';
+      if (!valid || !safe) return;
+      const gib = bytes / (2 ** 30);
+      const percent = gib / values.memory * 100;
+      get('total').textContent = gib.toLocaleString('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:6}) + ' GiB';
+      get('per-token').textContent = '요청당 토큰 1개: ' + (perToken / 1024).toLocaleString('ko-KR', {maximumFractionDigits:3}) + ' KiB';
+      get('bar').style.width = Math.min(percent, 100) + '%';
+      get('ratio').textContent = '입력한 메모리의 ' + percent.toLocaleString('ko-KR', {maximumFractionDigits:2}) + '%' + (percent > 100 ? ' · 용량 초과' : ' · KV 캐시만 계산');
+    }
+    widget.addEventListener('input', event => {
+      if (['layers', 'heads', 'dim'].includes(event.target.dataset.kv)) get('model').value = 'custom';
+      update();
+    });
+    widget.addEventListener('change', event => {
+      if (event.target === get('model') && event.target.value !== 'custom') {
+        const presets = {mha:[32,32,128], gqa:[32,8,128], large:[80,8,128]};
+        ['layers', 'heads', 'dim'].forEach((key, i) => { get(key).value = presets[event.target.value][i]; });
+      }
+      update();
+    });
+    widget.dataset.ready = 'true';
+    update();
+  });
+  root.querySelectorAll('[data-widget="transform2d"]').forEach(widget => {
+    if (widget.dataset.ready) return;
+    widget.classList.add('wdg', 'aibox');
+    widget.innerHTML = `
+      <h3>S·R·T 변환 실습 — 점에 S → R → T 순서로 적용</h3>
+      <label class="wrow"><span>Scale Sx</span><input data-t="sx" type="range" min="0.2" max="2.5" step="0.05" value="1"><b data-t="sx-v"></b></label>
+      <label class="wrow"><span>Scale Sy</span><input data-t="sy" type="range" min="0.2" max="2.5" step="0.05" value="1"><b data-t="sy-v"></b></label>
+      <label class="wrow"><span>Rotation θ</span><input data-t="rot" type="range" min="-180" max="180" step="1" value="0"><b data-t="rot-v"></b></label>
+      <label class="wrow"><span>Translate Tx</span><input data-t="tx" type="range" min="-2" max="2" step="0.05" value="0"><b data-t="tx-v"></b></label>
+      <label class="wrow"><span>Translate Ty</span><input data-t="ty" type="range" min="-2" max="2" step="0.05" value="0"><b data-t="ty-v"></b></label>
+      <svg data-t="svg" viewBox="0 0 320 320" style="margin-top:10px"></svg>
+      <div class="wout"><div data-t="matrix" style="font-family:monospace;white-space:pre;font-size:13px;color:var(--sub)"></div></div>
+      <p class="estnote" style="margin-top:10px">점선 사각형=원본(단위 정사각형), 실선 사각형=변환 결과. 작은 점은 사각형의 (0.5,0.5) 꼭짓점 — 회전 방향을 보려고 표시했다. M = T·R·S를 그대로 곱한 값이다(오른쪽부터 적용: 점에 먼저 S, 그다음 R, 마지막 T).</p>`;
+    const get = key => widget.querySelector('[data-t="' + key + '"]');
+    const PX = 40; // 1 수학 단위 = 40px, origin은 svg 중앙(160,160)
+    const toScreen = (x, y) => [160 + x * PX, 160 - y * PX]; // svg는 y축이 아래로 가니 뒤집는다
+    const mul = (a, b) => { // 3x3 행렬곱
+      const r = [[0,0,0],[0,0,0],[0,0,0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) r[i][j] += a[i][k] * b[k][j];
+      return r;
+    };
+    const apply = (m, x, y) => { const w = m[2][0]*x + m[2][1]*y + m[2][2]; return [(m[0][0]*x+m[0][1]*y+m[0][2])/w, (m[1][0]*x+m[1][1]*y+m[1][2])/w]; };
+    function update() {
+      const sx = get('sx').valueAsNumber, sy = get('sy').valueAsNumber, deg = get('rot').valueAsNumber;
+      const tx = get('tx').valueAsNumber, ty = get('ty').valueAsNumber, rad = deg * Math.PI / 180;
+      get('sx-v').textContent = sx.toFixed(2); get('sy-v').textContent = sy.toFixed(2);
+      get('rot-v').textContent = deg.toFixed(0) + '°';
+      get('tx-v').textContent = tx.toFixed(2); get('ty-v').textContent = ty.toFixed(2);
+      const S = [[sx,0,0],[0,sy,0],[0,0,1]];
+      const R = [[Math.cos(rad),-Math.sin(rad),0],[Math.sin(rad),Math.cos(rad),0],[0,0,1]];
+      const T = [[1,0,tx],[0,1,ty],[0,0,1]];
+      const M = mul(mul(T, R), S);
+      const corners = [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]];
+      const orig = corners.map(([x,y]) => toScreen(x, y));
+      const xform = corners.map(([x,y]) => toScreen(...apply(M, x, y)));
+      const markDot = toScreen(...apply(M, 0.5, 0.5));
+      const pts = arr => arr.map(p => p.join(',')).join(' ');
+      const grid = [];
+      for (let i = -3; i <= 3; i++) {
+        grid.push(`<line x1="${160+i*PX}" y1="0" x2="${160+i*PX}" y2="320" stroke="var(--line)" stroke-width="1"/>`);
+        grid.push(`<line x1="0" y1="${160-i*PX}" x2="320" y2="${160-i*PX}" stroke="var(--line)" stroke-width="1"/>`);
+      }
+      get('svg').innerHTML = grid.join('') +
+        `<line x1="0" y1="160" x2="320" y2="160" stroke="var(--line-2)" stroke-width="1.5"/>` +
+        `<line x1="160" y1="0" x2="160" y2="320" stroke="var(--line-2)" stroke-width="1.5"/>` +
+        `<polygon points="${pts(orig)}" fill="none" stroke="var(--sub)" stroke-dasharray="4,3" stroke-width="1.5"/>` +
+        `<polygon points="${pts(xform)}" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="2.5"/>` +
+        `<circle cx="${markDot[0]}" cy="${markDot[1]}" r="4" fill="var(--accent)"/>`;
+      const fmt = n => (n >= 0 ? ' ' : '') + n.toFixed(2);
+      get('matrix').textContent = 'M = T·R·S =\n' + M.map(row => '[' + row.map(fmt).join('  ') + ']').join('\n');
+    }
+    widget.addEventListener('input', update);
+    widget.dataset.ready = 'true';
+    update();
+  });
+  root.querySelectorAll('[data-widget="projection"]').forEach(widget => {
+    if (widget.dataset.ready) return;
+    widget.classList.add('wdg', 'aibox');
+    widget.innerHTML = `
+      <h3>원근 vs 직교 투영 — 물체 거리에 따라 화면에 보이는 크기가 왜 달라지나</h3>
+      <label class="wrow"><span>물체 거리 Z</span><input data-p="z" type="range" min="1" max="9" step="0.25" value="5"><b data-p="z-v"></b></label>
+      <label class="wrow"><span>시야각 FOV</span><input data-p="fov" type="range" min="20" max="100" step="1" value="60"><b data-p="fov-v"></b></label>
+      <svg data-p="svg" viewBox="0 0 480 260" style="margin-top:10px"></svg>
+      <div class="wout"><div data-p="readout" style="font-size:13px;color:var(--sub);line-height:1.8"></div></div>
+      <p class="estnote" style="margin-top:10px">실선(주황)=원근 투영 절두체, 점선(보라)=직교 투영 경계(거리 5에서 둘이 맞도록 고정). 빨간 막대=실제 세계 크기가 고정인 물체(높이 1). 거리가 멀어질수록 원근은 화면에 작게 찍히지만(1/거리에 비례), 직교는 거리와 무관하게 항상 같은 크기로 찍힌다.</p>`;
+    const get = key => widget.querySelector('[data-p="' + key + '"]');
+    const originX = 20, originY = 130, PX = 40, maxZ = 10, zRef = 5;
+    function update() {
+      const z = get('z').valueAsNumber, fovDeg = get('fov').valueAsNumber;
+      get('z-v').textContent = z.toFixed(2); get('fov-v').textContent = fovDeg.toFixed(0) + '°';
+      const halfRad = fovDeg * Math.PI / 360;
+      const orthoHalfH = Math.tan(halfRad) * zRef;
+      const H2 = 0.5;
+      const perspScreenHalf = H2 / (z * Math.tan(halfRad));
+      const orthoScreenHalf = H2 / orthoHalfH;
+      const sx = zz => originX + zz * PX;
+      const syTop = (zz, halfH) => originY - zz * Math.tan(halfRad) * PX * 0 - halfH * PX;
+      const perspTopY = zz => originY - zz * Math.tan(halfRad) * PX;
+      const perspBotY = zz => originY + zz * Math.tan(halfRad) * PX;
+      const orthoTopY = originY - orthoHalfH * PX;
+      const orthoBotY = originY + orthoHalfH * PX;
+      const objTopY = originY - H2 * PX, objBotY = originY + H2 * PX, objX = sx(z);
+      const refX = sx(zRef);
+      get('svg').innerHTML =
+        '<line x1="' + originX + '" y1="' + perspTopY(0) + '" x2="' + sx(maxZ) + '" y2="' + perspTopY(maxZ) + '" stroke="var(--accent)" stroke-width="2"/>' +
+        '<line x1="' + originX + '" y1="' + perspBotY(0) + '" x2="' + sx(maxZ) + '" y2="' + perspBotY(maxZ) + '" stroke="var(--accent)" stroke-width="2"/>' +
+        '<line x1="' + originX + '" y1="' + orthoTopY + '" x2="' + sx(maxZ) + '" y2="' + orthoTopY + '" stroke="var(--mem)" stroke-width="2" stroke-dasharray="5,3"/>' +
+        '<line x1="' + originX + '" y1="' + orthoBotY + '" x2="' + sx(maxZ) + '" y2="' + orthoBotY + '" stroke="var(--mem)" stroke-width="2" stroke-dasharray="5,3"/>' +
+        '<line x1="' + refX + '" y1="10" x2="' + refX + '" y2="250" stroke="var(--line-2)" stroke-dasharray="2,3"/>' +
+        '<text x="' + refX + '" y="22" text-anchor="middle" font-size="10" fill="var(--sub)">기준(거리 5)</text>' +
+        '<line x1="' + objX + '" y1="' + objTopY + '" x2="' + objX + '" y2="' + objBotY + '" stroke="var(--fg)" stroke-width="6" stroke-linecap="round"/>' +
+        '<circle cx="' + originX + '" cy="' + originY + '" r="4" fill="var(--fg)"/>' +
+        '<text x="' + originX + '" y="' + (originY + 18) + '" text-anchor="middle" font-size="10" fill="var(--sub)">카메라</text>';
+      const pct = n => (n * 100).toFixed(0) + '%';
+      get('readout').innerHTML =
+        '원근 투영 — 화면에 보이는 높이: <b style="color:var(--accent)">' + pct(perspScreenHalf) + '</b> (기준 거리 대비 ' + pct(perspScreenHalf / (H2 / (zRef * Math.tan(halfRad)))) + ')<br>' +
+        '직교 투영 — 화면에 보이는 높이: <b style="color:var(--mem)">' + pct(orthoScreenHalf) + '</b> (거리 바뀌어도 항상 고정)';
+    }
+    widget.addEventListener('input', update);
+    widget.dataset.ready = 'true';
+    update();
+  });
+}
+/* 옵시디언 [[위키링크]] 문법은 marked(CommonMark)가 모르는 문법이라 대괄호째 날것으로 남는다 —
+   이 앱은 옵시디언이 아니라 읽기 전용 뷰어라 실제 링크로 못 바꾸니, 최소한 괄호는 떼고 텍스트만 보여준다. */
+function stripWikilinks(text) {
+  return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, name, alias) => alias || name);
+}
+function renderMdInto(el, raw) {
+  const prot = raw ? protectMath(strip(stripWikilinks(raw))) : null;
+  el.innerHTML = raw ? marked.parse(cjkBold(prot.text)) : '<p>아직 없음</p>';
+  if (prot) restoreMathNodes(el, prot.store, prot.KEY);
+  el.querySelectorAll('pre code.language-mermaid').forEach(c => {
+    const d = document.createElement('div'); d.className = 'mermaid';
+    d.textContent = c.textContent; c.closest('pre').replaceWith(d);
+  });
+  /* 후처리는 서로 독립이다. 하나가 던지면 그 뒤가 통째로 안 돌아
+     (수식이 날것으로 남는 증상이 여기서 나왔다) 각각 따로 감싼다. */
+  const steps = [
+    () => mermaid.run({ nodes: el.querySelectorAll('.mermaid') }),
+    () => hydrateWidgets(el),
+    () => { if (typeof noBreakDots === 'function') noBreakDots(el); },
+    () => slugifyHeadings(el),
+    () => renderMath(el),
+  ];
+  for (const f of steps) { try { f(); } catch (e) { console.error('renderMdInto:', e); } }
+}
+/* 강의노트의 추론규칙·의미론 표기($...$ / $$...$$)를 KaTeX로 렌더한다.
+   안 하면 유니코드 수학기호가 본문 폰트에 글리프가 없어 대체 폰트로 얇게·깨져 나온다. */
+function renderMath(el) {
+  if (typeof renderMathInElement !== 'function') {
+    // CDN이 늦거나 실패한 경우: 로드 완료 후 한 번 더 시도(그래도 없으면 그냥 원문이 남는다)
+    if (!el.dataset.mathRetry) {
+      el.dataset.mathRetry = '1';
+      window.addEventListener('load', () => renderMath(el), { once: true });
+    }
+    return;
+  }
+  try {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false },
+      ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      throwOnError: false,
+    });
+  } catch (e) { /* 수식 하나가 깨져도 본문 렌더는 살린다 */ }
+}
+function renderMd(id, raw) { renderMdInto(document.getElementById(id), raw); }
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+function paperCard(p, r, idx) {
+  const num = /^\d+$/.test(String(p.num)) ? p.num : (idx == null ? '' : idx + 1);
+  const st = (r || {}).status || '';
+  const card = el(`<article class="pcard">
+    <div class="phead"><span class="pnum">${String(num).padStart(2, '0')}</span><h3>${p.title}</h3></div>
+    <div class="pmeta">${p.auth}${p.pub ? ' · 게재 ' + p.pub : ''}${p.link ? ' · <a href="' + p.link + '">arXiv ↗</a>' : ''}</div>
+    ${p.breakthrough ? '<div class="bthru"><b>★ 돌파구</b>' + marked.parseInline(cjkBold(p.breakthrough)) + '</div>' : ''}
+    ${p.flow && p.flow.length ? '<div class="flow">' + p.flow.map((f, j) => '<span class="fstep"><i>' + (['문제','해법','결과'][j] || '') + '</i>' + f + '</span>').join('<span class="farr">→</span>') + '</div>' : ''}
+    ${fieldHtml(p.summary, p.summary_items, 'psum')}
+    ${p.tool ? '<div class="ptool"><b>도구</b>' + marked.parseInline(cjkBold(p.tool)) + '</div>' : ''}
+    ${p.why ? '<div class="why"><b>왜 볼만한가</b>' + marked.parseInline(cjkBold(p.why)) + '</div>' : ''}
+    ${p.rev || (p.rev_items && p.rev_items.length) || p.fig || p.rmmd ? `<div class="airev"><span class="rtag">요약 정리</span>
+      ${fieldHtml(p.rev, p.rev_items, '')}
+      ${p.fig ? '<div class="pmmd">' + p.fig + '</div>' : (p.rmmd ? '<div class="pmmd mermaid"></div>' : '')}</div>` : ''}
+    <div class="rev" data-id="${p.id}">
+      <button class="rstat" data-s="관심">관심</button>
+      <button class="rstat" data-s="읽음">읽음</button>
+      <span class="rsave" role="status" aria-live="polite"></span>
+    </div>
+  </article>`);
+  if (p.id) card.id = 'p' + p.id;  // 홈 '지금 읽을 것'에서 #p<ID>로 바로 온다
+  card.dataset.star = p.star ? '1' : '0';
+  card.dataset.status = st;
+  card.dataset.search = [p.title, p.auth, p.why, p.tool, p.breakthrough, ...(p.flow || []), ...(p.summary_items || [])].join(' ').toLowerCase();
+  card.querySelectorAll('.rstat').forEach(b => b.classList.toggle('on', b.dataset.s === st));
+  if (!p.fig && p.rmmd) card.querySelector('.pmmd').textContent = p.rmmd;
+  return card;
+}
+function mountPaperFilter(grid, papers, countEl) {
+  if (!grid || !papers || papers.length < 2) return;
+  const hasStar = papers.some(p => p.star);
+  const bar = el(`<div class="pfilter" role="region" aria-label="선별 논문 필터">
+    <button type="button" data-f="all" class="on">전체</button>
+    ${hasStar ? '<button type="button" data-f="star">★ 돌파구</button>' : ''}
+    <button type="button" data-f="unread">미읽음</button>
+    <button type="button" data-f="관심">관심</button>
+    <input type="search" placeholder="제목·저자·키워드 검색…" aria-label="논문 검색">
+    <span class="pfstat"></span>
+  </div>`);
+  grid.parentNode.insertBefore(bar, grid);
+  let mode = 'all';
+  const qInput = bar.querySelector('input[type=search]');
+  const statEl = bar.querySelector('.pfstat');
+  const apply = () => {
+    const q = (qInput.value || '').trim().toLowerCase();
+    let shown = 0;
+    const cards = [...grid.querySelectorAll('.pcard')];
+    for (const c of cards) {
+      const okMode = mode === 'all'
+        || (mode === 'star' && c.dataset.star === '1')
+        || (mode === 'unread' && c.dataset.status !== '읽음')
+        || (mode === '관심' && c.dataset.status === '관심');
+      const okQ = !q || (c.dataset.search || '').includes(q);
+      const vis = okMode && okQ;
+      c.hidden = !vis;
+      if (vis) shown++;
+    }
+    statEl.textContent = shown === cards.length ? `${cards.length}편` : `${shown} / ${cards.length}편`;
+    if (countEl) countEl.textContent = shown === cards.length ? `${cards.length}편` : `${shown}/${cards.length}편`;
+  };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    mode = b.dataset.f;
+    bar.querySelectorAll('button[data-f]').forEach(x => x.classList.toggle('on', x === b));
+    apply();
+  });
+  qInput.addEventListener('input', apply);
+  grid.addEventListener('csatlas:review-changed', apply);
+  apply();
+}
+/* 카드가 JS로 그려져 브라우저 기본 앵커 점프가 못 잡는다 — 렌더 끝난 뒤 직접 스크롤 */
+function scrollToHashCard() {
+  if (!location.hash) return;
+  const t = document.getElementById(location.hash.slice(1));
+  if (t) { t.scrollIntoView({ block: 'start' }); t.style.outline = '2px solid var(--accent)';
+           setTimeout(() => { t.style.outline = ''; }, 2500); }
+}
+function wireReviewClicks() {
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.rstat'); if (!b || b.disabled) return;
+    const card = b.closest('.pcard');
+    const rev = card.querySelector('.rev');
+    const note = rev.querySelector('.rsave');
+    const btns = [...rev.querySelectorAll('.rstat')];
+    const prevOn = rev.querySelector('.rstat.on');           // 실패 시 되돌릴 이전 상태
+    const wantOn = !b.classList.contains('on');
+    btns.forEach(x => x.classList.remove('on'));
+    if (wantOn) b.classList.add('on');
+    btns.forEach(x => { x.disabled = true; });                // 저장 중 중복 클릭 차단
+    if (note) note.textContent = '저장 중…';
+    let ok = false;
+    try {
+      /* 라우트는 blueprint 안(/arch/api/review)이다. text·mermaid는 보내지 않는다 —
+         빈 문자열을 보내면 서버가 기존 리뷰 본문을 덮어 지운다. */
+      const res = await fetch('/arch/api/review', { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ id: rev.dataset.id, status: wantOn ? b.dataset.s : '' }) });
+      ok = res.ok;                                            // 2xx일 때만 확정
+    } catch (err) { ok = false; }
+    btns.forEach(x => { x.disabled = false; });
+    if (ok) {
+      card.dataset.status = wantOn ? b.dataset.s : '';
+      card.dispatchEvent(new CustomEvent('csatlas:review-changed', { bubbles: true }));
+      if (note) { note.textContent = '저장됨'; setTimeout(() => { if (note.textContent === '저장됨') note.textContent = ''; }, 2000); }
+    } else {                                                  // 이전 상태로 롤백
+      btns.forEach(x => x.classList.remove('on'));
+      if (prevOn) prevOn.classList.add('on');
+      if (note) note.textContent = '저장 실패 — 다시 시도';
+    }
+  });
+}
+function fieldHtml(text, items, cls) {
+  if (items && items.length) {
+    const li = items.map(it => {
+      const i = it.indexOf(' — ');
+      return '<li>' + (i > 0 ? '<b>' + it.slice(0, i) + '</b> — ' + marked.parseInline(cjkBold(it.slice(i + 3))) : marked.parseInline(cjkBold(it))) + '</li>';
+    }).join('');
+    return '<ul class="' + (cls ? cls + ' ' : '') + 'fitems">' + li + '</ul>';
+  }
+  return text ? '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + marked.parseInline(cjkBold(text)) + '</p>' : '';
+}
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+
+(function(){
+  const box = document.getElementById('fieldmd');
+  renderMdInto(box, "# 00. Programming Languages (\ud504\ub85c\uadf8\ub798\ubc0d\uc5b8\uc5b4) \u2014 \uacf5\ubd80\ubc29\n\n## \uac1c\uc694\n\n\ud504\ub85c\uadf8\ub7a8\uc774 \"\ubb34\uc5c7\uc744 \ub73b\ud558\ub294\uac00\"\uc640 \"\uc65c \uc548\uc804\ud55c\uac00\"\ub97c \uc218\ud559\uc73c\ub85c \uaddc\uc815 \u2014 \uc758\ubbf8\ub860\u00b7\ud0c0\uc785\uc2dc\uc2a4\ud15c\u00b7\ub78c\ub2e4\uacc4\uc0b0\u00b7Hoare\ub17c\ub9ac. \ucef4\ud30c\uc77c\ub7ec\uc640 \uac80\uc99d\uc774 \ubaa8\ub450 \uc774 \uc758\ubbf8\ub860\uc5d0 \uae30\ub304\ub2e4.\n\n- \uc120\uc218 \uacfc\ubaa9: \uacc4\uc0b0\uc774\ub860\n\n## \ub2e8\uc6d0 \uad6c\uc870\n\nCS Atlas \ud504\ub85c\uadf8\ub798\ubc0d \uc5b8\uc5b4 \ubd84\uc57c\uc758 \ub2e8\uc6d0 \ubaa9\ub85d\uc774\ub2e4. \ub2e8\uc6d0 1\uac1c\uac00 `notes/` \ub178\ud2b8 1\uac1c\ub2e4. \ub178\ud2b8\ub97c \ub9cc\ub4e0 \ub4a4\uc5d0\ub294 \ubc88\ud638\ub97c \ucd94\uac00\ub9cc \ud558\uace0 \uc774\ubbf8 \uc4f4 \ubc88\ud638\ub294 \ubc14\uafb8\uc9c0 \uc54a\ub294\ub2e4.\n\n- **\ub178\ud2b8 \ud30c\uc77c\uba85:** `notes/NN_Name.md`. \ub450 \uc790\ub9ac \ubc88\ud638\uc640 \ubc11\uc904\uc774\ub2e4(\uc608: `notes/01_Syntax_and_Syntactic_Sugar.md`). \ub2e8\uc6d0\uc774 \ub458\ub85c \uac08\ub9ac\uba74 `NN-M_Name.md`\ub85c \uc4f4\ub2e4. \ud558\uc774\ud508\uc774\uace0, \uc0ac\uc774\ub4dc\ubc14\uc5d0\uc11c \ubd80\ubaa8 \ubc88\ud638 \ubc11\uc5d0 \ubb36\uc778\ub2e4.\n- **\uc808 \ubc88\ud638:** \ub178\ud2b8 \uc548\uc758 \uc808 \ubc88\ud638\ub294 \uc810\uc774\ub2e4(`01.4`). \uc810\uc740 \ud30c\uc77c \uc774\ub984\uc5d0 \uc4f0\uc9c0 \uc54a\ub294\ub2e4. \ub178\ud2b8\uc758 `##` \uc808\uc740 \uc544\ub798 \uc18c\uc808\uc758 `NN.M` \ud56d\ubaa9\uacfc \ubc88\ud638\u00b7\uc81c\ubaa9\u00b7\uc21c\uc11c\uac00 \uac19\ub2e4.\n- **\uae30\uc900:** \ucc45\uc774\ub098 \uc218\uc5c5 \uc21c\uc11c\uac00 \uc544\ub2c8\ub77c \uc5b8\uc5b4\uac00 \uc815\ud558\ub294 \uac83\uc774\ub2e4. \uc815\uc758 \u2192 \uae30\ub2a5 \u2192 \ud0c0\uc785 \u2192 \ucd94\uc0c1\ud654\u00b7\ud328\ub7ec\ub2e4\uc784 \u2192 \ud504\ub85c\uadf8\ub7a8 \ucd94\ub860 \uc21c\uc73c\ub85c, \ub4a4 \ub2e8\uc6d0\uc774 \uc55e \ub2e8\uc6d0 \uc704\uc5d0 \uc120\ub2e4.\n- **\uc218\uc5c5:** COSE212 Lec00\u201327\uc740 00\u201312\ub2e8\uc6d0\uc774 \uc804\ubd80 \ub36e\ub294\ub2e4. Lec27 \ubcf5\uc2b5\uc740 \uc804 \ub2e8\uc6d0\uc5d0 \uac78\uce5c\ub2e4. 13\ub2e8\uc6d0\ubd80\ud130\ub294 \uc218\uc5c5 \ubc16\uc774\ub2e4. \uc218\uc5c5 \uc815\ub9ac\ub294 KU \uc815\ub9ac\ubcf8(\uacfc\ubaa9 `_\ub2e8\uc6d0\uad6c\uc131.md`)\uc5d0 \uc788\uc73c\ub2c8 \ub9c1\ud06c\ub85c \uc787\uace0 \ubcf5\uc0ac\ud558\uc9c0 \uc54a\ub294\ub2e4. \uc218\uc5c5 \ubc16 \ub0b4\uc6a9\uc740 \ub178\ud2b8\uc5d0 \uc9c1\uc811 \uc4f4\ub2e4.\n- **\ub300\uc870\ud55c \uc790\ub8cc:** Hong \u0026 Ryu, TAPL, Advanced Topics in TAPL(ATTAPL), PLP 5\ud310(Scott \u0026 Aldrich 2025), PLAI 3\ud310, EOPL, SICP, Milner, Cornell CS4110. \uc7a5 \ubc88\ud638\ub294 PDF \ubd81\ub9c8\ud06c\u00b7\ubaa9\ucc28 \ud398\uc774\uc9c0\u00b7\uc2ac\ub77c\uc774\ub4dc \uc81c\ubaa9\uc73c\ub85c \ud655\uc778\ud588\ub2e4. TAPL 4\u00b77\u00b710\u00b717\u00b725\uc7a5\uc740 \uad6c\ud604 \uc7a5\uc774\ub77c \ud574\ub2f9 \uc774\ub860 \ub2e8\uc6d0\uc5d0 \ud568\uaed8 \uac74\ub2e4.\n- **\ub2e4\ub978 \ubd84\uc57c\ub85c \uac00\ub294 \uac83:** \ucef4\ud30c\uc77c(PLP 1.4\u20131.6, 2.2\u20132.3, 5, 15\u201317, SICP 5.1\u20135.2\u00b75.5)\uc740 [Compilers](../03_Compilers/index.html), \ud45c\uc2dc\u00b7\uacf5\ub9ac\uc801 \uc758\ubbf8\ub860\uacfc \uc99d\uba85\u00b7\uc815\uc801 \ubd84\uc11d\uc740 Verification, \uc815\uaddc \uc5b8\uc5b4\u00b7\ubb38\ubc95\u00b7\uc624\ud1a0\ub9c8\ud0c0 \uc774\ub860(PLP 2.1, 2.4)\uc740 Theory_of_Computation\uc774 home\uc774\ub2e4.\n\n\u003c!-- Harper PFPL, Winskel\uc740 \ub85c\uceec\uc5d0 \uc5c6\uc5b4 \uc7a5 \ub300\uc870 \uc804 --\u003e\n\n| \ubc88\ud638 | \uad6c\ubd84 | \ub300\ub2e8\uc6d0 | \uc911\uc2ec \ub300\uc0c1 | \uc218\uc5c5 |\n|---|---|---|---|---|\n| 00 | \uc900\ube44 | Scala Basics | \uad6c\ud604 \uc5b8\uc5b4 | Lec00\u201301 |\n| 01 | \uc815\uc758 | Syntax and Syntactic Sugar | \ud504\ub85c\uadf8\ub7a8\uc758 \ubaa8\uc591 | Lec02, 08 |\n| 02 | \uc815\uc758 | Semantics | \ud504\ub85c\uadf8\ub7a8\uc758 \ub73b | Lec02\u201303, 15 |\n| 03 | \uc5b8\uc5b4 \uae30\ub2a5 | Names and Binding | \uc774\ub984\uacfc \uac12\uc758 \uc5f0\uacb0 | Lec04\u201306 |\n| 04 | \uc5b8\uc5b4 \uae30\ub2a5 | Functions and Lambda Calculus | \ud568\uc218\uc640 \uacc4\uc0b0 | Lec06\u201309 |\n| 05 | \uc5b8\uc5b4 \uae30\ub2a5 | State and Memory | \ubc14\ub00c\ub294 \uac12 | Lec10\u201311 |\n| 06 | \uc5b8\uc5b4 \uae30\ub2a5 | Memory Management | \uba54\ubaa8\ub9ac \uc218\uba85 | Lec12 |\n| 07 | \uc5b8\uc5b4 \uae30\ub2a5 | Evaluation Strategies | \ud3c9\uac00 \uc2dc\uc810 | Lec13 |\n| 08 | \uc5b8\uc5b4 \uae30\ub2a5 | Control and Continuations | \uc81c\uc5b4 \ud750\ub984 | Lec14\u201317 |\n| 09 | \ud0c0\uc785 | Type Systems | \ud0c0\uc785 \uac80\uc0ac\uc640 \uc548\uc804\uc131 | Lec18\u201320 |\n| 10 | \ud0c0\uc785 | Composite Types | \uc790\ub8cc\uc758 \ubaa8\uc591\uc744 \ub098\ud0c0\ub0b4\ub294 \ud0c0\uc785 | Lec21\u201322 |\n| 11 | \ud0c0\uc785 | Polymorphism and Subtyping | \ud558\ub098\uc758 \ucf54\ub4dc\ub97c \uc5ec\ub7ec \ud0c0\uc785\uc5d0 | Lec23\u201324 |\n| 12 | \ud0c0\uc785 | Type Inference | \ud0c0\uc785 \ud45c\uae30 \ubcf5\uc6d0 | Lec25\u201326 |\n| 13 | \ud0c0\uc785 | Advanced Type Systems | \uc874\uc7ac\u00b7\uace0\ucc28\u00b7\uc810\uc9c4 \ud0c0\uc785 | \uc218\uc5c5 \ubc16 |\n| 14 | \ud0c0\uc785 | Substructural and Resource Types | \uac12\uc758 \uc0ac\uc6a9 \ud69f\uc218 | \uc218\uc5c5 \ubc16 |\n| 15 | \ud0c0\uc785 | Dependent Types | \uac12\uc5d0 \uc758\uc874\ud558\ub294 \ud0c0\uc785 | \uc218\uc5c5 \ubc16 |\n| 16 | \ud0c0\uc785 | Effects and Regions | \ubd80\uc218 \ud6a8\uacfc\uc640 \uba54\ubaa8\ub9ac \uc601\uc5ed | \uc218\uc5c5 \ubc16 |\n| 17 | \ucd94\uc0c1\ud654\uc640 \ud328\ub7ec\ub2e4\uc784 | Modules and Data Abstraction | \uad6c\ud604 \uc228\uae30\uae30 | \uc218\uc5c5 \ubc16 |\n| 18 | \ucd94\uc0c1\ud654\uc640 \ud328\ub7ec\ub2e4\uc784 | Object Orientation | \uac1d\uccb4\uc640 \ud074\ub798\uc2a4 | \uc218\uc5c5 \ubc16 |\n| 19 | \ucd94\uc0c1\ud654\uc640 \ud328\ub7ec\ub2e4\uc784 | Language Paradigms | \uc5b8\uc5b4 \uacc4\uc5f4 \uc9c0\ub3c4 | \uc218\uc5c5 \ubc16 |\n| 20 | \ucd94\uc0c1\ud654\uc640 \ud328\ub7ec\ub2e4\uc784 | Concurrency | \ub3d9\uc2dc\uc5d0 \ub3c4\ub294 \uacc4\uc0b0 | \uc218\uc5c5 \ubc16 |\n| 21 | \ud504\ub85c\uadf8\ub7a8 \ucd94\ub860 | Program Equivalence and Logical Relations | \ud504\ub85c\uadf8\ub7a8\uc774 \uac19\ub2e4\ub294 \uc99d\uba85 | \uc218\uc5c5 \ubc16 |\n| 22 | \ud504\ub85c\uadf8\ub7a8 \ucd94\ub860 | Typed Low Level Languages and PCC | \uc800\uc218\uc900 \ucf54\ub4dc\uc758 \uc548\uc804 \ubcf4\uc7a5 | \uc218\uc5c5 \ubc16 |\n\n### 00 Scala Basics\n\n- **00.1 \uc5b8\uc5b4 \uae30\ubcf8:** \ubcc0\uc218\u00b7\ud568\uc218\u00b7\uc870\uac74\ubb38\u00b7\ub9ac\uc2a4\ud2b8\u00b7\ud29c\ud50c\u00b7\ub9f5.\n- **00.2 \ubd88\ubcc0\uc131\uacfc \uc7ac\uadc0:** immutability\u00b7\uc7ac\uadc0\u00b7\uaf2c\ub9ac \ud638\ucd9c \ucd5c\uc801\ud654.\n- **00.3 \uc77c\uae09 \ud568\uc218:** \uc775\uba85 \ud568\uc218\u00b7\ud074\ub85c\uc800\u00b7\ud568\uc218\uc640 \ub9ac\uc2a4\ud2b8.\n- **00.4 \ub300\uc218\uc801 \uc790\ub8cc\ud615\uacfc \ud328\ud134 \ub9e4\uce6d:** ADT\u00b7\ud328\ud134 \uc885\ub958\u00b7Option.\n- **00.5 \ud074\ub798\uc2a4\uc640 \ube4c\ub4dc:** class\u00b7object\u00b7\uc778\ud130\ud504\ub9ac\ud130\u00b7\ucef4\ud30c\uc77c\ub7ec\u00b7sbt.\n\n**\uc218\uc5c5:** Lec00\u201301. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Scala \uc7a5.\n\n### 01 Syntax and Syntactic Sugar\n\n- **01.1 \uad6c\uccb4 \uad6c\ubb38:** \ubb38\uc790\uc5f4\uc758 \ubaa8\uc591. EBNF\u00b7\uc815\uaddc\uc2dd\u00b7\ubb38\ub9e5 \ubb34\uad00 \ubb38\ubc95.\n- **01.2 \ucd94\uc0c1 \uad6c\ubb38:** \uc2dd\uc758 \ud2b8\ub9ac \uad6c\uc870\uc640 ADT.\n- **01.3 \ud30c\uc2f1:** \uad6c\uccb4 \uad6c\ubb38\uc5d0\uc11c \ucd94\uc0c1 \uad6c\ubb38\uc73c\ub85c.\n- **01.4 \uad6c\ubb38 \ud2b8\ub9ac\uc758 \uad6c\uc131:** AST\u00b7attribute grammar.\n- **01.5 Syntactic sugar:** \ud45c\uba74 \uad6c\ubb38\uacfc \ud575\uc2ec \uad6c\ubb38\u00b7desugaring.\n- **01.6 \ub9e4\ud06c\ub85c:** \uad6c\ubb38 \ud655\uc7a5.\n\n**\uc218\uc5c5:** Lec02, Lec08\uc758 syntactic sugar \uc808. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Syntax and Semantics, Syntactic Sugar; TAPL 3.2. **\ubcf4\uc870:** PLP 2.1, 3.7, 4.1\u20134.2, 4.6; PLAI Parsing, Syntactic Sugar; EOPL 1.\n\n**\uad00\ub828:** \uc2a4\uce90\ub2dd\u00b7\ud30c\uc2f1 \uad6c\ud604\uc740 [Compilers](../03_Compilers/index.html)\uc5d0, \uc815\uaddc \uc5b8\uc5b4\u00b7\ubb38\ubc95 \uc774\ub860\uc740 Theory_of_Computation\uc5d0 \uc788\ub2e4.\n\n### 02 Semantics\n\n- **02.1 \uc758\ubbf8\ub97c \uc815\ud558\ub294 \ubc29\ubc95:** \uc791\ub3d9\u00b7\ud45c\uc2dc\u00b7\uacf5\ub9ac\uc801 \uc758\ubbf8\ub860\uc758 \uad6c\ubd84.\n- **02.2 \ub3c4\ucd9c \uaddc\uce59:** \uc804\uc81c\uc640 \uacb0\ub860\u00b7\ub3c4\ucd9c \ud2b8\ub9ac\u00b7\uadc0\ub0a9.\n- **02.3 Big-step \uc758\ubbf8\ub860:** \uc2dd\uc774 \ud55c \ubc88\uc5d0 \uac12\uc774 \ub41c\ub2e4.\n- **02.4 Small-step \uc758\ubbf8\ub860:** \ud55c \ub2e8\uacc4\uc529 \uc904\uc5b4\ub4e0\ub2e4. \ubc18\uc0ac \ucd94\uc774 \ud3d0\ud3ec\u00b7\uc758\ubbf8 \ub3d9\ub4f1\uc131.\n- **02.5 Evaluation context:** \ud3c9\uac00 \ubb38\ub9e5\uacfc \uc815\uc758\uc801 \ubc88\uc5ed.\n- **02.6 \uc778\ud130\ud504\ub9ac\ud130\ub85c \ubcf8 \uc758\ubbf8:** \uaddc\uce59\uacfc \uc778\ud130\ud504\ub9ac\ud130\uc758 \ub300\uc751\u00b7\uba54\ud0c0\uc21c\ud658 \ud3c9\uac00\uae30.\n\n**\uc218\uc5c5:** Lec02\u201303, Lec15. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Semantics, Small-Step Operational Semantics; TAPL 2.4, 3.3\u20133.5, 4. **\ubcf4\uc870:** PLP 4.3; SICP 4.1; CS4110 2\u20136, 18.\n\n**\uad00\ub828:** \ud45c\uc2dc\u00b7\uacf5\ub9ac\uc801 \uc758\ubbf8\ub860\uacfc Hoare logic(CS4110 7\u201312)\uc740 Verification 00 Common Foundations(00.3)\uacfc 06 Deductive Verification\uc5d0 \uc788\uace0, \uadf8\ucabd\uc5d0\uc11c\ub3c4 \uc774 \ub2e8\uc6d0\uc73c\ub85c \ub9c1\ud06c\ud55c\ub2e4.\n\n### 03 Names and Binding\n\n- **03.1 \uc2dd\ubcc4\uc790\uc640 \ubc14\uc778\ub529:** \ubc14\uc778\ub529\ub41c \uc2dd\ubcc4\uc790\u00b7\uc790\uc720 \uc2dd\ubcc4\uc790.\n- **03.2 \uc100\ub3c4\uc789:** \uc548\ucabd \ubc14\uc778\ub529\uc774 \ubc14\uae65 \uc774\ub984\uc744 \uac00\ub9b0\ub2e4.\n- **03.3 \uc2a4\ucf54\ud504:** \uc815\uc801 \uc2a4\ucf54\ud504\uc640 \ub3d9\uc801 \uc2a4\ucf54\ud504.\n- **03.4 \ud658\uacbd:** \uc774\ub984\uc744 \uac12\uc5d0 \ubb36\ub294 \ud45c\uc640 \ud658\uacbd \uae30\ubc18 \ud3c9\uac00.\n- **03.5 \uc774\ub984 \uc5c6\ub294 \ud45c\ud604:** de Bruijn index.\n- **03.6 \ubc14\uc778\ub529 \uc2dc\uc810:** \uc774\ub984\uc774 \uc5b8\uc81c \uc758\ubbf8\ub97c \uc5bb\ub294\uac00.\n\n**\uc218\uc5c5:** Lec04\u201305, Lec06\uc758 scope \uc808. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Identifiers, Scope, Nameless Representation; TAPL 6, 11.5. **\ubcf4\uc870:** PLP 3.1, 3.3\u20133.6; PLAI Evaluating Local Binding; EOPL 2, 3; SICP 1.1.2, 3.2; CS4110 17.\n\n### 04 Functions and Lambda Calculus\n\n- **04.1 1\ucc28 \ud568\uc218:** \uc774\ub984 \ubd99\uc740 \uc815\uc758\uc640 \ud568\uc218 \ud658\uacbd.\n- **04.2 \uc77c\uae09 \ud568\uc218\uc640 \ud074\ub85c\uc800:** \ud568\uc218\uac00 \uac12\uc774 \ub41c\ub2e4. \uc815\uc758 \uc2dc\uc810\uc758 \ud658\uacbd\uacfc \ubb36\uc740 \ud074\ub85c\uc800.\n- **04.3 \ub78c\ub2e4 \uacc4\uc0b0:** \uad6c\ubb38\u00b7\uce58\ud658\u00b7\ud3c9\uac00.\n- **04.4 Church \uc778\ucf54\ub529:** \uc218\uc640 \ubd88\ub9ac\uc5b8\uc744 \ud568\uc218\ub85c \ud45c\ud604\ud55c\ub2e4.\n- **04.5 \uc7ac\uadc0:** \uc7ac\uadc0 \ud568\uc218\u00b7\uc0c8 \uad6c\ubb38 \uc5c6\ub294 \uc7ac\uadc0\u00b7\uace0\uc815\uc810.\n- **04.6 \uace0\ucc28 \ud568\uc218:** \ud568\uc218\ub97c \ubc1b\uace0 \ub3cc\ub824\uc8fc\ub294 \ud568\uc218.\n\n**\uc218\uc5c5:** Lec06\u201309. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu First-Order Functions, First-Class Functions, Recursion; TAPL 5, 7, 11.11. **\ubcf4\uc870:** PLP 6.6, 11.6\u201311.7; PLAI Evaluating Functions; EOPL 3; SICP 1; CS4110 13\u201316.\n\n### 05 State and Memory\n\n- **05.1 \uac00\ubcc0 \ubc15\uc2a4:** \uc0dd\uc131\u00b7\uc77d\uae30\u00b7\uc4f0\uae30. \uba54\ubaa8\ub9ac\uc640 \uc8fc\uc18c.\n- **05.2 \uac00\ubcc0 \ubcc0\uc218:** \ub300\uc785\uacfc \ubcc0\uc218\uc758 \uc8fc\uc18c.\n- **05.3 \ud638\ucd9c \ubc29\uc2dd:** call-by-value\uc640 call-by-reference.\n- **05.4 \ubcc4\uce6d:** \uc5ec\ub7ec \uc774\ub984\uc774 \uac19\uc740 \uce78\uc744 \uac00\ub9ac\ud0a8\ub2e4.\n- **05.5 \ucc38\uc870\uc640 store typing:** \ucc38\uc870\uc758 \ud0c0\uc785\uacfc \uc548\uc804\uc131.\n- **05.6 \ud3c9\uac00 \uc21c\uc11c:** \uba54\ubaa8\ub9ac\ub97c \uc804\ub2ec\ud558\ub294 \uc758\ubbf8 \uaddc\uce59\u00b7Seq.\n\n**\uc218\uc5c5:** Lec10\u201311. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Boxes, Mutable Variables, Call-by-Reference; TAPL 13. **\ubcf4\uc870:** PLP 7.5, 8.5, 9.3; EOPL 4; SICP 3.1, 3.3; CS4110 5\u20136.\n\n### 06 Memory Management\n\n- **06.1 Stack\uacfc \ud799:** \ud504\ub808\uc784\u00b7\ub3c4\ub2ec \ubd88\uac00\ub2a5\ud55c \uc140.\n- **06.2 \uc218\ub3d9 \uad00\ub9ac:** \uc9c1\uc811 \ud560\ub2f9\ud558\uace0 \ud574\uc81c\ud55c\ub2e4.\n- **06.3 Reference counting:** \uc7a5\ub2e8\uc810.\n- **06.4 Mark-and-sweep:** \ub3c4\ub2ec \uac00\ub2a5\ud55c \uc140\uc744 \ud45c\uc2dc\ud55c\ub2e4.\n- **06.5 Copying GC:** \ub450 \uacf5\uac04\uc744 \uc624\uac00\uba70 \ubcf5\uc0ac\ud55c\ub2e4.\n- **06.6 \uaf2c\ub9ac \ud638\ucd9c \ucd5c\uc801\ud654:** \ub9c8\uc9c0\ub9c9 \ud638\ucd9c\uc774 \uc2a4\ud0dd\uc744 \ub298\ub9ac\uc9c0 \uc54a\ub294\ub2e4.\n- **06.7 \uac1d\uccb4 \uc218\uba85\uacfc \ud638\ucd9c:** \uc800\uc7a5\uc18c \uad00\ub9ac\u00b7\uc2a4\ud0dd \ub808\uc774\uc544\uc6c3\u00b7\ud638\ucd9c \uaddc\uc57d.\n\n**\uc218\uc5c5:** Lec12. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Garbage Collection. **\ubcf4\uc870:** PLP 3.2, 9.1\u20139.2, 15.4, 16; SICP 5.3.\n\n**\uad00\ub828:** \uc8fc\uc18c \uacf5\uac04\uacfc \ub7f0\ud0c0\uc784\u00b7VM\uc740 [Compilers](../03_Compilers/index.html)\uc5d0 \uc788\ub2e4.\n\n### 07 Evaluation Strategies\n\n- **07.1 Eager\uc640 lazy:** \uc778\uc790\ub97c \uc5b8\uc81c \ud3c9\uac00\ud558\ub294\uac00.\n- **07.2 Call-by-name:** \uc4f8 \ub54c\ub9c8\ub2e4 \ub2e4\uc2dc \uacc4\uc0b0\ud55c\ub2e4.\n- **07.3 Call-by-need:** \uccab \uacc4\uc0b0 \uacb0\uacfc\ub97c \uc800\uc7a5\ud55c\ub2e4.\n- **07.4 \uc0c1\ud0dc\uac00 \uc788\uc744 \ub54c:** \ub450 \ubc29\uc2dd\uc774 \uac08\ub9ac\ub294 \uacbd\uc6b0.\n- **07.5 \uc2dd\uc758 \ud3c9\uac00 \uc21c\uc11c:** \uc120\ud0dd\u00b7\ubc18\ubcf5\u00b7\uc21c\ucc28 \uad6c\ubb38.\n- **07.6 \uc2a4\ud2b8\ub9bc:** \uc9c0\uc5f0 \uacc4\uc0b0\uc73c\ub85c \ub9cc\ub4e0 \ubb34\ud55c \uc5f4.\n\n**\uc218\uc5c5:** Lec13. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Lazy Evaluation, Call-by-Need. **\ubcf4\uc870:** PLP 6.1\u20136.5, 11.5; PLAI Laziness; SICP 3.5, 4.2.\n\n### 08 Control and Continuations\n\n- **08.1 \uc9c0\uc18d:** \ub098\uba38\uc9c0 \uacc4\uc0b0\uc744 \uac12\uc73c\ub85c \ub098\ud0c0\ub0b8\ub2e4.\n- **08.2 CPS:** \ubaa8\ub4e0 \ud638\ucd9c\uc774 \uaf2c\ub9ac \ud638\ucd9c\uc774 \ub41c\ub2e4.\n- **08.3 \uc77c\uae09 \uc9c0\uc18d:** \uc9c0\uc18d\uc744 \uac12\uc73c\ub85c \uc7a1\uc544 \ubd80\ub978\ub2e4. return\u00b7break\u00b7continue.\n- **08.4 1\ucc28 \ud45c\ud604:** \uc9c0\uc18d\uc744 \uc790\ub8cc\uad6c\uc870\ub85c \ub098\ud0c0\ub0b8\ub2e4.\n- **08.5 \uc608\uc678:** raise\uc640 handler.\n- **08.6 \uc81c\ub108\ub808\uc774\ud130\u00b7\ucf54\ub8e8\ud2f4:** \uc81c\uc5b4\ub97c \ub118\uacbc\ub2e4 \ub418\ucc3e\ub294 \uad6c\uc870.\n- **08.7 \uc774\ubca4\ud2b8\uc640 \ube44\ub3d9\uae30:** \uc774\ubca4\ud2b8\u00b7asynchronous \ud504\ub85c\uadf8\ub798\ubc0d.\n- **08.8 \uc9c0\uc18d\uc744 \uc774\uc6a9\ud55c \ucef4\ud30c\uc77c:** \uc800\uc218\uc900 IR\ub85c\uc758 \ubcc0\ud658.\n\n**\uc218\uc5c5:** Lec14\u201317. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Continuations; TAPL 14. **\ubcf4\uc870:** PLP 9.4\u20139.7; PLAI Generators, Control on the Web; EOPL 5, 6; SICP 5.4; CS4110 19.\n\n**\uad00\ub828:** \ucef4\ud30c\uc77c \uad6c\ud604\uc740 [Compilers](../03_Compilers/index.html)\uc5d0 \uc788\ub2e4.\n\n### 09 Type Systems\n\n- **09.1 \uc2e4\ud589 \uc2dc\uac04 \uc624\ub958:** \uc624\ub958\uc758 \uc885\ub958\uc640 \ud0d0\uc9c0. dynamic\u00b7static analysis.\n- **09.2 Soundness\uc640 completeness:** \ubd84\uc11d\uc774 \ub193\uce58\ub294 \uac83\uacfc \uc798\ubabb \ub9c9\ub294 \uac83.\n- **09.3 \ud0c0\uc785 \uac80\uc0ac:** \ud0c0\uc785 \ud658\uacbd\u00b7typing \uaddc\uce59\u00b7type checker.\n- **09.4 \ud0c0\uc785 \uc788\ub294 \uc5b8\uc5b4:** TFAE\uc640 \uc7ac\uadc0 \ud568\uc218\uc758 \ud0c0\uc785.\n- **09.5 \ud0c0\uc785 \uc548\uc804\uc131:** \uc9c4\ud589\uacfc \ubcf4\uc874.\n- **09.6 \uc815\uaddc\ud654:** \ud0c0\uc785\uc774 \uc788\uc73c\uba74 \uacc4\uc0b0\uc774 \ub05d\ub09c\ub2e4.\n- **09.7 \uae30\ubcf8 \ud655\uc7a5:** base type\u00b7unit\u00b7sequencing\u00b7ascription.\n\n**\uc218\uc5c5:** Lec18\u201320. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Type Systems, Typing Recursive Functions; TAPL 1, 8, 9, 10, 11.1\u201311.4, 12. **\ubcf4\uc870:** PLP 4.4\u20134.5, 7.1\u20137.2; PLAI Introduction to Types, Safety and Soundness; EOPL 7; CS4110 20\u201322.\n\n**\uad00\ub828:** \uac74\uc804\uc131\u00b7\uc644\uc804\uc131\uc758 \ud55c\uacc4\ub294 Verification 00 Common Foundations(00.5)\uc5d0, \ud0c0\uc785\uacfc \ud6a8\uacfc\uc5d0 \uc758\ud55c \ubd84\uc11d\uc740 03 Program Analysis(03.6)\uc5d0 \uc788\ub2e4.\n\n### 10 Composite Types\n\n- **10.1 \uacf1 \ud0c0\uc785:** \uc30d\u00b7\ud29c\ud50c\u00b7\ub808\ucf54\ub4dc.\n- **10.2 \ud569 \ud0c0\uc785:** variant.\n- **10.3 \ub300\uc218\uc801 \uc790\ub8cc\ud615:** \uc0dd\uc131\uc790\uc640 \uc7ac\uadc0 \uc790\ub8cc\ud615.\n- **10.4 \ud328\ud134 \ub9e4\uce6d:** \uc758\ubbf8 \uaddc\uce59\u00b7typing \uaddc\uce59\u00b7\ube60\uc9d0\uc5c6\ub294 \ub9e4\uce6d.\n- **10.5 \ub9ac\uc2a4\ud2b8\uc640 \ubc30\uc5f4:** \ubc30\uc5f4\u00b7\ubb38\uc790\uc5f4\u00b7\uc9d1\ud569\u00b7\ub9ac\uc2a4\ud2b8.\n- **10.6 \uc7ac\uadc0 \ud0c0\uc785:** iso\u00b7equi \uc7ac\uadc0 \ud0c0\uc785\u00b7\uadc0\ub0a9\uacfc \uacf5\uadc0\ub0a9.\n\n**\uc218\uc5c5:** Lec21\u201322. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Algebraic Data Types; TAPL 11.6\u201311.10, 11.12, 20, 21. **\ubcf4\uc870:** PLP 8.1\u20138.4, 8.6; PLAI Algebraic Datatypes; SICP 2.2, 2.3; CS4110 23, 26.\n\n### 11 Polymorphism and Subtyping\n\n- **11.1 \ub9e4\uac1c\ubcc0\uc218 \ub2e4\ud615\uc131:** \ud0c0\uc785 \ucd94\uc0c1\ud654\uc640 \uc801\uc6a9\u00b7System F.\n- **11.2 \uc11c\ube0c\ud0c0\uc785 \ub2e4\ud615\uc131:** \ud3ec\ud568 \uaddc\uce59\u00b7\uce58\ud658 \uac00\ub2a5\uc131.\n- **11.3 \ub808\ucf54\ub4dc\uc640 \ud568\uc218\uc758 \uc11c\ube0c\ud0c0\uc785:** \ub108\ube44\u00b7\uae4a\uc774\u00b7\ubc18\uacf5\ubcc0\u00b7\uacf5\ubcc0.\n- **11.4 Top\uacfc bottom \ud0c0\uc785.**\n- **11.5 \ud55c\uc815 \uc815\ub7c9\ud654:** \ud0c0\uc785 \ubcc0\uc218\uc5d0 \uc0c1\ud55c\uc744 \uac74\ub2e4.\n- **11.6 \uc11c\ube0c\ud0c0\uc774\ud551 \uba54\ud0c0\uc774\ub860:** \uc54c\uace0\ub9ac\uc998\uc801 \uc11c\ube0c\ud0c0\uc774\ud551\u00b7join\u00b7meet.\n- **11.7 Generic:** generic \uc11c\ube0c\ub8e8\ud2f4\uacfc \ud074\ub798\uc2a4.\n- **11.8 \uba85\ubaa9\uacfc \uad6c\uc870:** nominal\u00b7structural \uc11c\ube0c\ud0c0\uc774\ud551.\n- **11.9 Coercion \uc758\ubbf8\ub860:** \uc11c\ube0c\ud0c0\uc785 \uad00\uacc4\ub97c \ubcc0\ud658 \ud568\uc218\ub85c \uad6c\ud604\ud55c\ub2e4.\n\n**\uc218\uc5c5:** Lec23\u201324. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Parametric Polymorphism, Subtype Polymorphism; TAPL 15, 16, 17, 23, 25, 26, 28. **\ubcf4\uc870:** PLP 7.3; PLAI Nominal Types, Structural Types, and Subtyping; CS4110 24, 27.\n\n### 12 Type Inference\n\n- **12.1 \ud0c0\uc785 \uc7ac\uad6c\uc131:** \ud45c\uae30\uac00 \uc5c6\ub294 \ud504\ub85c\uadf8\ub7a8\uc5d0\uc11c \ud0c0\uc785\uc744 \ubcf5\uc6d0\ud55c\ub2e4.\n- **12.2 \ud0c0\uc785 \ubcc0\uc218\uc640 \uc81c\uc57d:** \uc81c\uc57d \uc0dd\uc131.\n- **12.3 \uc81c\uc57d \ud480\uc774:** \ub2e8\uc77c\ud654.\n- **12.4 Let \ub2e4\ud615\uc131:** `val`\ub85c \ubb36\uc740 \uc774\ub984\ub9cc \ub2e4\ud615\uc774 \ub41c\ub2e4.\n- **12.5 HM(X):** \uc81c\uc57d \uae30\ubc18 \ud2c0\u00b7soundness.\n- **12.6 Rows:** \ub808\ucf54\ub4dc \ud0c0\uc785\uc758 \ucd94\ub860.\n- **12.7 \ucd94\ub860\uae30 \uac1c\uc120:** \uc218\uc9d1\ud558\uba70 \ud478\ub294 \ubc29\uc2dd.\n\n**\uc218\uc5c5:** Lec25\u201326. **\uc8fc\uad50\uc7ac:** Hong \u0026 Ryu Type Inference; TAPL 22; ATTAPL 10. **\ubcf4\uc870:** PLP 7.4; PLAI Type Inference; CS4110 25.\n\n### 13 Advanced Type Systems\n\n- **13.1 \uc874\uc7ac \ud0c0\uc785:** pack\uacfc unpack.\n- **13.2 \ud0c0\uc785 \uc5f0\uc0b0\uc790\uc640 \uc885\ub958:** \ud0c0\uc785\uc744 \ubc1b\uc544 \ud0c0\uc785\uc744 \ub3cc\ub824\uc8fc\ub294 \uc5f0\uc0b0\uc790\u00b7kind.\n- **13.3 \uace0\ucc28 \ub2e4\ud615\uc131:** System F\u03c9\u00b7\uace0\ucc28 \uc11c\ube0c\ud0c0\uc774\ud551.\n- **13.4 \uad50\uc9d1\ud569\u00b7\ud569\uc9d1\ud569 \ud0c0\uc785:** union \ud0c0\uc785\uacfc retrofitted \ud0c0\uc785.\n- **13.5 Gradual typing:** \uc815\uc801 \ud0c0\uc785\uacfc \ub3d9\uc801 \ud0c0\uc785\uc744 \uc11e\ub294\ub2e4.\n- **13.6 Curry-Howard:** \uba85\uc81c\uc640 \ud0c0\uc785\uc758 \ub300\uc751.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** TAPL 9.4, 15.7, 24, 29, 30, 31. **\ubcf4\uc870:** PLAI Union Types, Gradual Typing; CS4110 28, 29, 31.\n\n### 14 Substructural and Resource Types\n\n- **14.1 \uad6c\uc870 \uaddc\uce59:** \uad6c\uc870\uc801 \uc131\uc9c8.\n- **14.2 \uc120\ud615 \ud0c0\uc785 \uc2dc\uc2a4\ud15c:** \uac12\uc744 \uc815\ud655\ud788 \ud55c \ubc88 \uc4f4\ub2e4.\n- **14.3 \ud655\uc7a5\uacfc \ubcc0\ud615.**\n- **14.4 \uc21c\uc11c \ud0c0\uc785 \uc2dc\uc2a4\ud15c:** \uac12\uc744 \uc4f0\ub294 \uc21c\uc11c\ub3c4 \uc81c\ud55c\ud55c\ub2e4.\n- **14.5 \uc751\uc6a9:** \uc790\uc6d0 \uad00\ub9ac.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** ATTAPL 1. **\ubcf4\uc870:** CS4110 30.\n\n### 15 Dependent Types\n\n- **15.1 \ub3d9\uae30:** \uac12\uc5d0 \uc758\uc874\ud558\ub294 \ud0c0\uc785\uc774 \ud544\uc694\ud55c \uc774\uc720.\n- **15.2 1\ucc28 \uc758\uc874 \ud0c0\uc785:** \uc21c\uc218 1\ucc28 \uc758\uc874 \ud0c0\uc785\uacfc \uadf8 \uc131\uc9c8.\n- **15.3 \uc54c\uace0\ub9ac\uc998\uc801 typing\uacfc \ub3d9\uce58.**\n- **15.4 \uc758\uc874 \ud569 \ud0c0\uc785.**\n- **15.5 Calculus of Constructions.**\n- **15.6 Pure Type Systems:** \ucd94\uc0c1\ud654 \uccb4\uacc4\uc758 \uad00\uacc4.\n- **15.7 \uc758\uc874 \ud0c0\uc785 \ud504\ub85c\uadf8\ub798\ubc0d\uacfc \uad6c\ud604.**\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** ATTAPL 2. **\ubcf4\uc870:** CS4110 32.\n\n### 16 Effects and Regions\n\n- **16.1 \ub808\uc774\ube14\uc744 \ub2e8 \ud0c0\uc785:** \uac12\uc758 \ud750\ub984.\n- **16.2 Effect:** \uacc4\uc0b0\uc774 \uc77c\uc73c\ud0a4\ub294 \ud6a8\uacfc\ub97c \ud0c0\uc785\uc5d0 \uc801\ub294\ub2e4.\n- **16.3 Region \uae30\ubc18 \uba54\ubaa8\ub9ac \uad00\ub9ac:** \uc601\uc5ed \ub2e8\uc704\ub85c \ud560\ub2f9\ud558\uace0 \ud574\uc81c\ud55c\ub2e4.\n- **16.4 Tofte\u2013Talpin \ud0c0\uc785 \uc2dc\uc2a4\ud15c.**\n- **16.5 Region \ucd94\ub860.**\n- **16.6 \ub354 \uac15\ud55c \ubaa8\ub378\uacfc \uc2e4\uc81c \uc2dc\uc2a4\ud15c.**\n- **16.7 \ud30c\uc77c\uacfc \uc785\ucd9c\ub825:** \uc678\ubd80 \uc138\uacc4\uc640\uc758 \ud6a8\uacfc.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** ATTAPL 3. **\ubcf4\uc870:** PLP 8.7.\n\n### 17 Modules and Data Abstraction\n\n- **17.1 \ub370\uc774\ud130 \ucd94\uc0c1\ud654:** \ud45c\ud604\uc744 \uc228\uae30\uace0 \uc5f0\uc0b0\ub9cc \ubcf4\uc778\ub2e4.\n- **17.2 \ub2e4\uc911 \ud45c\ud604:** generic \uc5f0\uc0b0.\n- **17.3 ML \ubaa8\ub4c8:** \uae30\ubcf8 \ubaa8\ub4c8\uc131\u00b7\ubaa8\ub4c8 \uacc4\uce35\u00b7\uc2dc\uadf8\ub2c8\ucc98 \uc871\u00b7\ubaa8\ub4c8 \uc871.\n- **17.4 \ucd94\uc0c1 \ud0c0\uc785 \uc131\ubd84:** phase distinction.\n- **17.5 \ud0c0\uc785 \uc815\uc758:** \ud0c0\uc785 \ubb38\ub9e5\uacfc \ubaa8\ub4c8 \uc778\ud130\ud398\uc774\uc2a4\uc758 \uc815\uc758\u00b7singleton kind.\n- **17.6 \ubd84\ub9ac \ucef4\ud30c\uc77c\uacfc \ub9c1\ud06c.**\n- **17.7 \uc874\uc7ac \ud0c0\uc785\uc73c\ub85c \ubcf8 \ucd94\uc0c1\ud654:** 13\ub2e8\uc6d0\uacfc \uc5f0\uacb0\ud55c\ub2e4.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** ATTAPL 8, 9; TAPL 24. **\ubcf4\uc870:** PLP 3.8, 10.2; EOPL 2, 8; SICP 2.1, 2.4, 2.5.\n\n### 18 Object Orientation\n\n- **18.1 \uac1d\uccb4\uc9c0\ud5a5\uc758 \uae30\ubcf8:** \uac1d\uccb4\u00b7\ud074\ub798\uc2a4.\n- **18.2 \ucea1\uc290\ud654\uc640 \uc0c1\uc18d.**\n- **18.3 \ucd08\uae30\ud654\uc640 \uc18c\uba78.**\n- **18.4 \ub3d9\uc801 \uba54\uc11c\ub4dc \uacb0\ud569:** self\uc640 open recursion.\n- **18.5 Trait\u00b7mixin\uacfc \ub2e4\uc911 \uc0c1\uc18d.**\n- **18.6 \uac1d\uccb4\uc758 \ud615\uc2dd \ubaa8\ub378:** \uba85\ub839\ud615 \uac1d\uccb4\u00b7Featherweight Java\u00b7\uc21c\uc218 \ud568\uc218\ud615 \uac1d\uccb4.\n- **18.7 \ud45c\uc900 \uac1d\uccb4 \ubaa8\ub378:** \uc790\uae30 \ucc38\uc870\u00b7\ub3d9\uc801 \ub514\uc2a4\ud328\uce58.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** TAPL 18, 19, 27, 32. **\ubcf4\uc870:** PLP 10; PLAI Objects; EOPL 9.\n\n### 19 Language Paradigms\n\n- **19.1 \uc5b8\uc5b4 \uc124\uacc4\uc640 \uacc4\uc5f4:** \uc5b8\uc5b4\uc758 \uc2a4\ud399\ud2b8\ub7fc\uacfc \uc124\uacc4 \uc6d0\uce59.\n- **19.2 \ud568\uc218\ud615:** \uac1c\ub150\u00b7\uc5ed\uc0ac\u00b7Scheme\u00b7OCaml.\n- **19.3 \ub17c\ub9ac\ud615:** \ub17c\ub9ac \ud504\ub85c\uadf8\ub798\ubc0d\uc758 \uac1c\ub150\uacfc Prolog.\n- **19.4 \ube44\uacb0\uc815 \uacc4\uc0b0:** \uc120\ud0dd\uacfc \ubc31\ud2b8\ub798\ud0b9.\n- **19.5 \uc2a4\ud06c\ub9bd\ud2b8:** \ubb38\uc81c \uc601\uc5ed\u00b7\uc6f9 \uc2a4\ud06c\ub9bd\ud305\u00b7\uace0\uc720 \uae30\ub2a5.\n- **19.6 \ubc18\uc751\ud615:** reactivity.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** PLP 1.1\u20131.3, 11.1\u201311.4, 11.8, 12, 14. **\ubcf4\uc870:** PLAI Relations, Reactivity; SICP 4.3, 4.4.\n\n### 20 Concurrency\n\n- **20.1 \ubc30\uacbd\uacfc \ub3d9\uae30.**\n- **20.2 \ubcd1\ud589 \ud504\ub85c\uadf8\ub798\ubc0d\uc758 \uae30\ucd08.**\n- **20.3 \ub3d9\uae30\ud654 \uad6c\ud604.**\n- **20.4 \uc5b8\uc5b4 \uc218\uc900 \uad6c\uc131:** \uc5b8\uc5b4\uac00 \uc81c\uacf5\ud558\ub294 \ubcd1\ud589 \uad6c\ubb38.\n- **20.5 \uba54\uc2dc\uc9c0 \uc804\ub2ec.**\n- **20.6 \ube44\uacb0\uc815\uc131.**\n- **20.7 \u03c0-\uacc4\uc0b0:** \ud1b5\uc2e0\uacfc \uc774\ub3d9\uc131\uc758 \uacc4\uc0b0 \ubaa8\ub378.\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** PLP 6.7, 13; Milner _Communicating and Mobile Systems_. **\ubcf4\uc870:** SICP 3.4.\n\n**\uad00\ub828:** \ubcd1\ud589 \ud504\ub85c\uadf8\ub7a8\uc758 \uac80\uc99d\uc740 Verification 08 Concurrency Verification\uc5d0 \uc788\ub2e4.\n\n### 21 Program Equivalence and Logical Relations\n\n- **21.1 \ub3d9\uce58 \ubb38\uc81c.**\n- **21.2 \ud0c0\uc785\uc744 \uc4f0\uc9c0 \uc54a\ub294 \ub3d9\uce58 \uac80\uc0ac.**\n- **21.3 \ud0c0\uc785 \uae30\ubc18 \ub3d9\uce58\uc640 \uc54c\uace0\ub9ac\uc998.**\n- **21.4 Logical relation:** \ub2e8\uc870 logical relation\u00b7\uc8fc \ubcf4\uc870\uc815\ub9ac\u00b7\uae30\ubcf8 \uc815\ub9ac.\n- **21.5 Contextual equivalence.**\n- **21.6 Operational extensionality.**\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** ATTAPL 6, 7.\n\n### 22 Typed Low Level Languages and PCC\n\n- **22.1 TAL-0:** \uc81c\uc5b4 \ud750\ub984 \uc548\uc804\uc131.\n- **22.2 TAL-1:** \ub2e8\uc21c \uba54\ubaa8\ub9ac \uc548\uc804\uc131.\n- **22.3 TAL\ub85c\uc758 \ucef4\ud30c\uc77c\uacfc \ud655\uc7a5.**\n- **22.4 Proof-Carrying Code:** \uc548\uc804 \uc815\ucc45\uc758 \ud615\uc2dd\ud654.\n- **22.5 \uac80\uc99d \uc870\uac74 \uc0dd\uc131\uacfc \uac74\uc804\uc131 \uc99d\uba85.**\n- **22.6 \uc99d\uba85\uc758 \ud45c\ud604\uacfc \uac80\uc0ac, \uc0dd\uc131.**\n\n**\uc218\uc5c5:** \uc218\uc5c5 \ubc16. **\uc8fc\uad50\uc7ac:** ATTAPL 4, 5.\n\n## \uad50\uc7ac\n- **Benjamin C. Pierce, _Types and Programming Languages_ (2002)** \u2014 \ud0c0\uc785\uc2dc\uc2a4\ud15c\u00b7\ub78c\ub2e4\uacc4\uc0b0 \ud45c\uc900 \uc815\uc804, \uc774 \ud074\ub7ec\uc2a4\ud130\uc758 \ucc99\ucd94.\n- **Benjamin C. Pierce \ud3b8, _Advanced Topics in Types and Programming Languages_ (2005)** \u2014 TAPL \ud6c4\uc18d, \uc120\ud615\u00b7\uc758\uc874 \ud0c0\uc785, effect\uc640 region, \ub17c\ub9ac \uad00\uacc4, \ubaa8\ub4c8, ML \ud0c0\uc785 \ucd94\ub860.\n- **Harold Abelson \u00b7 Gerald Sussman, _Structure and Interpretation of Computer Programs_ (2nd ed, 1996)** \u2014 \ucd94\uc0c1\ud654\u00b7\uc0c1\ud0dc\u00b7\uba54\ud0c0\uc21c\ud658 \ud3c9\uac00\uae30\u00b7\ub808\uc9c0\uc2a4\ud130 \uae30\uacc4. [\ubb34\ub8cc]\n- **Glynn Winskel, _The Formal Semantics of Programming Languages_ (1993)** \u2014 operational\u00b7denotational \uc758\ubbf8\ub860 \ud45c\uc900 \uc785\ubb38.\n- **Michael L. Scott \u00b7 Jonathan Aldrich, _Programming Language Pragmatics_ (5th ed, 2025)** \u2014 \uc5b8\uc5b4 \uc124\uacc4\u00b7\uad6c\ud604 \uc804\ubc18 \uac1c\ub860.\n- **Daniel P. Friedman \u00b7 Mitchell Wand, _Essentials of Programming Languages_ (3rd ed, 2008)** \u2014 \uc778\ud130\ud504\ub9ac\ud130\ub85c \uc775\ud788\ub294 \uc5b8\uc5b4 \ud575\uc2ec \uc694\uc18c(\uc0c1\ud0dc\u00b7\uc9c0\uc18d\u00b7\ud0c0\uc785\u00b7\ubaa8\ub4c8\u00b7\uac1d\uccb4).\n- **Robert Harper, _Practical Foundations for Programming Languages_ (2nd ed, 2016)** \u2014 \ud0c0\uc785\ub860 \uae30\ubc18 \uc2ec\ud654. [\ubb34\ub8ccPDF \ucd08\uc548]\n- **Shriram Krishnamurthi, _Programming Languages: Application and Interpretation_ (3rd ed)** \u2014 \uc778\ud130\ud504\ub9ac\ud130\ub85c \uc775\ud788\ub294 \uc758\ubbf8\ub860 \uc785\ubb38. [\ubb34\ub8cc]\n- **Jaemin Hong, _Introduction to Programming Languages_** \u2014 COSE212 PLRG \uc5f0\uacc4 \uc628\ub77c\uc778 \uad50\uc7ac. [\uc628\ub77c\uc778 https://hjaem.info/itpl]\n\n## KU \uacfc\ubaa9\nCOSE212 \ud504\ub85c\uadf8\ub798\ubc0d\uc5b8\uc5b4. \ud574\uc678 \uac15\uc758 \uae30\ucd9c \uad50\ucc28\ucc38\uace0(UPenn CIS 500\u00b7Stanford CS242, \uacb9\uce58\ub294 \ubb38\uc81c\ub9cc \ubc1c\ucdcc)\ub294\n`KU/Coursework/2026_Fall/COSE212_\ud504\ub85c\uadf8\ub798\ubc0d\uc5b8\uc5b4/06_Refs/\ud574\uc678_\uc720\uba85\ubb38\uc81c\uc9d1.md`.\n");
+  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
+  const nav = document.getElementById('fieldnav');
+  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
+  box.querySelectorAll('h2').forEach(function(h, i){
+    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
+    const d = document.createElement('div');
+    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
+    d.appendChild(a); nav.appendChild(d);
+  });
+})();
+</script></body></html>

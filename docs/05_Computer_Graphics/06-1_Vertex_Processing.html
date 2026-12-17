@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertex Processing — 컴퓨터 시스템</title>
+<!-- 전부 로컬 static/vendor에서 서빙(2026-10-05, CDN 단일장애점 제거 — jsdelivr가 막히거나 느리면
+     이 페이지의 모든 수식·마크다운·다이어그램이 전부 날것으로 깨져 보이던 문제의 근본 원인이었다).
+     버전 올릴 땐 static/vendor/update_vendor.py 로 재다운로드. -->
+<script src="../static/vendor/marked.min.js"></script>
+<script src="../static/vendor/chart.min.js"></script>
+<script src="../static/vendor/mermaid.min.js"></script>
+<link rel="stylesheet" href="../static/vendor/katex/katex.min.css">
+<!-- defer를 걸면 본문 인라인 <script>의 renderMd()가 먼저 돌아 KaTeX가 없는 채로 지나간다(수식이 날것으로 남음).
+     marked·mermaid와 같이 동기 로드해서 렌더 시점에 반드시 존재하게 한다. -->
+<script src="../static/vendor/katex/katex.min.js"></script>
+<script src="../static/vendor/katex/auto-render.min.js"></script>
+<style>
+/* ============ DESIGN TOKENS (mockup 이식) ============
+   1) 타입 스케일 7단 고정  2) 간격 --sp-* 4px 배수
+   3) radius 카드10/내부6/알약999  4) accent=인터랙티브·현재상태만
+   5) 그림자 1종, hover는 border만 변화 */
+:root {
+  --fs-2xs: .72rem; --fs-xs: .8rem; --fs-sm: .87rem; --fs-md: .93rem;
+  --fs-lg: 1.1rem; --fs-xl: 1.35rem; --fs-num: 1.6rem;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-10: 40px;
+  --r-card: 10px; --r-in: 6px; --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(32,29,25,.04);
+  --bg:#f3f1ec; --card:#fdfcf9; --inset:#f6f4ef;
+  --fg:#211e19; --sub:#756f63; --line:#e3ded3; --line-2:#cfc8ba;
+  --accent:#8f231c; --accent-ink:#711711; --accent-soft:rgba(143,35,28,.07);
+  --c-arch:#8f231c; --c-ml:#3d5a99; --c-circ:#96650f;
+  --c-eda:#2f7a6b; --c-fpga:#7a4a78; --c-hpc:#5b6470;
+  --c-aiml:#3d7a5a; --c-sec:#a83a5c; --c-netdb:#2f6f8a; --c-plse:#8a6a2f; --c-robgfx:#6a5a9a;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#16181c; --card:#1e2126; --inset:#181b1f;
+  --fg:#e9e6df; --sub:#9b958a; --line:#2e323a; --line-2:#454b55;
+  --accent:#e0756b; --accent-ink:#eb9188; --accent-soft:rgba(224,117,107,.1);
+  --shadow-card:0 1px 2px rgba(0,0,0,.2);
+  --c-arch:#e0756b; --c-ml:#88a7e4; --c-circ:#d5a54a;
+  --c-eda:#63bcaa; --c-fpga:#bd8fbb; --c-hpc:#9ca7b5;
+  --c-aiml:#7fc0a0; --c-sec:#de8aa8; --c-netdb:#7fbcd6; --c-plse:#ccaa72; --c-robgfx:#a99fd6;
+} }
+
+
+:root[data-theme="dark"] {
+  --bg:#16181c; --card:#1e2126; --inset:#181b1f;
+  --fg:#e9e6df; --sub:#9b958a; --line:#2e323a; --line-2:#454b55;
+  --accent:#e0756b; --accent-ink:#eb9188; --accent-soft:rgba(224,117,107,.1);
+  --shadow-card:0 1px 2px rgba(0,0,0,.2);
+  --c-arch:#e0756b; --c-ml:#88a7e4; --c-circ:#d5a54a;
+  --c-eda:#63bcaa; --c-fpga:#bd8fbb; --c-hpc:#9ca7b5;
+  --c-aiml:#7fc0a0; --c-sec:#de8aa8; --c-netdb:#7fbcd6; --c-plse:#ccaa72; --c-robgfx:#a99fd6;
+}
+:root[data-theme="light"] {
+  --bg:#f3f1ec; --card:#fdfcf9; --inset:#f6f4ef;
+  --fg:#211e19; --sub:#756f63; --line:#e3ded3; --line-2:#cfc8ba;
+  --accent:#8f231c; --accent-ink:#711711; --accent-soft:rgba(143,35,28,.07);
+  --c-arch:#8f231c; --c-ml:#3d5a99; --c-circ:#96650f;
+  --c-eda:#2f7a6b; --c-fpga:#7a4a78; --c-hpc:#5b6470;
+  --c-aiml:#3d7a5a; --c-sec:#a83a5c; --c-netdb:#2f6f8a; --c-plse:#8a6a2f; --c-robgfx:#6a5a9a;
+}
+
+/* ============ BASE ============ */
+* { box-sizing:border-box; margin:0; }
+[id] { scroll-margin-top: calc(var(--hdr-h, 64px) + 62px); }  /* 고정 헤더+칩바 아래로 앵커 착지 */
+html { scroll-behavior:smooth; overflow-y:scroll; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body {
+  background:var(--bg); color:var(--fg);
+  font:15.5px/1.68 "Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  word-break:keep-all; text-wrap:pretty; font-feature-settings:"tnum";
+}
+/* overflow-wrap:break-word를 전역에 걸면 keep-all이 무력화돼 좁은 화면에서
+   "아키텍처"가 "아키텍/처"로, 두 자리 숫자가 "1/0"으로 음절·자릿수 단위로 깨진다.
+   URL·경로처럼 진짜 끊어야 하는 긴 토큰에만 국소적으로 적용한다. */
+.mono, code, pre { overflow-wrap:anywhere; }
+/* 카드 설명은 짧아 balance가 두 줄을 고르게 나눔 — 고아줄 방지 */
+.rbox > div, .libcard > div, .aitree .tcard p, .rdef, .rwhy { text-wrap:balance; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.mono { font-family:Consolas,"JetBrains Mono",monospace; font-size:.88em; }
+.wrap { max-width:1500px; margin:0 auto; padding:0 var(--sp-6) 80px; }
+
+/* ============ HEADER ============ */
+header {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; row-gap:2px;
+  padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-2);
+  position:sticky; top:0; z-index:20; background:var(--bg);
+}
+/* 전체 이동은 축 nav와 같은 줄에 두지 않는다 — 헤더 위 별도 띠로 분리 */
+header .topbar {
+  grid-column:1 / -1; grid-row:1; display:grid; grid-template-columns:auto minmax(0,1fr) repeat(5,auto);
+  align-items:center; gap:var(--sp-1); padding:var(--sp-2) 0; margin-bottom:var(--sp-2);
+  border-bottom:1px solid var(--line);
+}
+header .topbar a { font-size:var(--fs-2xs); font-weight:600; color:var(--sub); white-space:nowrap;
+  padding:3px 9px; border-radius:var(--r-pill); border:1px solid transparent; }
+header .topbar a:hover { color:var(--fg); background:var(--inset); text-decoration:none; }
+header .topbar a.on { color:var(--fg); border-color:var(--line-2); background:var(--card); }
+/* 사이트명은 링크지만 버튼이 아니다 — 공통 a 스타일(알약·패딩)을 되돌린다 */
+header .topbar a.brandmark { font-size:var(--fs-lg); font-weight:800; color:var(--fg);
+  letter-spacing:.025em; text-transform:uppercase;
+  padding:3px 0; margin-right:var(--sp-3); border:none; background:none; flex:none; }
+header .topbar a.brandmark:hover { color:var(--fg); background:none; }
+header .fieldnav { grid-column:1 / -1; min-width:0; display:flex; gap:2px; overflow-x:auto; white-space:nowrap;
+  scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+header .fieldnav a { flex:none; font-size:var(--fs-xs); padding:5px 9px; }
+header .fieldnav a.focus { color:var(--accent); }
+header .fieldnav .fieldgroup { flex:none; align-self:center; margin-left:var(--sp-2);
+  padding:0 var(--sp-2); border-left:1px solid var(--line-2); color:var(--sub);
+  font-size:var(--fs-2xs); font-weight:700; }
+header .fieldnav .fieldgroup:first-child { margin-left:0; padding-left:0; border-left:0; }
+header h1 { grid-column:1; grid-row:2; }
+header .sub { grid-column:1; grid-row:3; }
+header .sitenav { grid-column:2; grid-row:2 / span 2; }
+header h1 { font-size:var(--fs-xl); font-weight:800; letter-spacing:-.015em; }
+header h1 a { color:inherit; } header h1 a:hover { text-decoration:none; }
+header h1 .crumb { display:block; margin-bottom:3px; color:var(--sub);
+  font-size:var(--fs-xs); font-weight:600; letter-spacing:0; }
+header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
+header .sub { color:var(--sub); font-size:var(--fs-sm); }
+.sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
+.sitenav a {
+  font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
+  border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
+}
+.sitenav a:hover { color:var(--fg); border-color:var(--line-2); text-decoration:none; }
+.sitenav a.on { background:var(--fg); color:var(--bg); }
+.sitenav .navlbl { font-size:var(--fs-2xs); letter-spacing:.06em; color:var(--sub); font-weight:700;
+  padding:0 2px 0 var(--sp-2); border-left:1px solid var(--line-2); margin-left:var(--sp-1); align-self:center; }
+@media (max-width:820px) { .sitenav .navlbl { display:none; } }
+/* 좁은 화면: 축 nav가 제목 옆 한 줄에 안 들어가 헤더가 가로로 밀린다 — 아래 줄로 내리고 감싼다 */
+@media (max-width:620px) {
+  header { grid-template-columns:minmax(0,1fr); }
+  header .sitenav { grid-column:1; grid-row:auto; margin-left:0; flex-wrap:wrap;
+    justify-content:flex-start; margin-top:var(--sp-2); }
+  .sitenav a { padding:5px 11px; }
+}
+.themebtn { width:34px; height:34px; border-radius:var(--r-pill); border:1px solid var(--line);
+  background:var(--card); color:var(--fg); font-size:15px; cursor:pointer; margin-left:var(--sp-2);
+  display:flex; align-items:center; justify-content:center; }
+.themebtn:hover { border-color:var(--line-2); }
+
+.eyebrow {
+  font-size:var(--fs-2xs); font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--sub); margin:var(--sp-8) 0 var(--sp-3);
+}
+
+/* ============ 홈 타일 ============ */
+.tiles {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:var(--sp-3); margin:var(--sp-6) 0 var(--sp-2);
+}
+.tile {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-card); padding:var(--sp-4) var(--sp-5); box-shadow:var(--shadow-card);
+}
+.tile b { display:block; font-size:var(--fs-num); font-weight:700; letter-spacing:-.015em; line-height:1.25; }
+.tile b.now { color:var(--accent); }
+.tile span { color:var(--sub); font-size:var(--fs-sm); }
+
+/* ============ 레이아웃 ============ */
+.cols { display:grid; grid-template-columns:224px minmax(0,1160px); gap:var(--sp-10); padding-top:var(--sp-5); }
+/* 1fr은 grid item min-width:auto(=내용 최소폭)까지만 줄어든다 — 표·SVG처럼
+   안 줄어드는 내용이 있으면 트랙이 그 폭까지 부풀어 페이지 전체가 가로로 밀린다.
+   minmax(0,1fr)로 진짜 0까지 줄어들게 해야 내부 요소의 자체 스크롤(overflow-x:auto)이 작동한다. */
+@media (max-width:920px) { .cols { grid-template-columns:minmax(0,1fr); gap:var(--sp-5); } }
+/* 트랙을 minmax(0,1fr)로 줄여도 grid item 자신의 min-width:auto는 그 안의 SVG·표 같은
+   교체 요소의 min-content(예: viewBox 800px)를 그대로 물려받아 트랙을 다시 부풀린다.
+   .cols의 직계 아이템(.side·main)에 min-width:0을 줘야 진짜로 뷰포트까지 줄어든다. */
+.cols > .side, .cols > main { min-width:0; }
+.side { align-self:start; padding:var(--sp-2) var(--sp-1) var(--sp-5) 0; }
+.side .eyebrow:first-child { margin-top:var(--sp-2); }
+nav.weeks a {
+  display:block; padding:5px var(--sp-3); border-radius:var(--r-in);
+  color:var(--fg); font-size:var(--fs-sm);
+}
+nav.weeks a:hover { background:var(--line); color:var(--fg); text-decoration:none; }
+nav.weeks a.now { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+nav.weeks a.prog { color:var(--sub); font-style:normal; }
+nav.weeks a.prog::before { content:"◌ "; color:var(--accent); }
+.linkgroup div { padding:3px var(--sp-3) 3px 0; font-size:var(--fs-sm); }
+.linkgroup b { font-weight:600; }
+.linkgroup .grouphead { font-weight:400; color:var(--fg); }
+.linkgroup a.now { background:var(--accent-soft); color:var(--accent); font-weight:600; border-radius:var(--r-in); padding:2px 6px; margin-left:-6px; }
+.linkgroup .subnote { padding-left:var(--sp-4); }
+details.sidelinks { margin-top:var(--sp-5); }
+details.sidelinks summary {
+  cursor:pointer; font-size:var(--fs-2xs); font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--sub); padding:var(--sp-1) 0; list-style:none;
+}
+details.sidelinks summary::after { content:" ▾"; font-size:.9em; }
+details[open].sidelinks summary::after { content:" ▴"; }
+details.sidelinks summary:hover { color:var(--fg); }
+
+/* ============ 칩 목차 ============ */
+.pagenav {
+  position:sticky; top:var(--hdr-h, 0px); z-index:5; display:flex; flex-wrap:wrap; gap:var(--sp-1);
+  background:var(--bg); padding:var(--sp-3) 0; margin-bottom:var(--sp-4);
+  border-bottom:1px solid var(--line);
+}
+.pagenav a {
+  font-size:var(--fs-xs); font-weight:600; color:var(--sub);
+  border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:4px var(--sp-3); background:var(--card);
+}
+.pagenav a:hover { color:var(--fg); border-color:var(--line-2); text-decoration:none; }
+.pagenav a .n { color:var(--accent); margin-left:3px; font-feature-settings:"tnum"; }
+.daybar {
+  position:sticky; top:var(--hdr-h, 0px); z-index:5; background:var(--bg);
+  padding:var(--sp-3) 0; margin-bottom:var(--sp-4); border-bottom:1px solid var(--line);
+}
+.daybar-lbl { font-size:var(--fs-2xs); color:var(--sub); margin-bottom:var(--sp-2); }
+.daytabs { display:flex; flex-wrap:wrap; gap:var(--sp-1); }
+.daytab {
+  font-size:var(--fs-xs); font-weight:600; color:var(--sub); cursor:pointer;
+  border:1px solid var(--line); border-radius:var(--r-pill); padding:4px var(--sp-3);
+  background:var(--card); font-feature-settings:"tnum";
+}
+.daytab:hover { color:var(--fg); border-color:var(--line-2); }
+.daytab.on { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+
+/* ============ 섹션 제목 ============ */
+.sectitle {
+  font-size:var(--fs-xl); font-weight:700; letter-spacing:-.015em;
+  margin:var(--sp-10) 0 var(--sp-4); padding-left:0; border-left:none;
+}
+.sec:first-child .sectitle { margin-top:var(--sp-2); }
+.sectitle .cnt { font-size:var(--fs-sm); font-weight:600; color:var(--sub); margin-left:var(--sp-2); }
+
+/* ============ 마크다운 박스 ============ */
+.mdbox {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-6) var(--sp-7); box-shadow:var(--shadow-card); overflow-x:auto;
+}
+.mdbox > :first-child { margin-top:0; } /* h2/h3의 margin-top이 박스 패딩 위에 또 쌓여 윗공간이 빈 것처럼 보이는 문제 */
+.mdbox p { margin-bottom:.5em; } .mdbox p:last-child { margin-bottom:0; }
+.mdbox p, .mdbox li { line-height:1.68; text-wrap:pretty; }
+.mdbox ul { padding-left:1.3em; margin-bottom:.6em; }
+.mdbox strong { color:inherit; font-weight:700; }
+.mdbox h1 { font-size:var(--fs-xl); letter-spacing:-.015em; margin-bottom:.6em; text-wrap:balance; }
+.mdbox h2 { font-size:var(--fs-lg); margin:1.5em 0 .5em; padding-bottom:6px; border-bottom:1px solid var(--line); }
+.mdbox h3 { font-size:var(--fs-md); font-weight:700; margin:1.2em 0 .35em; }
+.mdbox blockquote { border-left:2px solid var(--line-2); padding-left:var(--sp-4); color:var(--sub); margin:.7em 0; }
+/* KaTeX 수식 — 본문 크기에 맞추고 긴 수식은 가로 스크롤(줄 깨짐 방지). */
+.mdbox .katex { font-size:1.04em; }
+.mdbox .katex-display { margin:.7em 0; overflow-x:auto; overflow-y:hidden; padding-bottom:2px; }
+/* 강의 도식. 원본이 투명배경·검은 글씨라 다크모드에서 안 보이므로 흰 판을 깐다.
+   8배 렌더 PNG라 본문 폭(width:100%)으로 늘려도 선명하다. */
+.mdbox img { display:block; width:100%; height:auto; margin:1em auto;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; }
+/* marked가 만드는 <pre><code>에는 .mono 클래스가 안 붙어 브라우저 기본 monospace로 떨어진다.
+   그러면 글자가 얇고 작아 픽셀처럼 보인다 — 코드블록 스타일을 여기서 직접 준다. */
+.mdbox pre { background:var(--inset); border:1px solid var(--line); border-radius:var(--r-in);
+  padding:var(--sp-4); margin:.9em 0; overflow-x:auto; }
+.mdbox pre code { font-family:Consolas,"D2Coding","JetBrains Mono",ui-monospace,monospace;
+  font-size:.92em; line-height:1.62; color:var(--fg); background:none; border:0; padding:0;
+  -webkit-font-smoothing:antialiased; }
+.mdbox :not(pre) > code { font-family:Consolas,"D2Coding",ui-monospace,monospace; font-size:.9em;
+  background:var(--inset); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+/* table-layout:auto + width:100%면 폭이 부족할 때 각 열을 필요한 만큼만(min-content까지) 줄이고
+   가장 긴 열이 줄바꿈을 떠안는다 — fixed로 균등 배분하면 짧은 열(계열·폭·ROB)에 빈 여백이 남는데,
+   auto는 그 여백을 없애고 전부 서술형 열로 몰아준다. 폭 지정 없이 이것만으로 스크롤도 안 생긴다. */
+.mdbox table { table-layout:auto; width:100%; border-collapse:collapse; margin:.8em 0; font-size:var(--fs-sm); }
+.mdbox th, .mdbox td { border:1px solid var(--line); padding:6px var(--sp-3); text-align:left;
+  overflow-wrap:break-word; }
+.mdbox th { background:var(--inset); font-weight:600; }
+.mdbox .mermaid { display:flex; justify-content:center; margin:var(--sp-4) 0; overflow-x:auto; padding-top:var(--sp-2); }
+.mdbox .mermaid svg { overflow:visible; max-width:100%; height:auto; }
+.mdbox figure { margin:16px 0; width:100%; }
+.mdbox figure svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.mdbox figure svg text { font-family:inherit; }
+
+/* ============ 논문 카드 ============ */
+.papers { display:flex; flex-direction:column; gap:var(--sp-4); }
+.pcard {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-6) var(--sp-7) var(--sp-5);
+  display:flex; flex-direction:column; gap:var(--sp-3);
+  box-shadow:var(--shadow-card); transition:border-color .15s;
+}
+.pcard:hover { border-color:var(--line-2); }
+.phead { display:flex; gap:var(--sp-3); align-items:baseline; }
+.pnum {
+  flex:none; font-size:var(--fs-lg); font-weight:800;
+  color:var(--sub); font-feature-settings:"tnum"; min-width:1.4em;
+}
+.phead h3 { font-size:var(--fs-lg); font-weight:700; line-height:1.45; letter-spacing:-.015em; }
+.pmeta { font-size:var(--fs-sm); color:var(--sub); margin-left:calc(1.4em + var(--sp-3)); margin-top:calc(-1 * var(--sp-2)); }
+
+/* 문제·해법·결과 3칸. 균등 3등분이면 한글 문장이 좁은 칸에서 서너 줄로 쪼개져,
+   폭이 모자라면 칸 수를 줄여 가로로 눕힌다 */
+.flow {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0;
+  background:var(--inset); border:1px solid var(--line); border-radius:var(--r-in);
+  padding:var(--sp-1);
+}
+.fstep { min-width:0; background:none; border:none; padding:var(--sp-2) var(--sp-4);
+  font-size:var(--fs-sm); line-height:1.6; word-break:keep-all; text-wrap:pretty; }
+.fstep + .farr + .fstep { border-left:1px solid var(--line); }
+.fstep i {
+  display:block; font-style:normal; font-weight:700; color:var(--sub);
+  font-size:var(--fs-2xs); letter-spacing:.08em; margin-bottom:2px;
+}
+.farr { display:none; }
+/* 3칸을 유지할 만큼 넓지 않으면 2+1로 어정쩡하게 떨어뜨리지 말고 통째로 세로 */
+@media (max-width:1240px) {
+  .flow { grid-template-columns:minmax(0,1fr); }
+  .fstep + .farr + .fstep { border-left:none; border-top:1px solid var(--line); }
+}
+
+.psum { font-size:1rem; line-height:1.7; text-wrap:pretty; }
+
+.why {
+  font-size:var(--fs-md); background:var(--accent-soft);
+  border-radius:var(--r-in); padding:var(--sp-3) var(--sp-4); line-height:1.6;
+}
+.why b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.08em; margin-right:var(--sp-2); text-transform:uppercase; vertical-align:1px; }
+.bthru {
+  font-size:var(--fs-sm); background:var(--accent-soft); border:1px solid var(--accent);
+  border-radius:var(--r-in); padding:var(--sp-2) var(--sp-4); line-height:1.6;
+}
+.bthru b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.06em; margin-right:var(--sp-2); }
+.ptool {
+  font-size:var(--fs-sm); color:var(--sub); background:var(--inset); border:1px solid var(--line);
+  border-radius:var(--r-in); padding:var(--sp-2) var(--sp-4); line-height:1.55;
+}
+.ptool b { color:var(--fg); font-size:var(--fs-2xs); letter-spacing:.06em; margin-right:var(--sp-2); }
+.pfilter {
+  display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2);
+  margin-bottom:var(--sp-4); padding:var(--sp-2) var(--sp-3);
+  background:var(--inset); border:1px solid var(--line); border-radius:var(--r-in);
+}
+.pfilter button {
+  font:inherit; font-size:var(--fs-xs); font-weight:600; color:var(--sub);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:4px var(--sp-3); cursor:pointer; white-space:nowrap;
+}
+.pfilter button:hover { color:var(--fg); border-color:var(--line-2); }
+.pfilter button.on { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.pfilter input[type=search] {
+  flex:1; min-width:160px; font:inherit; font-size:var(--fs-xs); color:var(--fg);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:5px var(--sp-3); outline:none;
+}
+.pfilter input[type=search]:focus { border-color:var(--accent); }
+.pfilter .pfstat { font-size:var(--fs-2xs); color:var(--sub); margin-left:auto; font-feature-settings:"tnum"; }
+.pcard[hidden] { display:none; }
+
+.airev {
+  position:relative; background:var(--inset); border:1px solid var(--line);
+  border-radius:var(--r-in); padding:var(--sp-4) var(--sp-4) var(--sp-3);
+  margin-top:var(--sp-2); font-size:var(--fs-md); line-height:1.7;
+}
+.airev .rtag {
+  position:absolute; top:-9px; left:var(--sp-3);
+  background:var(--fg); color:var(--bg);
+  font-size:var(--fs-2xs); font-weight:700; letter-spacing:.08em;
+  border-radius:var(--r-pill); padding:1px 10px;
+}
+.airev p { margin:2px 0 var(--sp-2); text-wrap:pretty; }
+.pmmd { display:flex; justify-content:center; overflow-x:auto; padding:var(--sp-2) 0 var(--sp-1); border-top:1px dashed var(--line-2); margin-top:var(--sp-2); }
+.pmmd figure { margin:0; width:100%; }
+.pmmd svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.pmmd svg text { font-family:inherit; }
+.figcap { display:block; text-align:center; margin-top:var(--sp-2); font-size:var(--fs-2xs); color:var(--sub); }
+.wikibroken { color:#b23b3b; border-bottom:1px dashed #b23b3b; cursor:help; }
+.wikibroken::after { content:" ⚠"; font-size:.85em; }
+/* 신뢰상태 라벨 — 검증된 기초와 미검증 항목을 같은 위계로 안 보이게(P1 요구사항).
+   .rchip 베이스 재사용, 상태별로 색만 다르게. 주장 바로 옆에 인라인으로 붙이는 용도. */
+.trust { font-size:var(--fs-2xs); padding:1px 8px; border-radius:var(--r-pill); font-weight:600;
+  border:1px solid var(--line-2); color:var(--sub); background:var(--inset); white-space:nowrap; }
+.trust-base { color:#2f7a4f; border-color:#2f7a4f; background:rgba(47,122,79,.08); }      /* 검증된 기초 원리 */
+.trust-paper { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); } /* 특정 논문 주장 */
+.trust-product { color:#8a6a2f; border-color:#8a6a2f; background:rgba(138,106,47,.08); } /* 제품·산업 사례 */
+.trust-trend { color:#2f6f8a; border-color:#2f6f8a; background:rgba(47,111,138,.08); }   /* 최신 연구 동향 */
+.trust-unverified { color:#b23b3b; border-color:#b23b3b; background:rgba(178,59,59,.08); } /* 미검증 */
+
+.rev { display:flex; gap:var(--sp-1); align-items:center; margin-top:var(--sp-1); }
+.rstat {
+  font:inherit; font-size:var(--fs-xs); font-weight:600; padding:3px var(--sp-3);
+  cursor:pointer; border:1px solid var(--line); border-radius:var(--r-pill);
+  background:none; color:var(--sub);
+}
+.rstat:hover { color:var(--fg); border-color:var(--line-2); }
+.rstat.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.rstat:disabled { opacity:.55; cursor:default; }
+.rsave { font-size:var(--fs-2xs); color:var(--sub); margin-left:2px; }
+
+/* ============ 홈 카드 ============ */
+.homegrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-3); }
+.homecard {
+  display:block; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-card); padding:var(--sp-5) var(--sp-6);
+  color:var(--fg); box-shadow:var(--shadow-card); transition:border-color .15s;
+}
+a.homecard:hover { border-color:var(--line-2); text-decoration:none; }
+.homecard .eyebrow { margin:0 0 var(--sp-2); }
+.homecard p { font-size:var(--fs-md); line-height:1.65; margin-bottom:var(--sp-2); }
+.homecard .go { color:var(--accent); font-weight:600; font-size:var(--fs-sm); }
+/* 홈 카드 = 판단용 요약. 흐름 제목만 줄 단위로 세우고 본문은 다이제스트에 맡긴다 */
+.hpts { list-style:none; margin:0 0 var(--sp-2); padding:0; }
+.hpts li { position:relative; padding-left:14px; margin:7px 0; font-size:var(--fs-sm);
+  line-height:1.6; word-break:keep-all; }
+.hpts li::before { content:"·"; position:absolute; left:3px; color:var(--sub); font-weight:700; }
+.hval { color:var(--sub); font-size:var(--fs-xs); line-height:1.6; word-break:keep-all;
+  margin-bottom:var(--sp-2); }
+/* 데이터 신선도 줄 — 타일 아래 한 줄, 오래된 항목만 경고색 */
+.freshline { display:flex; flex-wrap:wrap; gap:6px 18px; margin:var(--sp-2) 0 var(--sp-3);
+  font-size:var(--fs-2xs); color:var(--sub); }
+.freshline .fitem { white-space:nowrap; }
+.freshline .fitem b { font-weight:600; color:var(--sub); margin-right:4px; }
+.freshline .fitem.stale { color:var(--accent); }
+.freshline .fitem.stale b { color:inherit; }
+/* 지금 읽을 것 — 제목 한 줄 + 이유 한 줄 */
+.rnrow { padding:7px 0; border-top:1px solid var(--line); word-break:keep-all; }
+.rnrow:first-of-type { border-top:none; padding-top:0; }
+.rnwhy { color:var(--sub); font-size:var(--fs-sm); line-height:1.6; margin-top:2px; }
+.chip {
+  display:inline-block; font-size:var(--fs-2xs); font-weight:600; line-height:1.4;
+  border-radius:var(--r-in); padding:2px var(--sp-2);
+  color:var(--c); background:color-mix(in srgb, var(--c) 10%, transparent);
+  border:1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.confrow { display:flex; gap:var(--sp-2); align-items:baseline; padding:var(--sp-1) 0; font-size:var(--fs-sm); flex-wrap:wrap; }
+.note { color:var(--sub); font-size:var(--fs-sm); margin-top:var(--sp-4); }
+
+/* ============ 학회 지도 (목업 미포함 — 토큰 원칙 적용) ============ */
+/* 12칸 고정이면 좁은 화면에서 가로 스크롤이 생기고, 그 전에 칩 글자가 음절 단위로 깨진다.
+   칸 최소폭을 주고 모자라면 다음 줄로 접는다 — 월 순서는 좌→우로 그대로 읽힌다 */
+.timeline {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)); gap:var(--sp-1);
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-4) var(--sp-3); box-shadow:var(--shadow-card);
+}
+.mcell { min-width:0; border-radius:var(--r-in); padding:var(--sp-2) var(--sp-1); }
+.mcell.now { background:var(--accent-soft); }
+.mcell .mname { font-size:var(--fs-2xs); font-weight:700; letter-spacing:.08em; color:var(--sub); text-align:center; margin-bottom:var(--sp-2); }
+.mcell.now .mname { color:var(--accent); }
+/* 학회명은 단어 중간에서 끊지 않는다 (USENIX Security → 두 줄) */
+.mcell .chip { display:block; text-align:center; margin-bottom:var(--sp-1);
+  overflow-wrap:normal; word-break:keep-all; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(390px,1fr)); gap:var(--sp-3); }
+.cluster {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-5) var(--sp-6); border-top:3px solid var(--c); box-shadow:var(--shadow-card);
+}
+.cluster h3 { font-size:var(--fs-lg); font-weight:700; letter-spacing:-.015em; }
+.cluster .side2, .cluster .side { position:static; max-height:none; overflow:visible; padding:0;
+  font-size:var(--fs-2xs); font-weight:700; color:var(--c); text-transform:uppercase;
+  letter-spacing:.08em; margin-left:var(--sp-2); }
+.cluster .why { background:none; border:none; padding:0; font-size:var(--fs-sm); color:var(--sub);
+  margin:var(--sp-2) 0 var(--sp-3); line-height:1.6; }
+.cluster table { width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+.cluster td { padding:6px var(--sp-1); border:none; border-top:1px solid var(--line); vertical-align:top; line-height:1.5; }
+.cluster td.d { color:var(--sub); font-feature-settings:"tnum"; }
+.cluster td.crole { border-top:none; padding-top:0; padding-bottom:8px; color:var(--sub);
+  font-size:var(--fs-2xs); line-height:1.45; word-break:keep-all; }
+.rchip.tier-0 { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.rchip.tier-1 { color:var(--fg); }
+.rchip.tier-2 { color:var(--sub); }
+
+/* ============ 동향 지도 보드 ============ */
+.tmap { display:flex; flex-direction:column; gap:var(--sp-2); }
+.trow { display:grid; grid-template-columns:136px minmax(0,1fr); gap:var(--sp-4);
+  background:var(--inset); border:1px solid var(--line); border-left:3px solid var(--c, var(--line-2));
+  border-radius:var(--r-in); padding:var(--sp-3) var(--sp-4); }
+@media (max-width:640px) { .trow { grid-template-columns:minmax(0,1fr); gap:var(--sp-1); } }
+.taxis { font-size:var(--fs-2xs); font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sub); padding-top:4px; line-height:1.5; }
+.tlist .titem { font-size:var(--fs-md); line-height:1.65; padding:2px 0; color:var(--sub); }
+.tlist .titem b { color:var(--fg); font-weight:700; }
+.tcross { margin-top:var(--sp-3); font-size:var(--fs-sm); color:var(--sub); line-height:1.6; }
+.tcross b { color:var(--fg); font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase; margin-right:var(--sp-2); }
+
+/* ============ 상반기 타임라인 ============ */
+.tline { display:flex; flex-direction:column; }
+.tlrow { display:grid; grid-template-columns:72px minmax(0,1fr); gap:var(--sp-4); padding:var(--sp-3) 0; }
+.tlrow + .tlrow { border-top:1px solid var(--line); }
+.tlm { font-size:var(--fs-lg); font-weight:800; color:var(--fg); }
+.tlbody div { font-size:var(--fs-md); line-height:1.65; padding:2px 0; }
+
+/* ============ 연구 레이더 ============ */
+.rhero { border-bottom:2px solid var(--fg); padding:var(--sp-5) 0 var(--sp-4); }
+.rhero h1 { font-size:var(--fs-xl); font-weight:800; letter-spacing:-.015em; margin-bottom:2px; }
+.rhero p { color:var(--sub); font-size:var(--fs-md); }
+/* KPI가 6칸이면 좁은 화면에서 한 줄에 다 못 들어가 페이지 전체가 가로로 밀린다 —
+   줄바꿈시키고 각 칸에 최소폭을 준다 (넓은 화면 모양은 그대로) */
+.rkpis { display:flex; flex-wrap:wrap; margin-top:var(--sp-4); border:1px solid var(--line); border-radius:var(--r-card);
+  overflow:hidden; background:var(--card); box-shadow:var(--shadow-card); }
+.rkpi { flex:1 1 145px; min-width:0; padding:var(--sp-3) var(--sp-4); border-right:1px solid var(--line); text-align:center; }
+@media (max-width:760px) { .rkpi { border-bottom:1px solid var(--line); } }
+.rkpi:last-child { border-right:none; }
+.rkpi b { display:block; font-size:var(--fs-num); font-weight:700; letter-spacing:-.02em; color:var(--fg); }
+.rkpi span { font-size:var(--fs-2xs); color:var(--sub); }
+a.rkpi { color:inherit; text-decoration:none; }
+a.rkpi:hover { background:var(--inset); }
+.rh2 { font-size:var(--fs-sm); letter-spacing:.1em; color:var(--accent); text-transform:uppercase;
+  margin:var(--sp-8) 0 var(--sp-2); font-weight:700; }
+.rrule { height:1px; background:var(--line); margin-bottom:var(--sp-4); }
+.rrow { background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  box-shadow:var(--shadow-card); padding:var(--sp-4) var(--sp-5); margin-bottom:var(--sp-2);
+  display:flex; gap:var(--sp-4); align-items:baseline; }
+.rrow .rn { flex:none; font-size:1.35rem; font-weight:800; color:var(--accent); width:26px; }
+.rrow h3 { font-size:1rem; font-weight:700; margin-bottom:3px; }
+.rrow .rwhy { font-size:var(--fs-sm); color:var(--sub); }
+.rrow .rfc { font-size:var(--fs-sm); margin-top:var(--sp-1); }
+.rrow .rfc b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.08em; margin-right:var(--sp-1); }
+.rdef { font-size:var(--fs-sm); color:var(--fg); margin-bottom:2px; }
+.rmat { display:flex; align-items:center; gap:var(--sp-2); margin:var(--sp-1) 0; }
+.rmatbar { width:120px; height:6px; border-radius:var(--r-pill); background:var(--inset); border:1px solid var(--line); overflow:hidden; }
+.rmatbar i { display:block; height:100%; background:var(--sub); }
+.rmat span { font-size:var(--fs-2xs); color:var(--sub); }
+.rmat span.warn { color:var(--accent); font-weight:600; }
+.rmat span.op { color:var(--c-eda); font-weight:600; }
+.rmat span.warn ~ * {}
+.rpapers { margin-top:var(--sp-2); font-size:var(--fs-sm); line-height:1.6; border-top:1px dashed var(--line); padding-top:var(--sp-2); }
+.rpapers b { color:var(--accent); font-size:var(--fs-2xs); letter-spacing:.08em; margin-right:var(--sp-2); }
+.rpapers span { color:var(--sub); }
+.rchips { margin-top:var(--sp-2); display:flex; gap:var(--sp-2); flex-wrap:wrap; }
+a.libcard { display:block; color:var(--fg); }
+a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
+.libbar { height:6px; border-radius:var(--r-pill); background:var(--inset); border:1px solid var(--line);
+  overflow:hidden; margin:var(--sp-2) 0 var(--sp-1); }
+.libbar i { display:block; height:100%; background:var(--accent); opacity:.75; }
+/* md 위젯 */
+.wdg .wrow { display:flex; align-items:center; gap:12px; margin:8px 0; flex-wrap:wrap; }
+.wdg .wrow > span:first-child { min-width:120px; color:var(--sub); font-size:var(--fs-sm); word-break:keep-all; }
+.wdg input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
+.wdg .wout { margin-top:var(--sp-3); }
+.wdg .wout > b { font-size:var(--fs-lg); }
+.wdg .aitoggle { margin:0; }
+.wdg .kvfields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:12px 18px; margin:12px 0; }
+.wdg label { font-size:var(--fs-sm); color:var(--sub); }
+.wdg .kvfields label > span { display:block; margin-bottom:4px; }
+.wdg input[type=number], .wdg select { min-width:0; width:100%; padding:8px 10px; border:1px solid var(--line-2);
+  border-radius:6px; background:var(--card); color:var(--fg); font:inherit; }
+.wdg .wrow select { flex:1; }
+.wdg .kvresult { font-size:var(--fs-lg); color:var(--fg); }
+.wdg .kverror { color:var(--accent); }
+/* AI 기초 인터랙티브 */
+:root { --cmp:#2f8f70; --cmp-soft:#2f8f7026; --mem:#b5813a; --mem-soft:#b5813a26; }
+.aitoggle { display:inline-flex; background:var(--inset); border:1px solid var(--line-2);
+  border-radius:var(--r-pill); padding:3px; gap:2px; margin:0 0 14px; }
+.aitoggle button, .aiplay { border:0; background:transparent; color:var(--sub); font:inherit;
+  font-size:var(--fs-sm); padding:6px 16px; border-radius:var(--r-pill); cursor:pointer; word-break:keep-all; }
+.aitoggle button.on.cmp { background:var(--cmp-soft); color:var(--cmp); font-weight:600; }
+.aitoggle button.on.mem { background:var(--mem-soft); color:var(--mem); font-weight:600; }
+.aiplay { border:1px solid var(--line-2); background:var(--inset); margin:0 0 14px 10px; }
+.aiplay:hover { border-color:var(--mem); color:var(--fg); }
+.aibox { background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:var(--sp-4); box-shadow:var(--shadow-card); }
+.aibox svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.aibox svg text { font-family:inherit; }
+.aichips { display:flex; gap:var(--sp-2); flex-wrap:wrap; margin-top:var(--sp-3); }
+.aitree { display:flex; flex-direction:column; }
+.aitree .tnode { display:flex; gap:14px; }
+.aitree .trail { display:flex; flex-direction:column; align-items:center; width:16px; flex:none; }
+.aitree .trdot { width:11px; height:11px; border-radius:50%; margin-top:22px; flex:none; }
+.aitree .trline { width:2px; flex:1; background:var(--line-2); }
+.aitree a.tcard, .aitree div.tcard { flex:1; display:block; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r-out); padding:14px 18px; margin-bottom:12px; color:var(--fg); }
+.aitree a.tcard:hover { border-color:var(--accent); text-decoration:none; background:var(--inset); }
+.aitree .tcard h4 { margin:0 0 3px; font-size:var(--fs-md); display:flex; align-items:center; gap:8px; }
+.aitree .tcard p { margin:0; color:var(--sub); font-size:var(--fs-sm); line-height:1.55; }
+/* 지식 4층 — 층마다 하드웨어로 번역되는 지점 */
+.klayer { background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:16px 18px; margin-bottom:10px; box-shadow:var(--shadow-card); }
+.klayer > h4 { margin:0 0 10px; font-size:var(--fs-md); display:flex; align-items:baseline;
+  gap:10px; flex-wrap:wrap; word-break:keep-all; }
+.klayer > h4 .knum { font-size:var(--fs-2xs); color:var(--sub); letter-spacing:.1em; flex:none; }
+.kgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+.kgrid > div { min-width:0; }
+.kgrid dt { font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sub); margin-bottom:5px; }
+.kgrid dd { margin:0; font-size:var(--fs-sm); line-height:1.65; word-break:keep-all; }
+.kgrid dd ul { margin:0; padding-left:1.15em; }
+.kgrid dd li { margin-bottom:3px; }
+.kdepth { border-left:2px solid var(--accent); padding-left:12px; }
+.kskip { background:var(--inset); border:1px dashed var(--line-2); border-radius:var(--r-out);
+  padding:14px 18px; font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; }
+/* 산업 밸류체인 — 왼쪽 층 선택 · 오른쪽 상세 */
+.vchain { display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:var(--sp-4);
+  align-items:start; }
+.vchain > * { min-width:0; }
+.vstack { display:flex; flex-direction:column; gap:5px; }
+.vstack button { font:inherit; text-align:left; cursor:pointer; width:100%;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:9px 13px; color:var(--fg); line-height:1.4; word-break:keep-all;
+  display:flex; align-items:center; gap:9px; }
+.vstack button:hover { border-color:var(--accent); background:var(--inset); }
+.vstack button.on { border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.vstack .vdot { width:9px; height:9px; border-radius:50%; flex:none; }
+.vstack .vname { min-width:0; font-size:var(--fs-sm); }
+.vpanel { background:var(--card); border:1px solid var(--line); border-radius:var(--r-out);
+  padding:18px 20px; box-shadow:var(--shadow-card); }
+.vpanel h4 { margin:0 0 4px; font-size:var(--fs-lg); word-break:keep-all; }
+.vpanel .vlead { color:var(--sub); font-size:var(--fs-sm); line-height:1.6;
+  margin:0 0 14px; word-break:keep-all; }
+.vpanel dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:14px; margin:0; }
+.vpanel dl > div { min-width:0; }
+.vpanel dt { font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sub); margin-bottom:5px; }
+.vpanel dd { margin:0; font-size:var(--fs-sm); line-height:1.65; word-break:keep-all; }
+.vplayers { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.vplayers dl { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.vaxis { font-size:var(--fs-2xs); color:var(--sub); letter-spacing:.06em;
+  display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+.vaxis i { flex:1; height:1px; background:var(--line-2); }
+@media (max-width:760px) { .vchain { grid-template-columns:minmax(0,1fr); } }
+/* 도메인·문서 카드 제목. .rbox h4 기본값(대문자 변환·자간 확대·회색)은 짧은 라벨용이라
+   한글 제목·칩이 섞이면 cs.PL이 CS.PL로 바뀌고 노트 제목까지 전부 대문자가 된다 */
+.rbox.libcard h4 { text-transform:none; letter-spacing:-.01em; color:var(--fg);
+  font-size:var(--fs-lg); font-weight:700; display:flex; flex-wrap:wrap;
+  align-items:center; gap:6px; margin-bottom:0; word-break:keep-all; }
+/* 한글은 영어 제목 아래 보조 라벨로 */
+.dkr { font-size:var(--fs-sm); color:var(--sub); word-break:keep-all;
+  margin:1px 0 9px; letter-spacing:0; }
+.den { font-size:var(--fs-2xs); font-weight:400; color:var(--sub); }
+/* 세부 분야 — 산문 한 줄로 이어붙이면 아무데서나 접힌다. 칩으로 끊어 준다 */
+.subfields { display:flex; flex-wrap:wrap; gap:5px; margin-top:3px; }
+.sf { font-size:var(--fs-2xs); color:var(--sub); background:var(--inset); white-space:nowrap;
+  border:1px solid var(--line); border-radius:var(--r-pill); padding:2px 9px; letter-spacing:0;
+  text-transform:none; font-weight:400; }
+.libcard:hover .sf { border-color:var(--line-2); }
+/* 분야 축 — 학습(무엇을 쌓나)과 동향(이번 주 무엇이)을 한 줄에 */
+.fieldax { display:flex; flex-direction:column; gap:1px; }
+.fax { display:flex; align-items:center; gap:6px; min-width:0; }
+.fax .faname { flex:1; min-width:0; display:flex; align-items:baseline; gap:6px;
+  padding:4px 6px; border-radius:6px; color:var(--fg); font-size:var(--fs-sm); }
+.fax .faname:hover { background:var(--inset); text-decoration:none; }
+.fax .fanm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fax .facode { font-size:var(--fs-2xs); color:var(--sub); flex:none; }
+.fax .facnt { font-size:var(--fs-2xs); color:var(--sub); flex:none; margin-left:auto;
+  font-feature-settings:"tnum"; }
+.fax .fabasic { flex:none; font-size:var(--fs-2xs); color:var(--sub); padding:2px 7px;
+  border:1px solid var(--line); border-radius:var(--r-pill); white-space:nowrap; }
+.fax .fabasic:hover { color:var(--accent); border-color:var(--accent); text-decoration:none; }
+.cstabs { position:sticky; top:var(--hdr-h,64px); z-index:5; display:flex; gap:8px;
+  padding:14px 0 12px; margin-bottom:var(--sp-2); background:var(--bg); }
+.cstabs button { font:inherit; font-size:var(--fs-sm); padding:6px 18px; border-radius:var(--r-pill);
+  border:1px solid var(--line-2); background:var(--inset); color:var(--sub); cursor:pointer; word-break:keep-all; }
+.cstabs button.on { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
+.fitems { margin:var(--sp-2) 0; padding-left:18px; list-style:disc; }
+.fitems li { margin:3px 0; word-break:keep-all; }
+/* 표는 min-content 아래로 안 줄어든다 — 좁은 화면에서 페이지째 가로로 밀리지 않도록
+   표만 자기 상자 안에서 스크롤시킨다 */
+.tblwrap { overflow-x:auto; }
+.hm { width:100%; border-collapse:collapse; }
+.hm th, .hm td { padding:6px 10px; border-bottom:1px solid var(--line); text-align:center; word-break:keep-all; }
+.hm th { font-size:var(--fs-2xs); color:var(--sub); font-weight:600; }
+.hm td:first-child, .hm th:first-child { text-align:left; }
+.hm td.on { color:var(--accent); font-weight:700; }
+.covrow { display:flex; align-items:center; gap:8px; padding:3px 0; }
+.covrow > span:first-child { width:110px; color:var(--sub); font-size:var(--fs-2xs); word-break:keep-all; }
+.covrow .libbar { flex:1; margin:0; }
+.estnote { color:var(--sub); font-size:var(--fs-2xs); margin-top:var(--sp-2); }
+.rchip { display:inline-block; white-space:nowrap; vertical-align:middle; max-width:100%;
+  overflow:hidden; text-overflow:ellipsis; line-height:1.45;
+  font-size:var(--fs-2xs); padding:2px 10px; border-radius:var(--r-pill);
+  border:1px solid var(--line-2); color:var(--sub); background:var(--inset); }
+/* 레이더 필터·펼치기 — rchip 계열 재사용, 눌린 상태만 accent */
+.rfilters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:var(--sp-3); }
+.rflbl { font-size:var(--fs-2xs); font-weight:700; color:var(--sub); margin-left:var(--sp-2); }
+.rflbl:first-child { margin-left:0; }
+.rfbtn { font-size:var(--fs-2xs); padding:3px 11px; border-radius:var(--r-pill); cursor:pointer;
+  border:1px solid var(--line-2); color:var(--sub); background:var(--inset); }
+.rfbtn:hover { color:var(--fg); border-color:var(--fg); }
+.rfbtn.on { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.rfcount { font-size:var(--fs-2xs); color:var(--accent); font-weight:600; margin-left:auto; }
+.rmore { display:block; width:100%; margin:var(--sp-1) 0 var(--sp-3); padding:9px 0; cursor:pointer;
+  font-size:var(--fs-sm); font-weight:600; color:var(--accent); background:var(--card);
+  border:1px dashed var(--line-2); border-radius:var(--r-card); }
+.rmore:hover { border-color:var(--accent); }
+.rchip.hot { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+.op { color:var(--sub); font-size:var(--fs-2xs); font-weight:500; }
+.tierdot { font-size:.72em; vertical-align:middle; }
+.tierdot.core { color:var(--accent); }
+.tierdot.focus { color:var(--mem); }
+.gendot { font-size:.82em; vertical-align:middle; margin-right:3px; }
+.gendot.gen-g { color:var(--accent); }
+.gendot.gen-h { color:var(--mem); }
+.gendot.gen-n { color:var(--sub); }
+.glance { display:flex; flex-direction:column; gap:var(--sp-2); }
+.glance .grow { display:flex; flex-direction:column; gap:1px; }
+.glance .gk { font-size:var(--fs-2xs); color:var(--sub); letter-spacing:.04em; }
+.glance .gv { font-size:var(--fs-sm); color:var(--fg); word-break:keep-all; line-height:1.45; }
+.rchip.tier-b { display:inline-block; }
+.rchip.tier-b.core { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.rchip.tier-b.focus { color:var(--mem); border-color:var(--mem); }
+.dday { color:var(--accent); font-feature-settings:"tnum"; }
+.dday.past { color:var(--sub); font-weight:500; }
+.dday.imminent { color:#d94a4a; font-weight:800; }
+.fname { font-size:var(--fs-md); font-weight:700; color:var(--fg); letter-spacing:-.01em; margin-bottom:var(--sp-2); word-break:keep-all; }
+.fname .faff { font-size:var(--fs-2xs); font-weight:500; color:var(--sub); }
+.pub { padding:var(--sp-2) 0; border-top:1px solid var(--line); }
+.pub:first-of-type { border-top:none; padding-top:0; }
+.pub .pubt { font-size:var(--fs-sm); line-height:1.5; color:var(--fg); word-break:keep-all; }
+.pub .pubt:hover { color:var(--accent); }
+.pub .pubm { font-size:var(--fs-2xs); color:var(--sub); margin-top:2px; font-feature-settings:"tnum"; }
+.ddlstrip { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:var(--sp-3) 0; }
+.ddlstrip a { font-size:var(--fs-xs); border:1px solid var(--line); border-radius:var(--r-pill);
+  padding:4px var(--sp-3); background:var(--card); color:var(--fg); font-weight:600; }
+.ddlstrip a b { color:#d94a4a; }
+.rtwo { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:var(--sp-3); }
+.rbox { background:var(--card); border:1px solid var(--line); border-radius:var(--r-card);
+  padding:var(--sp-4) var(--sp-5); box-shadow:var(--shadow-card); font-size:var(--fs-sm); }
+.rbox h4 { font-size:var(--fs-2xs); letter-spacing:.08em; text-transform:uppercase; color:var(--sub); margin-bottom:var(--sp-2); }
+.rbox.archfocus { border-left:3px solid var(--accent); }
+.rbox.archfocus .eyebrow { margin:0 0 var(--sp-2); }
+.rbox li { margin-bottom:var(--sp-1); line-height:1.6; }
+.rbox ul { padding-left:1.2em; }
+
+/* ============ 나머지 목록 접이 ============ */
+.restbox { margin-top:var(--sp-7); }
+.restbox summary { cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--sub); padding:var(--sp-2) 0; }
+.restbox summary:hover { color:var(--fg); }
+.restbox .mdbox { margin-top:var(--sp-3); }
+@media (max-width:620px) {
+  .wrap { padding:0 var(--sp-4) 56px; }
+  header { position:relative; top:auto; }
+  header .topbar { display:flex; flex-wrap:wrap; gap:2px var(--sp-1); }
+  header .topbar .tspacer { display:none; }
+  header .topbar a.brandmark { margin-right:auto; }
+  header .fieldnav { flex:1 0 100%; margin-top:var(--sp-1); }
+  header .sitenav:has(> .themebtn:only-child) {
+    position:absolute; right:0; bottom:var(--sp-3); margin:0;
+  }
+  header:has(.sitenav > .themebtn:only-child) .sub { padding-right:48px; }
+  .cols { gap:var(--sp-3); padding-top:var(--sp-3); }
+  .cols > .side {
+    display:flex; align-items:center; gap:var(--sp-2); overflow-x:auto;
+    white-space:nowrap; padding:0 0 var(--sp-2); border-bottom:1px solid var(--line);
+    scrollbar-width:thin;
+  }
+  .cols > .side > .eyebrow { display:none; }
+  .cols > .side > .linkgroup, .cols > .side > nav.weeks {
+    display:flex; align-items:center; gap:var(--sp-1); flex:none;
+  }
+  .cols > .side .linkgroup div { padding:0; flex:none; }
+  .cols > .side .linkgroup a, .cols > .side nav.weeks a {
+    display:block; padding:5px var(--sp-2); border:1px solid var(--line);
+    border-radius:var(--r-pill); background:var(--card);
+  }
+  .cols > .side details.sidelinks { flex:none; margin:0; }
+  .homegrid, .grid, .kgrid, .vpanel dl, .vplayers dl {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+</style></head><body><div class="wrap">
+<header>
+  <h1><a href="../index.html">컴퓨터 시스템</a></h1>
+  <span class="sub">컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스</span>
+  <nav class="sitenav">
+    <a href="../01_Theory_of_Computation/index.html" data-m="/01_Theory_of_Computation/">계산 이론</a>
+    <a href="../02_Programming_Languages/index.html" data-m="/02_Programming_Languages/">프로그래밍 언어</a>
+    <a href="../03_Compilers/index.html" data-m="/03_Compilers/">컴파일러</a>
+    <a href="../index.html#04_Computer_Architecture" data-m="/04_Computer_Architecture/">컴퓨터 아키텍처</a>
+    <a href="../05_Computer_Graphics/index.html" data-m="/05_Computer_Graphics/">그래픽스</a>
+    <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
+  </nav>
+</header>
+<script>(function(){var p=location.pathname;
+document.querySelectorAll('.sitenav a[data-m], .topbar a[data-m]').forEach(function(a){
+  try{ if(new RegExp(a.dataset.m).test(p)) a.classList.add('on'); }catch(e){}
+});})();
+(function(){var h=document.querySelector('header');function s(){document.documentElement.style.setProperty('--hdr-h',h.offsetHeight+'px');}s();addEventListener('resize',s);})();
+(function(){var root=document.documentElement,b=document.getElementById('themeBtn');if(!b)return;
+var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
+function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
+apply(saved);
+b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
+<div class="cols"><div class="side">
+  
+  
+  
+  <div class="eyebrow">이 분야 노트</div>
+  <div class="linkgroup">
+    <div><a href="00_Rendering_Pipeline_Overview.html"
+      class="">00. 렌더링 파이프라인 큰 그림</a></div><div><a href="01_Shaders_And_Graphics_APIs.html"
+      class="">01. Shader와 그래픽스 API</a></div><div><a href="02_Modeling.html"
+      class="">02. 모델링</a></div><div><a href="03_Space_And_Transformations.html"
+      class="">03. 공간과 변환</a></div><div><a href="04_Rotation_Representations.html"
+      class="">04. 회전 표현</a></div><div><a href="05_Input_Assembly.html"
+      class="">05. Input Assembler — 입력 조립</a></div><div><a href="06-0_Vertex_Shader.html"
+      class="">06. Vertex Shader</a></div><div><a href="06-1_Vertex_Processing.html"
+      class="now">06-1. Vertex Processing</a></div><div><a href="06-2_Projection.html"
+      class="">06-2. Projection</a></div><div><a href="07_Tessellation.html"
+      class="">07. Tessellation — Hull Shader·Tessellator·Domain Shader</a></div><div><a href="08_Geometry_Shader.html"
+      class="">08. Geometry Shader와 Stream Output/Transform Feedback 분기</a></div><div><a href="09_Rasterization.html"
+      class="">09. Rasterizer — 래스터화</a></div><div><a href="10-0_Pixel_Shader.html"
+      class="">10. Pixel Shader</a></div><div><a href="10-1_Texturing.html"
+      class="">10-1. Texture</a></div><div><a href="10-2_Lighting.html"
+      class="">10-2. Lighting</a></div><div><a href="11_Output_Merging.html"
+      class="">11. Output Merger — 출력 병합</a></div><div><a href="12-0_Outside_The_Pipeline.html"
+      class="">12. 파이프라인 밖</a></div><div><a href="12-1_Character_Animation.html"
+      class="">12-1. 캐릭터 애니메이션</a></div><div><a href="12-2_Global_Illumination.html"
+      class="">12-2. 전역 조명</a></div><div><a href="13_Mesh_Shader.html"
+      class="">13. Mesh Shader</a></div><div><a href="14_Shadows.html"
+      class="">14. 그림자</a></div><div><a href="15_Physically_Based_Shading.html"
+      class="">15. 물리 기반 셰이딩</a></div><div><a href="16_Volume_Rendering.html"
+      class="">16. 볼륨 렌더링</a></div><div><a href="17_Real_Time_Ray_Tracing.html"
+      class="">17. 실시간 레이트레이싱</a></div><div><a href="18_Curves_And_Surfaces.html"
+      class="">18. 곡선과 곡면</a></div><div><a href="19_Point_And_Gaussian_Rendering.html"
+      class="">19. 점·Gaussian 기반 렌더링</a></div><div><a href="20_Neural_Scene_Representations.html"
+      class="">20. 신경 장면 표현</a></div><div><a href="21_Sampling_And_Antialiasing.html"
+      class="">21. 샘플링과 안티앨리어싱</a></div><div><a href="22_Perception_And_Color.html"
+      class="">22. 지각과 색</a></div><div><a href="23_Screen_Space_Effects.html"
+      class="">23. 화면 공간 효과</a></div><div><a href="24_Non_Photorealistic_Rendering.html"
+      class="">24. 비사실적 렌더링</a></div><div><a href="25_Differentiable_Rendering.html"
+      class="">25. 미분 가능 렌더링</a></div><div><a href="26_Generative_3D.html"
+      class="">26. 생성형 3D와 학습 기반 그래픽스</a></div><div><a href="27_Performance_And_Acceleration.html"
+      class="">27. 성능과 가속</a></div><div><a href="28_2D_Graphics.html"
+      class="">28. 2D 그래픽스</a></div><div><a href="29_Scene_Graphs.html"
+      class="">29. 장면 그래프</a></div><div><a href="30_Physics_Based_Simulation.html"
+      class="">30. 물리 기반 시뮬레이션</a></div><div><a href="31_Text_Rendering.html"
+      class="">31. 텍스트 렌더링</a></div><div><a href="32_Visualization.html"
+      class="">32. 시각화</a></div>
+  </div>
+  
+  
+  <div class="eyebrow">이 문서 목차</div>
+  <div class="linkgroup" id="fieldnav"></div>
+</div>
+<main>
+  <section class="rhero"><div class="eyebrow" style="margin:0 0 var(--sp-1)">그래픽스</div><h1>Vertex Processing</h1></section>
+  <div id="notemd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
+</main></div>
+<script>
+function protectMath(raw) {
+  const store = [];
+  const KEY = 'MB' + Math.random().toString(36).slice(2, 8);
+  const put = (s) => { store.push(s); return KEY + (store.length - 1) + KEY; };
+  const mathRe = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\\\n])+\$/g;
+  const codeRe = /```[\s\S]*?```|`[^`\n]*`/g;
+  let out = '', last = 0, m;
+  while ((m = codeRe.exec(raw))) {
+    out += raw.slice(last, m.index).replace(mathRe, put) + m[0];
+    last = codeRe.lastIndex;
+  }
+  out += raw.slice(last).replace(mathRe, put);
+  return { text: out, store, KEY };
+}
+function restoreMathNodes(el, store, KEY) {
+  if (!store.length) return;
+  const re = new RegExp(KEY + '(\\d+)' + KEY, 'g');
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const targets = [];
+  let n;
+  while ((n = walker.nextNode())) { if (n.nodeValue.indexOf(KEY) !== -1) targets.push(n); }
+  targets.forEach(node => {
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(node.nodeValue))) {
+      frag.appendChild(document.createTextNode(node.nodeValue.slice(last, m.index)));
+      frag.appendChild(document.createTextNode(store[+m[1]]));
+      last = re.lastIndex;
+    }
+    frag.appendChild(document.createTextNode(node.nodeValue.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+const strip = t => t.replace(/^---[\s\S]*?---\n/, '');
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({ startOnLoad:false, theme: 'base', securityLevel:'loose',
+  themeVariables: {
+    fontFamily: "'Pretendard Variable',Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif",
+    fontSize: '13px',
+    primaryColor: dark ? '#242830' : '#faf8f4',
+    primaryTextColor: dark ? '#e8e5df' : '#221f1b',
+    primaryBorderColor: dark ? '#3a3f48' : '#d8d2c6',
+    lineColor: dark ? '#6b7280' : '#a29a8c',
+    edgeLabelBackground: dark ? '#1b1e23' : '#fbfaf7',
+    clusterBkg: 'transparent',
+  },
+  flowchart: { htmlLabels: true, useMaxWidth: true, nodeSpacing: 28, rankSpacing: 42, padding: 8, curve: 'basis' } });
+// marked(CommonMark)는 닫는 **가 문장부호 뒤·CJK 앞이면 flanking 규칙상 안 닫힘 → 제로폭공백 삽입으로 복구
+function cjkBold(s) { return s.replace(/([)\]}）】.,·:;!?])(\*\*?)(?=[가-힣])/g, '$1​$2'); }
+/* GFM 취소선 끄기 — 강의노트에 ~ 가 범위(1~3)·근사·수식으로 자주 나오는데 마크다운이 이를
+   취소선으로 렌더해 글이 지워진 것처럼 보인다. 이 사이트에서 취소선은 쓸 일이 없다. */
+marked.use({ tokenizer: { del() { return false; } } });
+/* marked 최신판은 heading id를 자동 생성 안 함(구버전 headerIds가 빠짐) — 허브 페이지에서
+   섹션으로 바로 스크롤하는 앵커 링크(#세미나 등)가 필요해서 직접 붙인다. 중복 제목은 -2, -3… */
+function slugifyHeadings(el) {
+  const seen = {};
+  el.querySelectorAll('h2, h3').forEach(h => {
+    let base = h.textContent.trim().replace(/\s+/g, '-');
+    seen[base] = (seen[base] || 0) + 1;
+    h.id = seen[base] > 1 ? `${base}-${seen[base]}` : base;
+  });
+}
+function hydrateWidgets(root) {
+  root.querySelectorAll('[data-widget="kvcalc"]').forEach(widget => {
+    if (widget.dataset.ready) return;
+    widget.classList.add('wdg', 'aibox');
+    widget.innerHTML = `
+      <h3>KV 캐시 용량 계산기</h3>
+      <label class="wrow"><span>모델 구조</span><select data-kv="model">
+        <option value="mha">MHA 예시 · 32층 / 32 KV 헤드</option>
+        <option value="gqa">GQA 예시 · 32층 / 8 KV 헤드</option>
+        <option value="large">큰 GQA 예시 · 80층 / 8 KV 헤드</option>
+        <option value="custom">직접 입력</option>
+      </select></label>
+      <div class="kvfields">
+        <label><span>층수</span><input data-kv="layers" type="number" min="1" max="1024" step="1" value="32" required></label>
+        <label><span>KV 헤드 수</span><input data-kv="heads" type="number" min="1" max="1024" step="1" value="32" required></label>
+        <label><span>헤드 차원</span><input data-kv="dim" type="number" min="1" max="4096" step="1" value="128" required></label>
+        <label><span>시퀀스 길이 · 토큰</span><input data-kv="tokens" type="number" min="1" max="10000000" step="1" value="4096" required></label>
+        <label><span>배치 크기</span><input data-kv="batch" type="number" min="1" max="1000000" step="1" value="1" required></label>
+        <label><span>메모리 용량 · GiB</span><input data-kv="memory" type="number" min="0.125" max="1048576" step="any" value="80" required></label>
+      </div>
+      <label class="wrow"><span>KV 정밀도</span><select data-kv="bytes">
+        <option value="2">FP16 / BF16 · 2바이트</option>
+        <option value="1">8-bit · 1바이트 (이론값)</option>
+        <option value="0.5">4-bit · 0.5바이트 (이론값)</option>
+      </select></label>
+      <div class="wout" aria-live="polite">
+        <div data-kv="result"><b class="kvresult" data-kv="total"></b>
+          <div class="estnote" data-kv="per-token"></div>
+          <div class="libbar"><i data-kv="bar"></i></div>
+          <div data-kv="ratio"></div>
+        </div>
+        <div class="kverror" data-kv="error"></div>
+      </div>
+      <p class="estnote" style="margin-top:12px">2(K·V) × 층수 × KV 헤드 수 × 헤드 차원 × 토큰 수 × 배치 × 원소 바이트</p>
+      <p class="estnote">요청마다 같은 시퀀스 길이를 가정한 KV 용량 추정입니다. 모델 가중치·활성값·양자화 메타데이터·단편화는 제외합니다. 1 GiB = 2³⁰바이트.</p>`;
+    const get = key => widget.querySelector('[data-kv="' + key + '"]');
+    const fields = ['layers', 'heads', 'dim', 'tokens', 'batch', 'memory'];
+    function update() {
+      const valid = fields.every(key => get(key).validity.valid && Number.isFinite(get(key).valueAsNumber));
+      const values = Object.fromEntries(fields.map(key => [key, get(key).valueAsNumber]));
+      const perToken = 2 * values.layers * values.heads * values.dim * Number(get('bytes').value);
+      const bytes = perToken * values.tokens * values.batch;
+      const safe = Number.isFinite(bytes) && bytes <= Number.MAX_SAFE_INTEGER;
+      get('result').hidden = !valid || !safe;
+      get('error').textContent = !valid ? '입력값을 확인하세요. 모든 항목에 범위 안의 양수를 입력하세요.' : !safe ? '계산 범위를 초과했습니다. 입력값을 줄여주세요.' : '';
+      if (!valid || !safe) return;
+      const gib = bytes / (2 ** 30);
+      const percent = gib / values.memory * 100;
+      get('total').textContent = gib.toLocaleString('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:6}) + ' GiB';
+      get('per-token').textContent = '요청당 토큰 1개: ' + (perToken / 1024).toLocaleString('ko-KR', {maximumFractionDigits:3}) + ' KiB';
+      get('bar').style.width = Math.min(percent, 100) + '%';
+      get('ratio').textContent = '입력한 메모리의 ' + percent.toLocaleString('ko-KR', {maximumFractionDigits:2}) + '%' + (percent > 100 ? ' · 용량 초과' : ' · KV 캐시만 계산');
+    }
+    widget.addEventListener('input', event => {
+      if (['layers', 'heads', 'dim'].includes(event.target.dataset.kv)) get('model').value = 'custom';
+      update();
+    });
+    widget.addEventListener('change', event => {
+      if (event.target === get('model') && event.target.value !== 'custom') {
+        const presets = {mha:[32,32,128], gqa:[32,8,128], large:[80,8,128]};
+        ['layers', 'heads', 'dim'].forEach((key, i) => { get(key).value = presets[event.target.value][i]; });
+      }
+      update();
+    });
+    widget.dataset.ready = 'true';
+    update();
+  });
+  root.querySelectorAll('[data-widget="transform2d"]').forEach(widget => {
+    if (widget.dataset.ready) return;
+    widget.classList.add('wdg', 'aibox');
+    widget.innerHTML = `
+      <h3>S·R·T 변환 실습 — 점에 S → R → T 순서로 적용</h3>
+      <label class="wrow"><span>Scale Sx</span><input data-t="sx" type="range" min="0.2" max="2.5" step="0.05" value="1"><b data-t="sx-v"></b></label>
+      <label class="wrow"><span>Scale Sy</span><input data-t="sy" type="range" min="0.2" max="2.5" step="0.05" value="1"><b data-t="sy-v"></b></label>
+      <label class="wrow"><span>Rotation θ</span><input data-t="rot" type="range" min="-180" max="180" step="1" value="0"><b data-t="rot-v"></b></label>
+      <label class="wrow"><span>Translate Tx</span><input data-t="tx" type="range" min="-2" max="2" step="0.05" value="0"><b data-t="tx-v"></b></label>
+      <label class="wrow"><span>Translate Ty</span><input data-t="ty" type="range" min="-2" max="2" step="0.05" value="0"><b data-t="ty-v"></b></label>
+      <svg data-t="svg" viewBox="0 0 320 320" style="margin-top:10px"></svg>
+      <div class="wout"><div data-t="matrix" style="font-family:monospace;white-space:pre;font-size:13px;color:var(--sub)"></div></div>
+      <p class="estnote" style="margin-top:10px">점선 사각형=원본(단위 정사각형), 실선 사각형=변환 결과. 작은 점은 사각형의 (0.5,0.5) 꼭짓점 — 회전 방향을 보려고 표시했다. M = T·R·S를 그대로 곱한 값이다(오른쪽부터 적용: 점에 먼저 S, 그다음 R, 마지막 T).</p>`;
+    const get = key => widget.querySelector('[data-t="' + key + '"]');
+    const PX = 40; // 1 수학 단위 = 40px, origin은 svg 중앙(160,160)
+    const toScreen = (x, y) => [160 + x * PX, 160 - y * PX]; // svg는 y축이 아래로 가니 뒤집는다
+    const mul = (a, b) => { // 3x3 행렬곱
+      const r = [[0,0,0],[0,0,0],[0,0,0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) r[i][j] += a[i][k] * b[k][j];
+      return r;
+    };
+    const apply = (m, x, y) => { const w = m[2][0]*x + m[2][1]*y + m[2][2]; return [(m[0][0]*x+m[0][1]*y+m[0][2])/w, (m[1][0]*x+m[1][1]*y+m[1][2])/w]; };
+    function update() {
+      const sx = get('sx').valueAsNumber, sy = get('sy').valueAsNumber, deg = get('rot').valueAsNumber;
+      const tx = get('tx').valueAsNumber, ty = get('ty').valueAsNumber, rad = deg * Math.PI / 180;
+      get('sx-v').textContent = sx.toFixed(2); get('sy-v').textContent = sy.toFixed(2);
+      get('rot-v').textContent = deg.toFixed(0) + '°';
+      get('tx-v').textContent = tx.toFixed(2); get('ty-v').textContent = ty.toFixed(2);
+      const S = [[sx,0,0],[0,sy,0],[0,0,1]];
+      const R = [[Math.cos(rad),-Math.sin(rad),0],[Math.sin(rad),Math.cos(rad),0],[0,0,1]];
+      const T = [[1,0,tx],[0,1,ty],[0,0,1]];
+      const M = mul(mul(T, R), S);
+      const corners = [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]];
+      const orig = corners.map(([x,y]) => toScreen(x, y));
+      const xform = corners.map(([x,y]) => toScreen(...apply(M, x, y)));
+      const markDot = toScreen(...apply(M, 0.5, 0.5));
+      const pts = arr => arr.map(p => p.join(',')).join(' ');
+      const grid = [];
+      for (let i = -3; i <= 3; i++) {
+        grid.push(`<line x1="${160+i*PX}" y1="0" x2="${160+i*PX}" y2="320" stroke="var(--line)" stroke-width="1"/>`);
+        grid.push(`<line x1="0" y1="${160-i*PX}" x2="320" y2="${160-i*PX}" stroke="var(--line)" stroke-width="1"/>`);
+      }
+      get('svg').innerHTML = grid.join('') +
+        `<line x1="0" y1="160" x2="320" y2="160" stroke="var(--line-2)" stroke-width="1.5"/>` +
+        `<line x1="160" y1="0" x2="160" y2="320" stroke="var(--line-2)" stroke-width="1.5"/>` +
+        `<polygon points="${pts(orig)}" fill="none" stroke="var(--sub)" stroke-dasharray="4,3" stroke-width="1.5"/>` +
+        `<polygon points="${pts(xform)}" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="2.5"/>` +
+        `<circle cx="${markDot[0]}" cy="${markDot[1]}" r="4" fill="var(--accent)"/>`;
+      const fmt = n => (n >= 0 ? ' ' : '') + n.toFixed(2);
+      get('matrix').textContent = 'M = T·R·S =\n' + M.map(row => '[' + row.map(fmt).join('  ') + ']').join('\n');
+    }
+    widget.addEventListener('input', update);
+    widget.dataset.ready = 'true';
+    update();
+  });
+  root.querySelectorAll('[data-widget="projection"]').forEach(widget => {
+    if (widget.dataset.ready) return;
+    widget.classList.add('wdg', 'aibox');
+    widget.innerHTML = `
+      <h3>원근 vs 직교 투영 — 물체 거리에 따라 화면에 보이는 크기가 왜 달라지나</h3>
+      <label class="wrow"><span>물체 거리 Z</span><input data-p="z" type="range" min="1" max="9" step="0.25" value="5"><b data-p="z-v"></b></label>
+      <label class="wrow"><span>시야각 FOV</span><input data-p="fov" type="range" min="20" max="100" step="1" value="60"><b data-p="fov-v"></b></label>
+      <svg data-p="svg" viewBox="0 0 480 260" style="margin-top:10px"></svg>
+      <div class="wout"><div data-p="readout" style="font-size:13px;color:var(--sub);line-height:1.8"></div></div>
+      <p class="estnote" style="margin-top:10px">실선(주황)=원근 투영 절두체, 점선(보라)=직교 투영 경계(거리 5에서 둘이 맞도록 고정). 빨간 막대=실제 세계 크기가 고정인 물체(높이 1). 거리가 멀어질수록 원근은 화면에 작게 찍히지만(1/거리에 비례), 직교는 거리와 무관하게 항상 같은 크기로 찍힌다.</p>`;
+    const get = key => widget.querySelector('[data-p="' + key + '"]');
+    const originX = 20, originY = 130, PX = 40, maxZ = 10, zRef = 5;
+    function update() {
+      const z = get('z').valueAsNumber, fovDeg = get('fov').valueAsNumber;
+      get('z-v').textContent = z.toFixed(2); get('fov-v').textContent = fovDeg.toFixed(0) + '°';
+      const halfRad = fovDeg * Math.PI / 360;
+      const orthoHalfH = Math.tan(halfRad) * zRef;
+      const H2 = 0.5;
+      const perspScreenHalf = H2 / (z * Math.tan(halfRad));
+      const orthoScreenHalf = H2 / orthoHalfH;
+      const sx = zz => originX + zz * PX;
+      const syTop = (zz, halfH) => originY - zz * Math.tan(halfRad) * PX * 0 - halfH * PX;
+      const perspTopY = zz => originY - zz * Math.tan(halfRad) * PX;
+      const perspBotY = zz => originY + zz * Math.tan(halfRad) * PX;
+      const orthoTopY = originY - orthoHalfH * PX;
+      const orthoBotY = originY + orthoHalfH * PX;
+      const objTopY = originY - H2 * PX, objBotY = originY + H2 * PX, objX = sx(z);
+      const refX = sx(zRef);
+      get('svg').innerHTML =
+        '<line x1="' + originX + '" y1="' + perspTopY(0) + '" x2="' + sx(maxZ) + '" y2="' + perspTopY(maxZ) + '" stroke="var(--accent)" stroke-width="2"/>' +
+        '<line x1="' + originX + '" y1="' + perspBotY(0) + '" x2="' + sx(maxZ) + '" y2="' + perspBotY(maxZ) + '" stroke="var(--accent)" stroke-width="2"/>' +
+        '<line x1="' + originX + '" y1="' + orthoTopY + '" x2="' + sx(maxZ) + '" y2="' + orthoTopY + '" stroke="var(--mem)" stroke-width="2" stroke-dasharray="5,3"/>' +
+        '<line x1="' + originX + '" y1="' + orthoBotY + '" x2="' + sx(maxZ) + '" y2="' + orthoBotY + '" stroke="var(--mem)" stroke-width="2" stroke-dasharray="5,3"/>' +
+        '<line x1="' + refX + '" y1="10" x2="' + refX + '" y2="250" stroke="var(--line-2)" stroke-dasharray="2,3"/>' +
+        '<text x="' + refX + '" y="22" text-anchor="middle" font-size="10" fill="var(--sub)">기준(거리 5)</text>' +
+        '<line x1="' + objX + '" y1="' + objTopY + '" x2="' + objX + '" y2="' + objBotY + '" stroke="var(--fg)" stroke-width="6" stroke-linecap="round"/>' +
+        '<circle cx="' + originX + '" cy="' + originY + '" r="4" fill="var(--fg)"/>' +
+        '<text x="' + originX + '" y="' + (originY + 18) + '" text-anchor="middle" font-size="10" fill="var(--sub)">카메라</text>';
+      const pct = n => (n * 100).toFixed(0) + '%';
+      get('readout').innerHTML =
+        '원근 투영 — 화면에 보이는 높이: <b style="color:var(--accent)">' + pct(perspScreenHalf) + '</b> (기준 거리 대비 ' + pct(perspScreenHalf / (H2 / (zRef * Math.tan(halfRad)))) + ')<br>' +
+        '직교 투영 — 화면에 보이는 높이: <b style="color:var(--mem)">' + pct(orthoScreenHalf) + '</b> (거리 바뀌어도 항상 고정)';
+    }
+    widget.addEventListener('input', update);
+    widget.dataset.ready = 'true';
+    update();
+  });
+}
+/* 옵시디언 [[위키링크]] 문법은 marked(CommonMark)가 모르는 문법이라 대괄호째 날것으로 남는다 —
+   이 앱은 옵시디언이 아니라 읽기 전용 뷰어라 실제 링크로 못 바꾸니, 최소한 괄호는 떼고 텍스트만 보여준다. */
+function stripWikilinks(text) {
+  return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, name, alias) => alias || name);
+}
+function renderMdInto(el, raw) {
+  const prot = raw ? protectMath(strip(stripWikilinks(raw))) : null;
+  el.innerHTML = raw ? marked.parse(cjkBold(prot.text)) : '<p>아직 없음</p>';
+  if (prot) restoreMathNodes(el, prot.store, prot.KEY);
+  el.querySelectorAll('pre code.language-mermaid').forEach(c => {
+    const d = document.createElement('div'); d.className = 'mermaid';
+    d.textContent = c.textContent; c.closest('pre').replaceWith(d);
+  });
+  /* 후처리는 서로 독립이다. 하나가 던지면 그 뒤가 통째로 안 돌아
+     (수식이 날것으로 남는 증상이 여기서 나왔다) 각각 따로 감싼다. */
+  const steps = [
+    () => mermaid.run({ nodes: el.querySelectorAll('.mermaid') }),
+    () => hydrateWidgets(el),
+    () => { if (typeof noBreakDots === 'function') noBreakDots(el); },
+    () => slugifyHeadings(el),
+    () => renderMath(el),
+  ];
+  for (const f of steps) { try { f(); } catch (e) { console.error('renderMdInto:', e); } }
+}
+/* 강의노트의 추론규칙·의미론 표기($...$ / $$...$$)를 KaTeX로 렌더한다.
+   안 하면 유니코드 수학기호가 본문 폰트에 글리프가 없어 대체 폰트로 얇게·깨져 나온다. */
+function renderMath(el) {
+  if (typeof renderMathInElement !== 'function') {
+    // CDN이 늦거나 실패한 경우: 로드 완료 후 한 번 더 시도(그래도 없으면 그냥 원문이 남는다)
+    if (!el.dataset.mathRetry) {
+      el.dataset.mathRetry = '1';
+      window.addEventListener('load', () => renderMath(el), { once: true });
+    }
+    return;
+  }
+  try {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false },
+      ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      throwOnError: false,
+    });
+  } catch (e) { /* 수식 하나가 깨져도 본문 렌더는 살린다 */ }
+}
+function renderMd(id, raw) { renderMdInto(document.getElementById(id), raw); }
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+function paperCard(p, r, idx) {
+  const num = /^\d+$/.test(String(p.num)) ? p.num : (idx == null ? '' : idx + 1);
+  const st = (r || {}).status || '';
+  const card = el(`<article class="pcard">
+    <div class="phead"><span class="pnum">${String(num).padStart(2, '0')}</span><h3>${p.title}</h3></div>
+    <div class="pmeta">${p.auth}${p.pub ? ' · 게재 ' + p.pub : ''}${p.link ? ' · <a href="' + p.link + '">arXiv ↗</a>' : ''}</div>
+    ${p.breakthrough ? '<div class="bthru"><b>★ 돌파구</b>' + marked.parseInline(cjkBold(p.breakthrough)) + '</div>' : ''}
+    ${p.flow && p.flow.length ? '<div class="flow">' + p.flow.map((f, j) => '<span class="fstep"><i>' + (['문제','해법','결과'][j] || '') + '</i>' + f + '</span>').join('<span class="farr">→</span>') + '</div>' : ''}
+    ${fieldHtml(p.summary, p.summary_items, 'psum')}
+    ${p.tool ? '<div class="ptool"><b>도구</b>' + marked.parseInline(cjkBold(p.tool)) + '</div>' : ''}
+    ${p.why ? '<div class="why"><b>왜 볼만한가</b>' + marked.parseInline(cjkBold(p.why)) + '</div>' : ''}
+    ${p.rev || (p.rev_items && p.rev_items.length) || p.fig || p.rmmd ? `<div class="airev"><span class="rtag">요약 정리</span>
+      ${fieldHtml(p.rev, p.rev_items, '')}
+      ${p.fig ? '<div class="pmmd">' + p.fig + '</div>' : (p.rmmd ? '<div class="pmmd mermaid"></div>' : '')}</div>` : ''}
+    <div class="rev" data-id="${p.id}">
+      <button class="rstat" data-s="관심">관심</button>
+      <button class="rstat" data-s="읽음">읽음</button>
+      <span class="rsave" role="status" aria-live="polite"></span>
+    </div>
+  </article>`);
+  if (p.id) card.id = 'p' + p.id;  // 홈 '지금 읽을 것'에서 #p<ID>로 바로 온다
+  card.dataset.star = p.star ? '1' : '0';
+  card.dataset.status = st;
+  card.dataset.search = [p.title, p.auth, p.why, p.tool, p.breakthrough, ...(p.flow || []), ...(p.summary_items || [])].join(' ').toLowerCase();
+  card.querySelectorAll('.rstat').forEach(b => b.classList.toggle('on', b.dataset.s === st));
+  if (!p.fig && p.rmmd) card.querySelector('.pmmd').textContent = p.rmmd;
+  return card;
+}
+function mountPaperFilter(grid, papers, countEl) {
+  if (!grid || !papers || papers.length < 2) return;
+  const hasStar = papers.some(p => p.star);
+  const bar = el(`<div class="pfilter" role="region" aria-label="선별 논문 필터">
+    <button type="button" data-f="all" class="on">전체</button>
+    ${hasStar ? '<button type="button" data-f="star">★ 돌파구</button>' : ''}
+    <button type="button" data-f="unread">미읽음</button>
+    <button type="button" data-f="관심">관심</button>
+    <input type="search" placeholder="제목·저자·키워드 검색…" aria-label="논문 검색">
+    <span class="pfstat"></span>
+  </div>`);
+  grid.parentNode.insertBefore(bar, grid);
+  let mode = 'all';
+  const qInput = bar.querySelector('input[type=search]');
+  const statEl = bar.querySelector('.pfstat');
+  const apply = () => {
+    const q = (qInput.value || '').trim().toLowerCase();
+    let shown = 0;
+    const cards = [...grid.querySelectorAll('.pcard')];
+    for (const c of cards) {
+      const okMode = mode === 'all'
+        || (mode === 'star' && c.dataset.star === '1')
+        || (mode === 'unread' && c.dataset.status !== '읽음')
+        || (mode === '관심' && c.dataset.status === '관심');
+      const okQ = !q || (c.dataset.search || '').includes(q);
+      const vis = okMode && okQ;
+      c.hidden = !vis;
+      if (vis) shown++;
+    }
+    statEl.textContent = shown === cards.length ? `${cards.length}편` : `${shown} / ${cards.length}편`;
+    if (countEl) countEl.textContent = shown === cards.length ? `${cards.length}편` : `${shown}/${cards.length}편`;
+  };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    mode = b.dataset.f;
+    bar.querySelectorAll('button[data-f]').forEach(x => x.classList.toggle('on', x === b));
+    apply();
+  });
+  qInput.addEventListener('input', apply);
+  grid.addEventListener('csatlas:review-changed', apply);
+  apply();
+}
+/* 카드가 JS로 그려져 브라우저 기본 앵커 점프가 못 잡는다 — 렌더 끝난 뒤 직접 스크롤 */
+function scrollToHashCard() {
+  if (!location.hash) return;
+  const t = document.getElementById(location.hash.slice(1));
+  if (t) { t.scrollIntoView({ block: 'start' }); t.style.outline = '2px solid var(--accent)';
+           setTimeout(() => { t.style.outline = ''; }, 2500); }
+}
+function wireReviewClicks() {
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.rstat'); if (!b || b.disabled) return;
+    const card = b.closest('.pcard');
+    const rev = card.querySelector('.rev');
+    const note = rev.querySelector('.rsave');
+    const btns = [...rev.querySelectorAll('.rstat')];
+    const prevOn = rev.querySelector('.rstat.on');           // 실패 시 되돌릴 이전 상태
+    const wantOn = !b.classList.contains('on');
+    btns.forEach(x => x.classList.remove('on'));
+    if (wantOn) b.classList.add('on');
+    btns.forEach(x => { x.disabled = true; });                // 저장 중 중복 클릭 차단
+    if (note) note.textContent = '저장 중…';
+    let ok = false;
+    try {
+      /* 라우트는 blueprint 안(/arch/api/review)이다. text·mermaid는 보내지 않는다 —
+         빈 문자열을 보내면 서버가 기존 리뷰 본문을 덮어 지운다. */
+      const res = await fetch('/arch/api/review', { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ id: rev.dataset.id, status: wantOn ? b.dataset.s : '' }) });
+      ok = res.ok;                                            // 2xx일 때만 확정
+    } catch (err) { ok = false; }
+    btns.forEach(x => { x.disabled = false; });
+    if (ok) {
+      card.dataset.status = wantOn ? b.dataset.s : '';
+      card.dispatchEvent(new CustomEvent('csatlas:review-changed', { bubbles: true }));
+      if (note) { note.textContent = '저장됨'; setTimeout(() => { if (note.textContent === '저장됨') note.textContent = ''; }, 2000); }
+    } else {                                                  // 이전 상태로 롤백
+      btns.forEach(x => x.classList.remove('on'));
+      if (prevOn) prevOn.classList.add('on');
+      if (note) note.textContent = '저장 실패 — 다시 시도';
+    }
+  });
+}
+function fieldHtml(text, items, cls) {
+  if (items && items.length) {
+    const li = items.map(it => {
+      const i = it.indexOf(' — ');
+      return '<li>' + (i > 0 ? '<b>' + it.slice(0, i) + '</b> — ' + marked.parseInline(cjkBold(it.slice(i + 3))) : marked.parseInline(cjkBold(it))) + '</li>';
+    }).join('');
+    return '<ul class="' + (cls ? cls + ' ' : '') + 'fitems">' + li + '</ul>';
+  }
+  return text ? '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + marked.parseInline(cjkBold(text)) + '</p>' : '';
+}
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+
+(function(){
+  const box = document.getElementById('notemd');
+  renderMdInto(box, "\n# 06-1. Vertex Processing \u2014 Vertex Shader\n\n## \uac1c\uc694\n\n05\ub2e8\uc6d0 \uc785\ub825 \uc870\ub9bd\uc774 \uacf5\uae09\ud55c \uc815\uc810 \ub370\uc774\ud130\uc640 3\u00b74\ub2e8\uc6d0\uc758 \ubcc0\ud658 \uc218\ud559\uc744 \uc2e4\uc81c\ub85c \uacb0\ud569\ud558\ub294 \ud30c\uc774\ud504\ub77c\uc778 \uc2a4\ud14c\uc774\uc9c0\ub2e4. Vertex Shader \ubc15\uc2a4 \uc548\uc5d0\uc11c \uc77c\uc5b4\ub098\ub294 \uacc4\uc0b0.\n\n## \ud589\ub82c\uc774 \uc4f0\uc774\ub294 \uacf5\uac04 \uccb4\uc778: Object \u2192 World \u2192 Camera\n\n\uc815\uc810 \ud558\ub098\uac00 \ubaa8\ub378 \uacf5\uac04\uc5d0\uc11c \ucd9c\ubc1c\ud574 \ud654\uba74\uc5d0 \ucc0d\ud788\uae30\uae4c\uc9c0, \ub9e4 \ub2e8\uacc4\uac00 \"\ud589\ub82c \ud558\ub098\ub97c \uacf1\ud574\uc11c \ub2e4\uc74c \uacf5\uac04\uc73c\ub85c \uc62e\uae30\ub294\" \uad6c\uc870\ub85c \uc774\uc5b4\uc9c4\ub2e4. \uc774 \ub2e8\uc6d0(6-1)\uc774 \ub2f4\ub2f9\ud558\ub294 \uac74 \uadf8\uc911 \uc55e\uc758 \ub450 \ud654\uc0b4\ud45c\ub2e4.\n\n```mermaid\nflowchart LR\n    A[\"Object/Model Space\u003cbr/\u003e(\uc815\uc810\uc758 \ub85c\uceec \uc88c\ud45c \u2014 2\ub2e8\uc6d0)\"] --\u003e|ModelMatrix\u003cbr/\u003eS\u00b7R\u00b7T \ud569\uc131| B[\"World Space\u003cbr/\u003e(\ubaa8\ub4e0 \uc624\ube0c\uc81d\ud2b8\uac00 \ud55c \uc88c\ud45c\uacc4\uc5d0)\"]\n    B --\u003e|ViewMatrix\u003cbr/\u003e\uce74\uba54\ub77c\ub97c \uc6d0\uc810\uc73c\ub85c| C[\"Camera/View Space\"]\n    C --\u003e|ProjectionMatrix\u003cbr/\u003e06-2\ub2e8\uc6d0| D[\"Clip Space\"]\n    D --\u003e|perspective division\u003cbr/\u003ew\ub85c \ub098\ub214| E[\"NDC\"]\n```\n\n- **Object \u2192 World (ModelMatrix)**: \uc774 \uc808\uc758 \"\u2460~\u2463\" \uc608\uc81c\uac00 \ubc14\ub85c \uc774 \ud654\uc0b4\ud45c \ud558\ub098\ub2e4 \u2014 \uc624\ube0c\uc81d\ud2b8 \uace0\uc720\uc758 S\u00b7R\u00b7T\ub97c \ud569\uccd0 \"\uc774 \uc624\ube0c\uc81d\ud2b8\uac00 \uc6d4\ub4dc\uc758 \uc5b4\ub514\uc5d0, \uc5b4\ub5a4 \ud06c\uae30\u00b7\ubc29\ud5a5\uc73c\ub85c \uc788\ub294\uac00\"\ub97c \ud45c\ud604\ud55c\ub2e4. \uc624\ube0c\uc81d\ud2b8\ub9c8\ub2e4 ModelMatrix\uac00 \ub2e4\ub974\ub2e4.\n- **World \u2192 Camera (ViewMatrix)**: \uc6d4\ub4dc \uc804\uccb4\ub97c \"\uce74\uba54\ub77c\uac00 \uc6d0\uc810\uc5d0 \uc788\uace0 -z\ub97c \ubcf8\ub2e4\"\ub294 \uae30\uc900\uc73c\ub85c \ub2e4\uc2dc \ud45c\ud604\ud558\ub294 \ubcc0\ud658 \u2014 \uc544\ub798 \"\uce74\uba54\ub77c \ucd95\uacfc View \ud589\ub82c\" \uc808. \uc7a5\uba74 \uc804\uccb4\uc5d0 \ub611\uac19\uc774 \uc801\uc6a9\ub418\ub294 \ud589\ub82c \ud558\ub098(\uc624\ube0c\uc81d\ud2b8\ub9c8\ub2e4 \ub2e4\ub974\uc9c0 \uc54a\uc74c).\n- **Camera \u2192 Clip \u2192 NDC**: 06-2\ub2e8\uc6d0(Projection) \ubaab \u2014 \uc6d0\uadfc\uac10\uc744 \ub123\uace0 \ud654\uba74 \ubc16 \ud074\ub9ac\ud551\uc774 \uac00\ub2a5\ud55c \uc88c\ud45c\ub85c \ubc14\uafbc\ub2e4.\n\n## Vertex Shader: \ud504\ub85c\uadf8\ub798\uba38\ube14\uc758 \uc2dc\uc791\n\n- DX8(2001)\uc5d0\uc11c \ucc98\uc74c \ud504\ub85c\uadf8\ub798\uba38\ube14 \uc2a4\ud14c\uc774\uc9c0\ub85c \ub4f1\uc7a5\ud588\ub2e4 \u2014 \uadf8 \uc804\uae4c\uc9c0\ub294 \uc815\uc810 \ubcc0\ud658\ub3c4 \uace0\uc815 \ubc30\uc120(\uace0\uc815 \uae30\ub2a5 T\u0026L)\uc774\uc5c8\ub2e4.\n- \uc785\ub825: \ubaa8\ub378 \uacf5\uac04 \uc88c\ud45c\uc758 \uc815\uc810 \ud558\ub098(\uc704\uce58\u00b7\ubc95\uc120\u00b7UV \ub4f1 attribute). \ucd9c\ub825: \ubcc0\ud658\uc774 \ub05d\ub09c \uc815\uc810(\ubcf4\ud1b5 \ud074\ub9bd \uacf5\uac04 \uc88c\ud45c, 06-2\ub2e8\uc6d0 \ud22c\uc601\uacfc \uc774\uc5b4\uc9d0) + \ub2e4\uc74c \ub2e8\uacc4\ub85c \ub118\uae38 \ucd94\uac00 \ub370\uc774\ud130(varying/interpolant \u2014 \uc608: UV \uc88c\ud45c, \uc6d4\ub4dc \uacf5\uac04 \ubc95\uc120).\n- \ud575\uc2ec \uacc4\uc0b0: \ubaa8\ub378 \uacf5\uac04 \u2192 \uc6d4\ub4dc \uacf5\uac04 \u2192 \ubdf0 \uacf5\uac04 \ubcc0\ud658\uc744 3\ub2e8\uc6d0\uc758 \ud589\ub82c \uacf1\uc73c\ub85c \uc801\uc6a9\ud55c\ub2e4. $\\text{world\\_pos} = \\text{ModelMatrix} \\times \\text{local\\_pos}$, $\\text{view\\_pos} = \\text{ViewMatrix} \\times \\text{world\\_pos}$.\n\n## \ud589\ub82c \uacc4\uc0b0\uc73c\ub85c \ubcf4\ub294 \ubaa8\ub378\u2192\uc6d4\ub4dc \ubcc0\ud658\n\n3\ub2e8\uc6d0\uc5d0\uc11c \ub2e4\ub8ec S\u00b7R\u00b7T\ub294 \uac01\uc790 \uc774\ub7f0 4\u00d74 \ub3d9\ucc28\uc88c\ud45c \ud589\ub82c\uc774\ub2e4(\uc5f4\ubca1\ud130 \uad00\ub840 \u2014 \uc810\uc744 \uc624\ub978\ucabd\uc5d0 \uacf1\ud55c\ub2e4):\n\n$$S(s_x,s_y,s_z) = \\begin{bmatrix} s_x\u00260\u00260\u00260\\\\0\u0026s_y\u00260\u00260\\\\0\u00260\u0026s_z\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\qquad\nR_z(\\theta) = \\begin{bmatrix} \\cos\\theta\u0026-\\sin\\theta\u00260\u00260\\\\\\sin\\theta\u0026\\cos\\theta\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\qquad\nT(t_x,t_y,t_z) = \\begin{bmatrix} 1\u00260\u00260\u0026t_x\\\\0\u00261\u00260\u0026t_y\\\\0\u00260\u00261\u0026t_z\\\\0\u00260\u00260\u00261 \\end{bmatrix}$$\n\nModelMatrix\ub294 \uc774 \uc14b\uc744 $M = T \\cdot R \\cdot S$ \uc21c\uc11c\ub85c \ud569\uc131\ud55c \uac83\uc774\ub2e4(\uc810\uc5d0\ub294 \uc624\ub978\ucabd\ubd80\ud130, \uc989 S\uac00 \uba3c\uc800 \uc801\uc6a9\ub41c\ub2e4). \uc22b\uc790\ub97c \ub123\uc5b4\uc11c \u2014 \uade0\ub4f1 \uc2a4\ucf00\uc77c 2\ubc30, z\ucd95 90\u00b0 \ud68c\uc804, (3,0,0) \uc774\ub3d9 \u2014 \uc2e4\uc81c\ub85c \ub05d\uae4c\uc9c0 \uacc4\uc0b0\ud574 \ubcf4\uc790.\n\n**\u2460 \uc22b\uc790\ub97c \ub123\uc740 \ud589\ub82c \uc138 \uac1c** (`cos90\u00b0=0, sin90\u00b0=1` \ub300\uc785)\n\n$$S = \\begin{bmatrix} 2\u00260\u00260\u00260\\\\0\u00262\u00260\u00260\\\\0\u00260\u00262\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\qquad\nR_z(90\u00b0) = \\begin{bmatrix} 0\u0026-1\u00260\u00260\\\\1\u00260\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\qquad\nT = \\begin{bmatrix} 1\u00260\u00260\u00263\\\\0\u00261\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}$$\n\n**\u2461 \ud589\ub82c\ub07c\ub9ac \uba3c\uc800 \uacf1\ud574\uc11c M \ud558\ub098\ub85c \ud569\uce5c\ub2e4 \u2014 M = T\u00b7(R\u00b7S)**\n\nR\u00b7S\ubd80\ud130: S\uac00 \ub300\uac01\ud589\ub82c(\uac01 \ucd95\ub9c8\ub2e4 2\ubc30)\uc774\ub77c, R\uc758 \uac01 \uc5f4\uc5d0 \uadf8 \uc5f4 \ubc88\ud638\uc5d0 \ud574\ub2f9\ud558\ub294 \uc2a4\ucf00\uc77c\uc744 \uacf1\ud558\ub294 \uac83\uacfc \uac19\ub2e4 \u2014 R\uc758 1\u00b72\u00b73\uc5f4(x,y,z\uc5d0 \ub300\uc751)\uc740 \uc804\ubd80 \u00d72, 4\uc5f4(\uc774\ub3d9 \uc131\ubd84\uc774 \ub4e4\uc5b4\uac00\ub294 \uc5f4)\uc740 \uadf8\ub300\ub85c.\n\n$$R \\cdot S = \\begin{bmatrix} 0\u0026-1\u00260\u00260\\\\1\u00260\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\begin{bmatrix} 2\u00260\u00260\u00260\\\\0\u00262\u00260\u00260\\\\0\u00260\u00262\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n= \\begin{bmatrix} 0\\cdot2\u0026-1\\cdot2\u00260\\cdot2\u00260\\\\1\\cdot2\u00260\\cdot2\u00260\\cdot2\u00260\\\\0\\cdot2\u00260\\cdot2\u00261\\cdot2\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n= \\begin{bmatrix} 0\u0026-2\u00260\u00260\\\\2\u00260\u00260\u00260\\\\0\u00260\u00262\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}$$\n\n\uc774\uc81c T\u00b7(R\u00b7S): T\uc758 \uac01 \ud589\uacfc (R\u00b7S)\uc758 \uac01 \uc5f4\uc744 \ub0b4\uc801\ud55c\ub2e4. \uc608\ub97c \ub4e4\uc5b4 T\uc758 1\ud589 `(1,0,0,3)`\uacfc (R\u00b7S)\uc758 1\uc5f4 `(0,2,0,0)`\uc744 \ub0b4\uc801\ud558\uba74 $1\\cdot 0 + 0\\cdot 2 + 0\\cdot 0 + 3\\cdot 0 = 0$\uc774 M\uc758 (1,1) \uc131\ubd84\uc774\ub2e4. \ub124 \ud589 \uc804\ubd80 \uc774\ub807\uac8c \uacc4\uc0b0\ud558\uba74:\n\n$$M = T \\cdot (R \\cdot S) = \\begin{bmatrix} 1\u00260\u00260\u00263\\\\0\u00261\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\begin{bmatrix} 0\u0026-2\u00260\u00260\\\\2\u00260\u00260\u00260\\\\0\u00260\u00262\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n= \\begin{bmatrix} 0\u0026-2\u00260\u00263\\\\2\u00260\u00260\u00260\\\\0\u00260\u00262\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}$$\n\n**\u2462 \uc774 M\uc744 \uc815\uc810 p=(1,0,0,1)\uc5d0 \ud55c \ubc88\ub9cc \uacf1\ud55c\ub2e4 \u2014 \ud589\ub9c8\ub2e4 \ub0b4\uc801**\n\n$$M \\cdot p = \\begin{bmatrix} 0\u0026-2\u00260\u00263\\\\2\u00260\u00260\u00260\\\\0\u00260\u00262\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\begin{bmatrix} 1\\\\0\\\\0\\\\1 \\end{bmatrix}\n= \\begin{bmatrix} 0\\cdot1+(-2)\\cdot0+0\\cdot0+3\\cdot1\\\\2\\cdot1+0\\cdot0+0\\cdot0+0\\cdot1\\\\0\\cdot1+0\\cdot0+2\\cdot0+0\\cdot1\\\\0\\cdot1+0\\cdot0+0\\cdot0+1\\cdot1 \\end{bmatrix}\n= \\begin{bmatrix} 3\\\\2\\\\0\\\\1 \\end{bmatrix}$$\n\n$M\\cdot p = (3, 2, 0, 1)$ \u2192 **world_pos = (3, 2, 0)**. \uc55e \uc808\uc5d0\uc11c S\u2192R\u2192T\ub97c \uc810\uc5d0 \ud558\ub098\uc529 \uc21c\uc11c\ub300\ub85c \uc801\uc6a9\ud574 \uc5bb\uc740 \uacb0\uacfc\uc640 \uc815\ud655\ud788 \uac19\ub2e4 \u2014 \ud589\ub82c\uc744 \uba3c\uc800 \ub2e4 \uacf1\ud574 M \ud558\ub098\ub85c \ub9cc\ub4e4\uc5b4 \ub450\uace0 \uc815\uc810\ub9c8\ub2e4 $M\\cdot p$ \ud55c \ubc88\ub9cc \uacc4\uc0b0\ud558\ub294 \uac83(\u2461+\u2462 \ubc29\uc2dd)\uacfc, \uc815\uc810\ub9c8\ub2e4 S\u00b7R\u00b7T\ub97c \uc21c\uc11c\ub300\ub85c \uc138 \ubc88 \uacf1\ud558\ub294 \uac83(\uc55e \uc808 \ubc29\uc2dd)\uc740 \uacb0\ud569\ubc95\uce59 \ub54c\ubb38\uc5d0 \uc218\ud559\uc801\uc73c\ub85c \ub3d9\uc77c\ud55c \uacb0\uacfc\ub2e4. Vertex Shader\ub294 \uc815\uc810\uc774 \uc218\ub9cc~\uc218\ubc31\ub9cc \uac1c\ub77c \u2461(\ud589\ub82c\ub07c\ub9ac \ubbf8\ub9ac \ud569\uce58\uae30)\ub97c CPU\uc5d0\uc11c \ud55c \ubc88\ub9cc \ud558\uace0, GPU\ub294 \uc815\uc810\ub9c8\ub2e4 \u2462(\ud569\uccd0\uc9c4 M \ud558\ub098\ub97c \uacf1\ud558\ub294 \uac83)\ub9cc \ubc18\ubcf5\ud55c\ub2e4.\n\n**\u2463 \uc9c1\uc811 \ub3cc\ub824\ubcf4\uae30** \u2014 \uc704 \uc22b\uc790(z=0 \ud3c9\uba74\uc774\ub77c 2D\ub85c\ub3c4 \uc190\uc2e4 \uc5c6\uc774 \uadf8\ub300\ub85c \ubcf4\uc778\ub2e4)\ub97c \uc2ac\ub77c\uc774\ub354\uc5d0 \ub123\uc5b4\ubcf4\uba74 \uac19\uc740 \uacb0\uacfc\uac00 \ub208\uc73c\ub85c \ubcf4\uc778\ub2e4: Scale Sx=2, Sy=2 / Rotation \u03b8=90\u00b0 / Translate Tx=3, Ty=0. \uc810\uc120 \uc0ac\uac01\ud615(\uc6d0\ubcf8)\uc774 \u2460~\u2462\uc5d0\uc11c \uacc4\uc0b0\ud55c \uadf8\ub300\ub85c \ub3cc\uace0 \ucee4\uc9c0\uace0 \ubc00\ub824\uc11c, \uac15\uc870\uc810(\u25cf)\uc774 \uc815\ud655\ud788 (3,2) \uc790\ub9ac\ub85c \uac04\ub2e4 \u2014 \uc544\ub798 \"M = T\u00b7R\u00b7S\" \ucd9c\ub825\uac12\ub3c4 \ubc29\uae08 \u2461\uc5d0\uc11c \uc190\uc73c\ub85c \uad6c\ud55c \ud589\ub82c\uacfc \uac19\uc740 \uc22b\uc790\uc778\uc9c0 \ub9de\ucdb0\ubcf4\uba74 \ub41c\ub2e4.\n\n\u003cdiv data-widget=\"transform2d\"\u003e\u003c/div\u003e\n\nview_pos\ub3c4 \uac19\uc740 \ubc29\uc2dd\uc774\ub2e4 \u2014 $\\text{view\\_pos} = \\text{ViewMatrix} \\cdot \\text{world\\_pos}$\uc774\uace0, ViewMatrix\ub294 \uc544\ub798 \"\uce74\uba54\ub77c \ucd95\uacfc View \ud589\ub82c\" \uc808\uc758 $[R \\mid T]^{-1}$ \ud569\uc131 \ud589\ub82c\uc744 \uadf8\ub300\ub85c 4\u00d74\ub85c \uc4f4 \uac83\ubfd0\uc774\ub2e4.\n\n## \ubc95\uc120 \ubcc0\ud658\n\n- \uc704\uce58 \uc88c\ud45c\ub294 ModelMatrix\ub97c \uadf8\ub300\ub85c \uacf1\ud558\uba74 \ub418\uc9c0\ub9cc, \ubc95\uc120\uc740 3\ub2e8\uc6d0\uc5d0\uc11c \ub2e4\ub8ec \ub300\ub85c ModelMatrix\uc758 \uc5ed\uc804\uce58\ud589\ub82c(inverse transpose)\uc744 \uacf1\ud574\uc57c \ud55c\ub2e4.\n- \uc774\uc720: \ube44\uade0\ub4f1 \uc2a4\ucf00\uc77c(\uc608: x\ucd95\ub9cc 2\ubc30 \ub298\ub9bc)\uc774 \uc788\uc73c\uba74, \uc704\uce58 \ubcc0\ud658\uacfc \uac19\uc740 \ud589\ub82c\uc744 \ubc95\uc120\uc5d0 \uadf8\ub300\ub85c \uc801\uc6a9\ud560 \uacbd\uc6b0 \ubc95\uc120\uc774 \ub354 \uc774\uc0c1 \ud45c\uba74\uc5d0 \uc218\uc9c1\uc774 \uc544\ub2c8\uac8c \ub41c\ub2e4.\n- \ubcc0\ud658\ub41c(\uc6d4\ub4dc \uacf5\uac04) \ubc95\uc120\uc740 varying\uc73c\ub85c \ub2e4\uc74c \ub2e8\uacc4(Fragment Shader)\uae4c\uc9c0 \ubcf4\uac04\ub418\uc5b4 \uc804\ub2ec\ub418\uace0, 10-2\ub2e8\uc6d0 \uc870\uba85 \uacc4\uc0b0\uc5d0 \uc4f0\uc778\ub2e4.\n\n## \uce74\uba54\ub77c \ucd95\uacfc View \ud589\ub82c\n\n- \uce74\uba54\ub77c\ub294 EYE(\uc704\uce58)\u00b7AT(\ubc14\ub77c\ubcf4\ub294 \ub300\uc0c1/\ubc29\ud5a5)\u00b7UP(\ub300\ub7b5\uc801\uc778 \uc704\ucabd) \uc138 \uac12\uc73c\ub85c \uc815\uc758\ud55c\ub2e4. \uc774\ub85c\ubd80\ud130 \uce74\uba54\ub77c \uacf5\uac04\uc758 \uae30\uc800(n, u, v)\ub97c \uad6c\ud55c\ub2e4: n(\uce74\uba54\ub77c\uac00 \ubcf4\ub294 \ubc18\ub300 \ubc29\ud5a5, \uc989 -AT \ubc29\ud5a5)\uc744 \uba3c\uc800 \uc815\uaddc\ud654\ud558\uace0, u = UP \u00d7 n, v = n \u00d7 u \uc21c\uc11c\ub85c \uc11c\ub85c \uc9c1\uad50\ud558\ub294 \uc138 \ucd95\uc744 \ub9cc\ub4e0\ub2e4 \u2014 \uce74\uba54\ub77c \uc790\uccb4\ub294 \ud56d\uc0c1 -n \ubc29\ud5a5\uc744 \ubcf8\ub2e4.\n- View \ud589\ub82c\uc740 \"\uce74\uba54\ub77c\ub97c \uc6d0\uc810\uc5d0 \ub193\uace0 \uc6d4\ub4dc \uc804\uccb4\ub97c \uadf8 \uae30\uc900\uc73c\ub85c \ub2e4\uc2dc \ud45c\ud604\"\ud558\ub294 \ubcc0\ud658\uc774\ub2e4 \u2014 \uce74\uba54\ub77c \uc704\uce58\ub97c \uc6d0\uc810\uc73c\ub85c \uc62e\uae30\ub294 T\uc640 \uce74\uba54\ub77c \ucd95\uc744 \ud45c\uc900\ucd95\uc5d0 \ub9de\ucd94\ub294 R\uc744 \ud569\uc131\ud55c\ub2e4. \ud569\uc131 \uc21c\uc11c\ub294 API \uad00\ub840\uc5d0 \ub530\ub77c \ub2e4\ub974\ub2e4(\uc5f4\ubca1\ud130\u00b7\uc88c\uce21\uacf1 OpenGL\uc740 R\u00b7T, \ud589\ubca1\ud130\u00b7\uc6b0\uce21\uacf1 Direct3D \uacc4\uc5f4\uc740 T\u00b7R\ub85c \uc4f0\ub294 \uc2dd) \u2014 \uc5b4\ub290 \ucabd\uc774\ub4e0 \"\uba3c\uc800 \uc62e\uae30\uace0 \uadf8\ub2e4\uc74c \ub3cc\ub9b0\ub2e4\"\ub294 \ub17c\ub9ac\ub294 \uac19\uace0 \ud45c\uae30 \uc21c\uc11c\ub9cc \ubc18\ub300\ub2e4.\n\n## \ud589\ub82c \uacc4\uc0b0\uc73c\ub85c \ubcf4\ub294 \uc6d4\ub4dc\u2192\uce74\uba54\ub77c \ubcc0\ud658\n\n\uc704 \u2460~\u2463\uc5d0\uc11c \uad6c\ud55c `world_pos = (3, 2, 0)`\uc744 \uadf8\ub300\ub85c \uc774\uc5b4\uc11c, \uce74\uba54\ub77c\uac00 `EYE=(3,0,0)`\uc5d0 \uc788\uace0 \uc6d0\uc810 `AT=(0,0,0)`\uc744 \ubcf4\uba70 `UP=(0,1,0)`\uc778 \uacbd\uc6b0\ub85c View \ud589\ub82c\uae4c\uc9c0 \uacc4\uc0b0\ud574 \ubcf4\uc790.\n\n**\u2460 \uce74\uba54\ub77c \uae30\uc800 n, u, v \uad6c\ud558\uae30**\n\n$$n = \\text{normalize}(EYE - AT) = \\text{normalize}((3,0,0)) = (1,0,0)$$\n$$u = \\text{normalize}(UP \\times n) = (0,1,0) \\times (1,0,0) = (0,0,-1)$$\n$$v = n \\times u = (1,0,0) \\times (0,0,-1) = (0,1,0)$$\n\n(\ub9c8\uce68 \uc138 \ucd95 \ub2e4 \uc774\ubbf8 \ub2e8\uc704\ubca1\ud130\ub77c normalize\uac00 \ub530\ub85c \ud560 \uc77c\uc774 \uc5c6\ub294, \uacc4\uc0b0\uc774 \uae54\ub054\ud55c \uce74\uba54\ub77c \ubc30\uce58\ub97c \uace8\ub790\ub2e4.)\n\n**\u2461 View \ud589\ub82c = R\u00b7T(\u2212EYE)** \u2014 \ud589\uc5d0 u,v,n\uc744 \ub123\uc740 \ud68c\uc804 R\uacfc, \uce74\uba54\ub77c \uc704\uce58\ub9cc\ud07c \ubc18\ub300\ub85c \uc62e\uae30\ub294 T(\u2212EYE)\ub97c \ud569\uc131\ud55c\ub2e4.\n\n$$R = \\begin{bmatrix} u_x\u0026u_y\u0026u_z\u00260\\\\v_x\u0026v_y\u0026v_z\u00260\\\\n_x\u0026n_y\u0026n_z\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n= \\begin{bmatrix} 0\u00260\u0026-1\u00260\\\\0\u00261\u00260\u00260\\\\1\u00260\u00260\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\qquad\nT(-EYE) = \\begin{bmatrix} 1\u00260\u00260\u0026-3\\\\0\u00261\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}$$\n\n$$\\text{ViewMatrix} = R \\cdot T(-EYE) = \\begin{bmatrix} 0\u00260\u0026-1\u00260\\\\0\u00261\u00260\u00260\\\\1\u00260\u00260\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\begin{bmatrix} 1\u00260\u00260\u0026-3\\\\0\u00261\u00260\u00260\\\\0\u00260\u00261\u00260\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n= \\begin{bmatrix} 0\u00260\u0026-1\u00260\\\\0\u00261\u00260\u00260\\\\1\u00260\u00260\u0026-3\\\\0\u00260\u00260\u00261 \\end{bmatrix}$$\n\n(3\ud589 4\uc5f4\ub9cc \ub208\uc5d0 \ub744\uac8c \uacc4\uc0b0\ud574 \ubcf4\uba74: $1\\cdot(-3) + 0\\cdot 0 + 0\\cdot 0 + 0\\cdot 1 = -3$ \u2014 R\uc758 3\ud589 `(1,0,0,0)`\uacfc T(\u2212EYE)\uc758 4\uc5f4 `(-3,0,0,1)`\uc758 \ub0b4\uc801\uc774\ub2e4.)\n\n**\u2462 \uc774 ViewMatrix\ub97c world_pos=(3,2,0,1)\uc5d0 \uacf1\ud55c\ub2e4**\n\n$$\\text{view\\_pos} = \\begin{bmatrix} 0\u00260\u0026-1\u00260\\\\0\u00261\u00260\u00260\\\\1\u00260\u00260\u0026-3\\\\0\u00260\u00260\u00261 \\end{bmatrix}\n\\begin{bmatrix} 3\\\\2\\\\0\\\\1 \\end{bmatrix}\n= \\begin{bmatrix} 0\\cdot3+0\\cdot2+(-1)\\cdot0+0\\cdot1\\\\0\\cdot3+1\\cdot2+0\\cdot0+0\\cdot1\\\\1\\cdot3+0\\cdot2+0\\cdot0+(-3)\\cdot1\\\\1 \\end{bmatrix}\n= \\begin{bmatrix} 0\\\\2\\\\0\\\\1 \\end{bmatrix}$$\n\n`view_pos = (0, 2, 0)`. \uac80\uc0b0 \ub450 \uac00\uc9c0\ub85c \ud655\uc778\ub41c\ub2e4 \u2014 EYE `(3,0,0,1)`\uc744 \uac19\uc740 ViewMatrix\uc5d0 \ub123\uc73c\uba74 `(0,0,0,1)`(\uce74\uba54\ub77c\uac00 \uc790\uae30 \uc790\uc2e0\uc758 \uc6d0\uc810)\uc774 \ub098\uc624\uace0, AT `(0,0,0,1)`\uc744 \ub123\uc73c\uba74 `(0,0,-3,1)`(\uce74\uba54\ub77c\uac00 \ubcf4\ub294 \ubc29\ud5a5 \u2212z\ub85c \uac70\ub9ac 3)\uc774 \ub098\uc628\ub2e4 \u2014 EYE\uc5d0\uc11c AT\uae4c\uc9c0 \uac70\ub9ac\uac00 3\uc774\uc5c8\ub358 \uac8c \uadf8\ub300\ub85c \ubcf4\uc874\ub41c\ub2e4.\n\n\uc774\ub85c\uc368 \uacf5\uac04 \uccb4\uc778 \ub2e4\uc774\uc5b4\uadf8\ub7a8\uc758 \uc55e \ub450 \ud654\uc0b4\ud45c(Object\u2192World\u2192Camera)\ub97c \uac19\uc740 \uc810 \ud558\ub098\ub85c \ub05d\uae4c\uc9c0 \ub530\ub77c\uac04 \uc148\uc774\ub2e4: `(1,0,0)` \u2192 (\u2460~\u2463, ModelMatrix) \u2192 `(3,2,0)` \u2192 (\uc5ec\uae30, ViewMatrix) \u2192 `(0,2,0)`.\n\n## Vertex Shader \ub2e4\uc74c\uc5d0 \uc624\ub294 \uc635\uc158 \uc2a4\ud14c\uc774\uc9c0\ub4e4\n\n- Vertex Shader \ucd9c\ub825\uc740 \uace7\uc7a5 \ud22c\uc601\u00b7\ub798\uc2a4\ud130\ud654\ub85c \uac00\uac70\ub098, \uadf8 \uc0ac\uc774\uc5d0 \uc635\uc154\ub110 \uc2a4\ud14c\uc774\uc9c0(Tessellation \u2014 Hull/Domain Shader, Geometry Shader)\ub97c \uac70\uce60 \uc218 \uc788\ub2e4.\n- \uc774 \uc635\uc158 \uc2a4\ud14c\uc774\uc9c0\ub4e4\uc740 \uc815\uc810 \uc218\ub97c \ub298\ub9ac\uac70\ub098(Tessellation \uc138\ubd84, 07\ub2e8\uc6d0) \ud504\ub9ac\ubbf8\ud2f0\ube0c \ub2e8\uc704\ub85c \uc0c8 \uc9c0\uc624\uba54\ud2b8\ub9ac\ub97c \uc0dd\uc131\ud558\ub294(Geometry Shader, 08\ub2e8\uc6d0) \uc5ed\ud560\uc774\ub77c, \"\uc815\uc810 \ud558\ub098\ub97c \ubcc0\ud658\"\ud558\ub294 Vertex Shader\uc758 1:1 \ub9e4\ud551\uacfc\ub294 \uc131\uaca9\uc774 \ub2e4\ub974\ub2e4.\n\n## \ud575\uc2ec \uc815\ub9ac\n\n- Vertex Shader\ub294 DX8(2001)\uc5d0\uc11c \ucc98\uc74c \ud504\ub85c\uadf8\ub798\uba38\ube14\uc774 \ub41c \uc601\uc5ed\uc774\uba70, 05\ub2e8\uc6d0 \uc785\ub825 \uc870\ub9bd\uc758 \uace0\uc815 \ubc30\uc120 \ucd9c\ub825\uc744 \uc785\ub825\uc73c\ub85c \ubc1b\ub294\ub2e4.\n- Vertex Shader\uc758 \ud575\uc2ec \uacc4\uc0b0\uc740 \ubaa8\ub378\u2192\uc6d4\ub4dc\u2192\ubdf0 \uacf5\uac04 \ubcc0\ud658\uc774\uba70, \uc774\ub294 3\ub2e8\uc6d0 \ubcc0\ud658 \ud589\ub82c\uc744 \uadf8\ub300\ub85c \uc801\uc6a9\ud55c \uac83\uc774\ub2e4.\n- \uc704\uce58\ub294 \ubcc0\ud658 \ud589\ub82c\uc744 \uadf8\ub300\ub85c, \ubc95\uc120\uc740 \uc5ed\uc804\uce58\ud589\ub82c\uc744 \uacf1\ud574\uc57c \ud45c\uba74 \uc218\uc9c1 \uc131\uc9c8\uc774 \ubcf4\uc874\ub41c\ub2e4.\n- Tessellation\u00b7Geometry Shader \uac19\uc740 \uc635\uc158 \uc2a4\ud14c\uc774\uc9c0\ub294 Vertex Shader \ub4a4\uc5d0 \uc62c \uc218 \uc788\uc9c0\ub9cc \"\uc815\uc810 \ud558\ub098 \ubcc0\ud658\"\uacfc\ub294 \ub2e4\ub978, \uc815\uc810 \uc218\ub97c \ubc14\uafb8\ub294 \uc5ed\ud560\uc744 \ud55c\ub2e4.\n");
+  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
+  const nav = document.getElementById('fieldnav');
+  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
+  box.querySelectorAll('h2').forEach(function(h, i){
+    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
+    const d = document.createElement('div');
+    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
+    d.appendChild(a); nav.appendChild(d);
+  });
+})();
+</script></body></html>

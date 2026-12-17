@@ -1,6 +1,7 @@
 """CS Atlas의 기본 공부 페이지를 공개용 정적 HTML(docs/)로 뽑는다. Atlas 코드는 읽기만 한다."""
 
 import html
+import os
 import json
 import posixpath
 import re
@@ -23,11 +24,13 @@ import cs_app  # noqa: E402
 
 SITE_BRAND = "컴퓨터 시스템"
 SITE_SUB = "컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스"
-# (Atlas 분야 fslug, 화면 이름) — 공개할 분야만.
-FIELDS = [("Programming_Languages", "프로그래밍 언어"), ("Compilers", "컴파일러"),
-          ("Computer_Graphics", "그래픽스")]
+# (Atlas 분야 fslug, 화면 이름, 저장소·사이트 폴더) — 공개할 분야만. 번호 = 튜링 기계에서 하드웨어로 내려가는 흐름
+FIELDS = [("Theory_of_Computation", "계산 이론", "01_Theory_of_Computation"),
+          ("Programming_Languages", "프로그래밍 언어", "02_Programming_Languages"),
+          ("Compilers", "컴파일러", "03_Compilers"),
+          ("Computer_Graphics", "그래픽스", "05_Computer_Graphics")]
 ARCH_LABEL = "컴퓨터 아키텍처"
-ARCH_DIR = "Computer_Architecture"
+ARCH_DIR = "04_Computer_Architecture"
 
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
 BAD_TARGET = re.compile(r"^/|\.pdf\b|^[A-Za-z]:[\\/]|localhost|127\.0\.0\.1|\.md\b", re.I)
@@ -57,7 +60,7 @@ def collect_pages():
                       "out": f"{ARCH_DIR}/{stem}.html", "stem": stem, "title": meta["title"]})
     groups, lookup = cs_app.cs_study_data()
     fields = []
-    for fslug, label in FIELDS:
+    for fslug, label, outdir in FIELDS:
         dom, item = next(((g, it) for g in groups for it in g["items"] if it.get("fslug") == fslug), (None, None))
         if not item:
             raise SystemExit(f"Atlas에서 분야 {fslug}를 못 찾음")
@@ -70,12 +73,12 @@ def collect_pages():
         for n in item.get("aux_notes", []):
             notes.append({"stem": n["stem"], "slug": n["slug"], "num": None,
                           "title": h1_title(lookup[n["slug"]], n["title"])})
-        field = {"fslug": fslug, "label": label, "dom": dom, "item": item, "notes": notes}
+        field = {"fslug": fslug, "label": label, "dir": outdir, "dom": dom, "item": item, "notes": notes}
         fields.append(field)
-        pages.append({"kind": "field", "src": lookup[item["slug"]], "out": f"{fslug}/index.html",
+        pages.append({"kind": "field", "src": lookup[item["slug"]], "out": f"{outdir}/index.html",
                       "stem": "README", "title": label, "field": field})
         for n in notes:
-            pages.append({"kind": "fnote", "src": lookup[n["slug"]], "out": f"{fslug}/{n['stem']}.html",
+            pages.append({"kind": "fnote", "src": lookup[n["slug"]], "out": f"{outdir}/{n['stem']}.html",
                           "stem": n["stem"], "title": n["title"], "field": field, "note": n})
     return pages, fields
 
@@ -110,7 +113,7 @@ class Linker:
         if re.match(r"^[a-z]+:", path, re.I):
             return None, anchor
         try:
-            f = (page["src"].parent / path).resolve()
+            f = Path(os.path.normpath(page["src"].parent / path)).resolve()
         except Exception:
             return None, anchor
         if f.is_dir():
@@ -218,8 +221,9 @@ def bad_targets(text, out_rel=None):
 
 def site_nav(depth, fields):
     up = "../" * depth
-    items = [(f"{up}index.html#{ARCH_DIR}", ARCH_LABEL, f"/{ARCH_DIR}/")]
-    items += [(f"{up}{f['fslug']}/index.html", f["label"], f"/{f['fslug']}/") for f in fields]
+    arch = (f"{up}index.html#{ARCH_DIR}", ARCH_LABEL, f"/{ARCH_DIR}/")
+    items = [(f"{up}{f['dir']}/index.html", f["label"], f"/{f['dir']}/") for f in fields]
+    items.insert(next(i for i, f in enumerate(fields) if f["dir"] > ARCH_DIR), arch)
     return "".join(f'    <a href="{h}" data-m="{re.escape(m)}">{t}</a>\n' for h, t, m in items)
 
 
@@ -269,63 +273,83 @@ def field_body(page_tpl, name):
 
 INDEX_BODY = """
 <style>
-.home { margin-top:var(--sp-5); }
-.home .rtwo { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.home .wide { grid-column:1 / -1; }
+.home { margin-top:var(--sp-5); max-width:1040px; }
+.flow { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-5); }
+.flow li { position:relative; display:grid; grid-template-columns:56px minmax(0,1fr); gap:var(--sp-3); }
+.flow li + li::before { content:"↓"; position:absolute; left:20px; top:calc(-1 * var(--sp-5) - 2px);
+  color:var(--sub); font-size:var(--fs-sm); line-height:var(--sp-5); }
+.flow .step { font-size:var(--fs-xl); font-weight:800; color:var(--sub); padding-top:var(--sp-3); }
+.flow .focus { border-color:var(--accent); }
 .home .rbox h4 a { color:inherit; }
 .home .subfields { margin-top:var(--sp-3); }
 .home .subfields a.sf:hover { color:var(--fg); text-decoration:none; border-color:var(--line-2); }
-.home .start { margin-top:var(--sp-3); font-size:var(--fs-sm); }
 .toc { margin-top:var(--sp-7); }
 .toc details { border-top:1px solid var(--line); padding:var(--sp-3) 0; }
 .toc summary { cursor:pointer; font-weight:700; }
 .toc summary span { color:var(--sub); font-weight:400; margin-left:6px; }
 .toc .grp { margin-top:var(--sp-3); }
 .toc .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:4px; word-break:keep-all; }
-@media (max-width:920px) { .home .rtwo { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:760px) { .flow li { grid-template-columns:minmax(0,1fr); } .flow .step { padding:0; }
+  .flow li + li::before { display:none; } }
 </style>
 <main class="home">
-  <div class="rtwo">
-    <div class="rbox libcard wide" id="{{arch_dir}}">
-      <h4><a href="{{arch_dir}}/{{groups[0].topics[0].stem|urlencode}}.html">{{arch_label}}</a>
-        <span class="rchip">{{arch_n}}편</span></h4>
-      <div class="subfields">
-        {% for g in groups %}<a class="sf" href="{{arch_dir}}/{{g.topics[0].stem|urlencode}}.html">{{g.label}} {{g.topics|length}}</a>{% endfor %}
+  <ol class="flow">
+    {% for s in sections %}
+    <li id="{{s.dir}}">
+      <div class="step">{{s.dir[:2]}}</div>
+      <div class="rbox libcard{% if s.focus %} focus{% endif %}">
+        <h4><a href="{{s.start}}">{{s.label}}</a> <span class="rchip">{{s.n}}편</span></h4>
+        <div class="subfields">
+          {% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}
+          {% if s.more %}<span class="sf">외 {{s.more}}편</span>{% endif %}
+        </div>
       </div>
-      <div class="start"><a href="{{arch_dir}}/{{groups[0].topics[0].stem|urlencode}}.html">{{groups[0].topics[0].name}} →</a></div>
-    </div>
-    {% for f in fields %}
-    <div class="rbox libcard" id="{{f.fslug}}">
-      <h4><a href="{{f.fslug}}/index.html">{{f.label}}</a> <span class="rchip">{{f.notes|length}}편</span></h4>
-      <div class="subfields">
-        {% for n in f.notes[:8] %}<a class="sf" href="{{f.fslug}}/{{n.stem|urlencode}}.html">{{n.title}}</a>{% endfor %}
-        {% if f.notes|length > 8 %}<span class="sf">외 {{f.notes|length - 8}}편</span>{% endif %}
-      </div>
-      <div class="start"><a href="{{f.fslug}}/index.html">분야 개요 →</a></div>
-    </div>
+    </li>
     {% endfor %}
-  </div>
+  </ol>
 
   <section class="toc">
     <div class="rh2">전체 노트</div>
+    {% for s in sections %}
     <details>
-      <summary>{{arch_label}}<span>{{arch_n}}편</span></summary>
-      {% for g in groups %}
-      <div class="grp"><div class="eyebrow">{{g.label}}</div>
-        <div class="links">{% for t in g.topics %}<a href="{{arch_dir}}/{{t.stem|urlencode}}.html">{{t.name}}</a>{% endfor %}</div>
+      <summary>{{s.label}}<span>{{s.n}}편</span></summary>
+      {% for g in s.toc %}
+      <div class="grp">{% if g.label %}<div class="eyebrow">{{g.label}}</div>{% endif %}
+        <div class="links">{% for l in g.links %}<a href="{{l.href}}">{{l.text}}</a>{% endfor %}</div>
       </div>
       {% endfor %}
-    </details>
-    {% for f in fields %}
-    <details>
-      <summary>{{f.label}}<span>{{f.notes|length}}편</span></summary>
-      <div class="links grp"><a href="{{f.fslug}}/index.html">분야 개요</a>
-        {% for n in f.notes %}<a href="{{f.fslug}}/{{n.stem|urlencode}}.html">{% if n.num %}{{n.num}}. {% endif %}{{n.title}}</a>{% endfor %}</div>
     </details>
     {% endfor %}
   </section>
 </main>
 </body></html>"""
+
+
+def home_sections(groups, fields):
+    """첫 화면의 분야 목록 — 폴더 번호 순서(계산 이론 → … → 그래픽스)."""
+    def href(d, stem):
+        return f"{d}/{quote(stem, safe='-_.')}.html"
+
+    arch = {"dir": ARCH_DIR, "label": ARCH_LABEL, "focus": True,
+            "n": sum(len(g["topics"]) for g in groups),
+            "start": href(ARCH_DIR, groups[0]["topics"][0]["stem"]),
+            "chips": [{"href": href(ARCH_DIR, g["topics"][0]["stem"]), "text": f"{g['label']} {len(g['topics'])}"}
+                      for g in groups],
+            "more": 0,
+            "toc": [{"label": g["label"], "links": [{"href": href(ARCH_DIR, t["stem"]), "text": t["name"]}
+                                                    for t in g["topics"]]} for g in groups]}
+    out = []
+    for f in fields:
+        links = [{"href": href(f["dir"], n["stem"]),
+                  "text": (f"{n['num']}. " if n.get("num") else "") + n["title"]} for n in f["notes"]]
+        out.append({"dir": f["dir"], "label": f["label"], "focus": False, "n": len(f["notes"]),
+                    "start": f"{f['dir']}/index.html",
+                    "chips": [{"href": f"{f['dir']}/index.html", "text": "개요"}] + [
+                        {"href": l["href"], "text": n["title"]} for l, n in zip(links[:8], f["notes"][:8])],
+                    "more": max(0, len(f["notes"]) - 8),
+                    "toc": [{"label": None, "links": [{"href": f"{f['dir']}/index.html", "text": "분야 개요"}] + links}]})
+    out.append(arch)
+    return sorted(out, key=lambda s: s["dir"])
 
 
 def main():
@@ -371,8 +395,7 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
         index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + INDEX_BODY,
-                                            groups=groups, fields=fields, arch_label=ARCH_LABEL, arch_dir=ARCH_DIR,
-                                            arch_n=sum(len(g["topics"]) for g in groups))
+                                            sections=home_sections(groups, fields))
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
