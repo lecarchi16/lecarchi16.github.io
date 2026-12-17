@@ -17,5 +17,6 @@
 
 ## 저장소 구성
 
-- `docs/` — 사이트 전체(정적 HTML). GitHub Pages가 이 폴더를 그대로 배포합니다.
-- `build.py` — 개인 노트 원본에서 `docs/`를 만드는 스크립트. 원본 노트는 비공개라 이 저장소만으로는 다시 빌드되지 않습니다.
+- `Computer_Architecture/Notes/`, `CS_Core/Languages/`, `CS_Domains/Graphics/` — 노트 원본(md). Obsidian에서 그대로 열어 씁니다.
+- `docs/` — md에서 만든 사이트(정적 HTML). GitHub Pages가 이 폴더를 배포합니다.
+- `build.py` — md를 `docs/`의 HTML로 바꾸는 스크립트.

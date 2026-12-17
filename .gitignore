@@ -1,1 +1,15 @@
 __pycache__/
+.local/
+.obsidian/
+*.pdf
+
+# 개념 노트는 공개할 분야만 올린다 — 공개하려면 아래 !줄을 추가
+CS_Core/*
+!CS_Core/Languages/
+CS_Core/Languages/*
+!CS_Core/Languages/Programming_Languages/
+!CS_Core/Languages/Compilers/
+CS_Domains/*
+!CS_Domains/Graphics/
+CS_Domains/Graphics/*
+!CS_Domains/Graphics/Computer_Graphics/
