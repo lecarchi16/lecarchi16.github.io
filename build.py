@@ -27,6 +27,7 @@ SITE_SUB = "컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 
 FIELDS = [("Programming_Languages", "프로그래밍 언어"), ("Compilers", "컴파일러"),
           ("Computer_Graphics", "그래픽스")]
 ARCH_LABEL = "컴퓨터 아키텍처"
+ARCH_DIR = "Computer_Architecture"
 
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
 BAD_TARGET = re.compile(r"^/|\.pdf\b|^[A-Za-z]:[\\/]|localhost|127\.0\.0\.1|\.md\b", re.I)
@@ -53,7 +54,7 @@ def collect_pages():
     pages = []
     for stem, meta in core.notes_index().items():
         pages.append({"kind": "arch", "src": core.NOTES_ROOT / f"{stem}.md",
-                      "out": f"arch/notes/{stem}.html", "stem": stem, "title": meta["title"]})
+                      "out": f"{ARCH_DIR}/{stem}.html", "stem": stem, "title": meta["title"]})
     groups, lookup = cs_app.cs_study_data()
     fields = []
     for fslug, label in FIELDS:
@@ -189,7 +190,7 @@ def bad_targets(text, out_rel=None):
 
 def site_nav(depth, fields):
     up = "../" * depth
-    items = [(f"{up}index.html#arch", ARCH_LABEL, "/arch/notes/")]
+    items = [(f"{up}index.html#{ARCH_DIR}", ARCH_LABEL, f"/{ARCH_DIR}/")]
     items += [(f"{up}{f['fslug']}/index.html", f["label"], f"/{f['fslug']}/") for f in fields]
     return "".join(f'    <a href="{h}" data-m="{re.escape(m)}">{t}</a>\n' for h, t, m in items)
 
@@ -216,7 +217,7 @@ def arch_body():
                             _head("CS Atlas — 개념 노트", "컴퓨터 아키텍처 주제별 개념 노트 · 논문·강의 연결", "", "on"),
                             "PAGE_ARCHNOTES")
     body = body.replace('<div class="linkgroup"><div><a href="/arch"><b>← 컴퓨터 아키텍처</b></a></div></div>',
-                        '<div class="linkgroup"><div><a href="../../index.html"><b>← 처음으로</b></a></div></div>')
+                        '<div class="linkgroup"><div><a href="../index.html"><b>← 처음으로</b></a></div></div>')
     return body.replace('href="/arch/notes/{{t.stem}}"', 'href="{{t.stem|urlencode}}.html"')
 
 
@@ -238,11 +239,11 @@ def field_body(page_tpl, name):
 
 INDEX_BODY = """
 <main style="max-width:900px">
-  <div class="rh2" id="arch">{{arch_label}}</div><div class="rrule"></div>
+  <div class="rh2" id="{{arch_dir}}">{{arch_label}}</div><div class="rrule"></div>
   {% for group in groups %}
   <div class="eyebrow" style="margin-top:var(--sp-3)">{{group.label}}</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:var(--sp-3)">
-    {% for t in group.topics %}<a href="arch/notes/{{t.stem|urlencode}}.html">{{t.name}}</a>{% endfor %}
+    {% for t in group.topics %}<a href="{{arch_dir}}/{{t.stem|urlencode}}.html">{{t.name}}</a>{% endfor %}
   </div>
   {% endfor %}
   {% for f in fields %}
@@ -295,7 +296,7 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
         index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + INDEX_BODY,
-                                            groups=groups, fields=fields, arch_label=ARCH_LABEL)
+                                            groups=groups, fields=fields, arch_label=ARCH_LABEL, arch_dir=ARCH_DIR)
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
