@@ -2128,81 +2128,55 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .toc .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:4px; word-break:keep-all; }
 @media (max-width:760px) { .flow li { grid-template-columns:minmax(0,1fr); } .flow .step { padding:0; }
   .flow li + li::before { display:none; } }
-.stack { border:1px solid var(--line-2); border-radius:12px; overflow:hidden; background:var(--card); margin-bottom:var(--sp-7); }
-.layer { display:grid; grid-template-columns:230px minmax(0,1fr); }
-.layer .lname { padding:var(--sp-4) var(--sp-4); border-right:1px solid var(--line); border-left:5px solid var(--line-2); }
+.stack { margin-bottom:var(--sp-7); }
+.layer { display:grid; grid-template-columns:230px minmax(0,1fr); border:1px solid var(--line-2); border-left:5px solid var(--mem);
+  border-radius:10px; background:var(--card); overflow:hidden; }
+.layer .lname { padding:var(--sp-4); background:var(--inset); border-right:1px solid var(--line); }
 .layer .lname b { display:block; font-size:var(--fs-lg); }
 .layer .lname small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
-.layer .lname .side { display:block; font-size:var(--fs-2xs); font-weight:700; letter-spacing:.04em; color:var(--sub); margin-bottom:4px; }
 .layer .lbody { padding:var(--sp-4); min-width:0; }
 .layer .lbody .subfields { margin:0; }
-.layer.app .lname { background:var(--accent-soft); border-left-color:var(--accent); }
-.layer.sw .lname { background:var(--inset); border-left-color:var(--accent); }
-.layer.edge { border-top:2px solid var(--fg); border-bottom:2px solid var(--fg); }
-.layer.edge .lname { background:var(--bg); border-left-color:var(--fg); }
-.layer.hw .lname { background:var(--inset); border-left-color:var(--mem); }
-.stack { position:relative; }
-.stack svg.wires { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; z-index:1; }
-.stack .layer + .layer { border-top:1px solid var(--line); }
-.stack .layer.edge { border-top:2px solid var(--fg); border-bottom:2px solid var(--fg); }
-.stack .lbody .sf { position:relative; z-index:2; background:var(--card); }
-.stack .lbody .sf.linked { border-color:var(--accent); }
-path.w { fill:none; stroke:var(--accent); stroke-width:1.3; opacity:.4; }
-path.w.far { stroke-dasharray:5 4; opacity:.28; }
-.stack.focus path.w { opacity:.06; }
-.stack.focus path.w.hl { opacity:1; stroke-width:2.2; }
-.stack.focus .lbody .sf { opacity:.35; }
-.stack.focus .lbody .sf.hl { opacity:1; color:var(--fg); border-color:var(--accent); }
-.stackhint { color:var(--sub); font-size:var(--fs-sm); margin:calc(-1 * var(--sp-2)) 0 var(--sp-3); word-break:keep-all; }
-@media (max-width:760px) { .layer { grid-template-columns:minmax(0,1fr); } .layer .lname { border-right:0; border-bottom:1px solid var(--line); } }
+.layer .skip { margin-top:var(--sp-3); font-size:var(--fs-sm); line-height:1.7; color:var(--sub); word-break:keep-all; }
+.layer .skip b { font-weight:600; color:var(--fg); margin-right:6px; }
+.layer .skip b { display:block; }
+.layer .skip em { font-style:normal; color:var(--fg); font-size:var(--fs-2xs); font-weight:700; }
+.layer.app { border-left-color:var(--accent); margin-top:var(--sp-6); }
+.joint { display:grid; grid-template-columns:230px minmax(0,1fr); }
+.joint .arrow { display:flex; flex-direction:column; align-items:center; padding:2px 0; color:var(--accent); }
+.joint .arrow i { width:2px; flex:1; min-height:14px; background:var(--accent); }
+.joint .arrow em { font-style:normal; font-size:12px; line-height:1; }
+.joint .jbody { padding:var(--sp-2) var(--sp-4); border-left:2px solid var(--accent); margin:var(--sp-2) 0;
+  font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; }
+.joint .jbody b { color:var(--fg); }
+.joint .jbody .pairs { color:var(--sub); }
+.joint .jbody .none { color:var(--sub); }
+@media (max-width:760px) { .layer, .joint { grid-template-columns:minmax(0,1fr); }
+  .layer .lname { border-right:0; border-bottom:1px solid var(--line); }
+  .joint .arrow { flex-direction:row; justify-content:flex-start; padding-left:var(--sp-5); height:18px; }
+  .joint .arrow i { width:2px; height:18px; flex:none; } .joint .arrow em { display:none; } }
 </style>
 <main class="home">
-  <div class="rh2">컴퓨터 계층</div>
-  <p class="stackhint">실선 = 이웃한 층 노트 사이의 링크 · 점선 = 층을 건너뛴 링크 · 칩에 마우스를 올리면 그 노트의 연결만</p>
-  <div class="stack" data-edges='{{ stages.edges }}'>
-    <svg class="wires" aria-hidden="true"></svg>
-    {% for s in stages.layers %}
-    <section class="layer {{s.side}}">
-      <div class="lname"><span class="side">{{ {'app': '응용', 'sw': '소프트웨어', 'edge': '하드웨어 ↔ 소프트웨어 경계', 'hw': '하드웨어'}[s.side] }}</span><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
+  <div class="rh2">칩에서 위로 쌓기</div>
+  <div class="stack">
+    {% for s in stages %}
+    <section class="layer{% if s.app %} app{% endif %}">
+      <div class="lname"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
       <div class="lbody">
-        <div class="subfields">{% for c in s.chips %}<a class="sf{% if c.tip %} linked{% endif %}" data-o="{{c.o}}" href="{{c.href}}"{% if c.tip %} title="이어진 노트: {{c.tip}}"{% endif %}>{{c.text}}</a>{% endfor %}</div>
+        <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
+        {% if s.skip %}<div class="skip"><b>층을 건너 이어짐</b>{% for r in s.skip %}<div>{% for n in r.left %}<a href="{{n.href}}">{{n.text}}</a>{% if not loop.last %}, {% endif %}{% endfor %} ↔ {% for n in r.right %}{% if loop.first or loop.previtem.layer != n.layer %}{% if not loop.first %} · {% endif %}<em>{{n.layer}}</em> {% else %}, {% endif %}<a href="{{n.href}}">{{n.text}}</a>{% endfor %}</div>{% endfor %}</div>{% endif %}
       </div>
     </section>
+    {% if s.joint %}
+    <div class="joint">
+      <div class="arrow" aria-hidden="true"><i></i><em>▼</em></div>
+      <div class="jbody"><b>{{s.joint.meet}}</b>
+        {% if s.joint.rows %}<div class="pairs">{% for r in s.joint.rows %}<div>{% for n in r.left %}<a href="{{n.href}}">{{n.text}}</a>{% if not loop.last %}, {% endif %}{% endfor %} ↔ {% for n in r.right %}<a href="{{n.href}}">{{n.text}}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endfor %}</div>
+        {% else %}<div class="none">아직 두 층 노트를 잇는 링크가 없다</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
     {% endfor %}
   </div>
-  <script>(function () {
-    var stack = document.querySelector('.stack'), svg = stack.querySelector('svg.wires');
-    var edges = JSON.parse(stack.dataset.edges), NS = 'http://www.w3.org/2000/svg';
-    function chip(o) { return stack.querySelector('[data-o="' + o + '"]'); }
-    function draw() {
-      var R = stack.getBoundingClientRect();
-      svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-      edges.forEach(function (e) {
-        var a = chip(e.a), b = chip(e.b); if (!a || !b) return;
-        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-        if (ra.top > rb.top) { var t = ra; ra = rb; rb = t; }
-        var x1 = ra.left + ra.width / 2 - R.left, y1 = ra.bottom - R.top;
-        var x2 = rb.left + rb.width / 2 - R.left, y2 = rb.top - R.top, d = (y2 - y1) / 2;
-        var p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + d) + ' ' + x2 + ',' + (y2 - d) + ' ' + x2 + ',' + y2);
-        p.setAttribute('class', 'w' + (e.far ? ' far' : ''));
-        p.dataset.a = e.a; p.dataset.b = e.b; svg.appendChild(p);
-      });
-    }
-    function clear() { stack.classList.remove('focus'); stack.querySelectorAll('.hl').forEach(function (x) { x.classList.remove('hl'); }); }
-    stack.addEventListener('mouseover', function (ev) {
-      var c = ev.target.closest('[data-o]'); clear(); if (!c) return;
-      var o = c.dataset.o; stack.classList.add('focus'); c.classList.add('hl');
-      svg.querySelectorAll('path').forEach(function (p) {
-        if (p.dataset.a === o || p.dataset.b === o) { p.classList.add('hl'); chip(p.dataset.a === o ? p.dataset.b : p.dataset.a).classList.add('hl'); }
-      });
-    });
-    stack.addEventListener('mouseleave', clear);
-    window.addEventListener('resize', draw);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    draw();
-  })();</script>
 
   <section class="toc">
     <div class="rh2">전체 노트</div>

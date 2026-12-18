@@ -30,34 +30,36 @@ ARCH_NOTES = ROOT / ARCH_DIR / "notes"
 # 상대 링크를 풀 때만 쓰는 가상의 Study\CS 뿌리 — 실제 파일시스템은 보지 않는다
 VROOT = "/study"
 
-# 첫 화면: 컴퓨터 계층(위 = 응용, 아래 = 소자). 층 사이 연결은 노트의 실제 링크로만 센다
-# (층 이름, 한 줄 설명, 구분 app·sw·edge·hw, 대표 노트)
+# 첫 화면: 칩에서 시작해 위로 쌓이는 순서(칩 → 컴퓨터 구조 → 컴파일러 → 프로그래밍 언어 → 계산 이론), 그래픽스는 그 위 응용
+# (층 이름, 한 줄 설명, 대표 노트, 다음 층과 맞닿는 곳)
 STAGES = [
-    ("응용", "장면을 화면 픽셀로 — 그래픽스", "app",
-     ["00_Rendering_Pipeline_Overview", "01_Shaders_And_Graphics_APIs", "03_Space_And_Transformations", "09_Rasterization"]),
-    ("계산 모델", "무엇을 계산할 수 있나 — 오토마타, 튜링 기계", "sw",
-     ["01_Automata_And_Programming_Languages", "03_Automata_To_Hardware_FSM", "02_Formal_Language_Two_Roles"]),
-    ("프로그래밍 언어", "프로그램의 뜻 — 문법, 의미론, 타입", "sw",
+    ("칩", "트랜지스터에서 게이트·플립플롭·FSM까지 — 소자, 디지털 논리, HDL",
+     ["14-02_MOSFET", "14-03_CMOS_Gates", "14-06_EDA_Synthesis_PnR", "01-01_Number_Systems_Boolean_Algebra",
+      "01-02_Combinational_Logic", "01-03_Sequential_Logic", "01-05_HDL"],
+     "회로로 데이터패스와 제어 FSM을 만든다"),
+    ("컴퓨터 구조", "명령어를 실행하는 기계 — ISA, 파이프라인, 캐시, 메모리, GPU, 입출력",
+     ["02-01_ISA", "02-02_ISA_RISC-V", "04-01_Datapath", "04-02_Pipelining", "04-03_Branch_Prediction",
+      "05-01_Cache_Memory_Hierarchy", "06-01_Interrupts_Exceptions", "07-01_GPU_Architecture", "09-02_PCIe"],
+     "ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다"),
+    ("컴파일러", "소스를 기계어로 — 렉서, 파서, 코드 생성, 실행 모델",
+     ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation", "18_Execution_Models"],
+     "언어의 문법과 의미를 컴파일러가 구현한다"),
+    ("프로그래밍 언어", "프로그램의 뜻 — 문법, 의미론, 타입",
      ["01_Syntax_and_Syntactic_Sugar", "02_Semantics", "04_Functions_and_Lambda_Calculus",
-      "08_Control_and_Continuations", "09_Type_Systems", "12_Type_Inference"]),
-    ("컴파일러·실행", "소스를 기계어로 — 렉서, 파서, 코드 생성, 실행 모델", "sw",
-     ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation", "18_Execution_Models"]),
-    ("ISA", "하드웨어와 소프트웨어의 약속 — 명령어, 예외, 특권", "edge",
-     ["02-01_ISA", "02-02_ISA_RISC-V", "02-06_Assembler_Linker_Loader", "06-01_Interrupts_Exceptions",
-      "06-02_Privilege_Modes_Protection"]),
-    ("마이크로아키텍처", "ISA를 구현하는 구조 — 파이프라인, 캐시, 메모리, GPU", "hw",
-     ["04-01_Datapath", "04-02_Pipelining", "04-03_Branch_Prediction", "05-01_Cache_Memory_Hierarchy",
-      "07-01_GPU_Architecture", "09-02_PCIe"]),
-    ("디지털 논리", "게이트와 플립플롭 — 조합·순차 회로, FSM, HDL", "hw",
-     ["01-01_Number_Systems_Boolean_Algebra", "01-02_Combinational_Logic", "01-03_Sequential_Logic", "01-05_HDL"]),
-    ("소자·공정", "트랜지스터와 칩 만들기", "hw",
-     ["14-02_MOSFET", "14-03_CMOS_Gates", "14-05_Wafer_Fabrication", "14-06_EDA_Synthesis_PnR"]),
+      "08_Control_and_Continuations", "09_Type_Systems", "12_Type_Inference"],
+     "언어의 뜻을 오토마타와 람다 계산으로 세운다"),
+    ("계산 이론", "무엇을 계산할 수 있나 — 오토마타, 형식 언어, 튜링 기계",
+     ["01_Automata_And_Programming_Languages", "02_Formal_Language_Two_Roles", "03_Automata_To_Hardware_FSM"],
+     None),
+    ("그래픽스", "이 위에서 도는 응용 — 장면을 화면 픽셀로",
+     ["00_Rendering_Pipeline_Overview", "01_Shaders_And_Graphics_APIs", "03_Space_And_Transformations", "09_Rasterization"],
+     None),
 ]
-# 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호로 나눈다
-STAGE_BY_DIR = {"05_Computer_Graphics": 0, "01_Theory_of_Computation": 1, "02_Programming_Languages": 2, "03_Compilers": 3}
-STAGE_BY_ARCH_UNIT = {"02": 4, "06": 4, "01": 6, "14": 7}
-STAGE_OVERRIDE = {"18_Execution_Models": 3, "07-02_GPU_Compiler": 3, "11-08_Compiler_Code_Generation": 3,
-                  "11-09_Compiler_Dataflow_Dynamic_Kernels": 3}
+# 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호로 칩/구조를 나눈다
+STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "01_Theory_of_Computation": 4, "05_Computer_Graphics": 5}
+CHIP_UNITS = {"01", "14"}
+STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
+                  "11-09_Compiler_Dataflow_Dynamic_Kernels": 2}
 
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
 BAD_TARGET = re.compile(r"^/|\.pdf\b|^[A-Za-z]:[\\/]|localhost|127\.0\.0\.1|\.md\b", re.I)
@@ -453,7 +455,7 @@ def stage_of(p):
     if p["stem"] in STAGE_OVERRIDE:
         return STAGE_OVERRIDE[p["stem"]]
     if p["kind"] == "arch":
-        return STAGE_BY_ARCH_UNIT.get(p["stem"][:2], 5)
+        return 0 if p["stem"][:2] in CHIP_UNITS else 1
     return STAGE_BY_DIR[p["field"]["dir"]]
 
 
@@ -467,44 +469,53 @@ def linked_pairs(links, by_out):
     return pairs
 
 
+def group_pairs(pairs):
+    """(왼쪽, 오른쪽) 쌍 묶기 — 왼쪽 기준·오른쪽 기준 중 줄이 적은 쪽으로 한 노트에 여러 노트를 붙인다."""
+    def by(side):
+        g = {}
+        for pr in pairs:
+            g.setdefault(pr[side]["href"], (pr[side], []))[1].append(pr[1 - side])
+        rows = []
+        for one, many in g.values():
+            many = sorted({m["href"]: m for m in many}.values(), key=lambda m: (m.get("li", 0), m["text"]))
+            rows.append({"left": [one], "right": many} if side == 0 else {"left": many, "right": [one]})
+        return sorted(rows, key=lambda r: (-len(r["left"]) - len(r["right"]), r["left"][0]["text"]))
+    if not pairs:
+        return []
+    return min(by(0), by(1), key=len)
+
+
 def stage_flow(pages, links):
-    """첫 화면 단계 카드: 단계마다 대표 노트, 다른 단계와 실제로 이어진 노트 쌍 수, 다음 단계와의 연결."""
+    """첫 화면 층: 층마다 대표 노트, 이웃 층과 맞닿는 곳에 실제로 링크된 노트 쌍, 층을 건너뛴 링크."""
     by_out = {p["out"]: p for p in pages if p["kind"] != "field"}
     by_stem = {p["stem"]: p for p in by_out.values()}
     stage = {o: stage_of(p) for o, p in by_out.items()}
-    count = {}
-    examples = {}
+
+    def note(o, layer=None):
+        n = {"href": quote(o, safe="/.-_"), "text": short_title(by_out[o]["title"])}
+        if layer is not None:
+            n["layer"], n["li"] = STAGES[layer][0], layer
+        return n
+
+    joint, skip = {}, {}
     for a, b in linked_pairs(links, by_out):
-        sa, sb = stage[a], stage[b]
-        if sa == sb:
+        if stage[a] == stage[b]:
             continue
-        key = tuple(sorted((sa, sb)))
-        count[key] = count.get(key, 0) + 1
-        examples.setdefault(key, []).append(f"{short_title(by_out[a]['title'])} ↔ {short_title(by_out[b]['title'])}")
-    # 칩 = 대표 노트 + 다른 층과 실제로 이어진 노트. 선은 칩끼리만 긋는다
-    cross = [(a, b) for a, b in linked_pairs(links, by_out) if stage[a] != stage[b]]
-    joined = {}
-    for a, b in cross:
-        joined.setdefault(a, set()).add(b)
-        joined.setdefault(b, set()).add(a)
+        if stage[a] > stage[b]:
+            a, b = b, a  # 칩 쪽 노트가 왼쪽
+        if stage[b] - stage[a] == 1 and STAGES[stage[a]][3]:
+            joint.setdefault(stage[a], []).append((note(a), note(b)))
+        else:
+            skip.setdefault(stage[a], []).append((note(a), note(b, stage[b])))
+            skip.setdefault(stage[b], []).append((note(b), note(a, stage[a])))
     out = []
-    for i, (title, desc, side, stems) in enumerate(STAGES):
-        shown = [by_stem[s]["out"] for s in stems if s in by_stem]
-        shown += sorted((o for o in joined if stage[o] == i and o not in shown), key=lambda o: by_out[o]["stem"])
-        chips = [{"href": quote(o, safe="/.-_"), "text": short_title(by_out[o]["title"]), "o": o,
-                  "tip": ", ".join(sorted(short_title(by_out[x]["title"]) for x in joined.get(o, ())))}
-                 for o in shown]
-        others = [{"j": j, "stage": STAGES[j][0], "n": count[tuple(sorted((i, j)))],
-                   "ex": "; ".join(sorted(examples[tuple(sorted((i, j)))])[:3])}
-                  for j in range(len(STAGES)) if j != i and tuple(sorted((i, j))) in count]
-        nxt = None
-        if i + 1 < len(STAGES):
-            key = (i, i + 1)
-            nxt = {"n": count.get(key, 0), "ex": "; ".join(sorted(examples.get(key, []))[:2])}
-        out.append({"n": i + 1, "title": title, "desc": desc, "side": side, "chips": chips, "next": nxt,
-                    "total": sum(1 for s in stage.values() if s == i)})
-    edges = [{"a": a, "b": b, "far": abs(stage[a] - stage[b]) > 1} for a, b in sorted(cross)]
-    return {"layers": out, "edges": json.dumps(edges, ensure_ascii=False)}
+    for i, (title, desc, stems, meet) in enumerate(STAGES):
+        out.append({"title": title, "desc": desc, "app": i == len(STAGES) - 1,
+                    "chips": [note(by_stem[s]["out"]) for s in stems if s in by_stem],
+                    "total": sum(1 for v in stage.values() if v == i),
+                    "skip": group_pairs(skip.get(i, [])),
+                    "joint": {"meet": meet, "rows": group_pairs(joint.get(i, []))} if meet else None})
+    return out
 
 
 def field_connections(page, pages, links):
