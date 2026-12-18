@@ -42,9 +42,9 @@ STAGES = [
     ("Computer Architecture", "명령어를 실행하는 기계 — ISA, 파이프라인, 캐시, 메모리, 입출력",
      # 부품 종류별 묶음 — 이름 없는 첫 묶음은 칩 없이 왼쪽 목록 맨 위(상단 메뉴가 여는 곳)
      [(None, ["00-01_System_Data_Movement"]),
-      ("ISA", ["02-01_ISA", "02-02_ISA_RISC-V", "02-03_ISA_ARM", "02-04_ISA_x86", "02-05_Computer_Arithmetic",
-               "02-06_Assembler_Linker_Loader", "02-07_Memory_Ordering"]),
-      ("CPU", ["00-02_CPU_Stack", "04-01_Datapath", "04-02_Pipelining", "04-03_Branch_Prediction",
+      # ISA는 CPU가 지키는 계약이라 CPU 묶음 맨 앞
+      ("CPU", ["00-02_CPU_Stack", "02-01_ISA", "02-02_ISA_RISC-V", "02-03_ISA_ARM", "02-04_ISA_x86",
+               "02-05_Computer_Arithmetic", "02-06_Assembler_Linker_Loader", "02-07_Memory_Ordering", "04-01_Datapath", "04-02_Pipelining", "04-03_Branch_Prediction",
                "04-04_Parallelism_ILP_TLP_DLP", "04-05_Flynn_Taxonomy", "04-06_VLIW_EPIC", "04-07_Synchronization_Atomics",
                "04-08_CPU_Microarchitecture_OoO", "04-09_Microarchitecture_In_Real_Chips",
                "04-10_Asymmetric_Heterogeneous_Cores"]),
