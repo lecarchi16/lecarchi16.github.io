@@ -1,6 +1,6 @@
 ---
 title: Shader와 그래픽스 API
-source: Marschner & Shirley, Fundamentals of Computer Graphics (5th ed) 개념 범위 — 장 번호 미대조. API 세대별 스테이지는 README "그림: GPU 하드웨어·API 세대별 발전"에서 검증. Shader 컴파일 경로: https://registry.khronos.org/SPIR-V/ , https://github.com/microsoft/DirectXShaderCompiler
+source: Marschner & Shirley, Fundamentals of Computer Graphics (5th ed) 개념 범위 — 장 번호 미대조. API 세대별 스테이지는 README "그림: GPU 하드웨어·API 세대별 발전"에서 검증.
 type: note
 note: Claude 초안. 검수 필요 — 교재 원문 대조 안 됨.
 ---
@@ -59,22 +59,6 @@ note: Claude 초안. 검수 필요 — 교재 원문 대조 안 됨.
 
 - drawcall(`glDrawArrays`, `ID3D12GraphicsCommandList::DrawInstanced` 등) 한 번이 현재 바인딩된 Shader·버퍼·상태(블렌딩·깊이 테스트 등) 조합으로 파이프라인 전체를 한 번 돌리라는 명령이다.
 - 같은 Shader·같은 지오메트리라도 uniform(예: 변환 행렬)을 바꿔 가며 drawcall을 여러 번 호출하면 여러 오브젝트를 각자 다른 위치에 그릴 수 있다.
-
-## Shader가 GPU 명령어가 되기까지
-
-Shader도 컴파일러를 거쳐 GPU 기계어가 된다. 길은 CUDA와 같은 2단계다 — 소스를 먼저 중간 표현(가상 ISA)으로 내리고, 그 GPU의 실제 ISA로는 드라이버 안의 컴파일러가 마지막에 내린다.
-
-| API | 소스 | 오프라인 컴파일러 | 중간 표현 | 실제 ISA로 내리는 곳 |
-|---|---|---|---|---|
-| OpenGL | GLSL | 없음 | 없음(소스 문자열 그대로) | `glCompileShader` 때 드라이버 |
-| Vulkan | GLSL·HLSL | glslang, DXC | SPIR-V | 파이프라인 생성(`vkCreateGraphicsPipelines`) 때 드라이버 |
-| Direct3D 12 | HLSL | DXC | DXIL | 파이프라인 상태 객체 생성 때 드라이버 |
-| Metal | MSL | metal 툴체인 | AIR(`.metallib`) | 파이프라인 생성 때 드라이버 |
-| CUDA(비교) | CUDA C++ | nvcc | PTX | 미리(cubin) 또는 실행 시 JIT |
-
-- SPIR-V·DXIL은 PTX와 같은 자리다. 하나의 중간 표현을 여러 세대·여러 회사 GPU에 배포하고, 마지막 명령어 선택·레지스터 할당·스케줄은 GPU별 백엔드가 한다 — [[07-02_GPU_Compiler]].
-- 그래서 드라이버 컴파일 비용이 실행 중에 나온다. 게임에서 새 머티리얼이 처음 보일 때 끊기는 것(shader compile stutter)이 이 비용이고, 파이프라인 캐시·미리 컴파일로 줄인다. CUDA의 첫 실행 JIT 비용과 같은 문제다.
-- 컴파일된 Shader는 그래픽스 전용 회로가 아니라 범용 SIMT 코어에서 돈다. 정점·픽셀 하나가 스레드 하나가 되어 warp로 묶이므로, Shader 안의 분기는 warp divergence가 된다 — [[07-01_GPU_Architecture]].
 
 ## 핵심 정리
 

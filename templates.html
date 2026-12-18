@@ -2169,8 +2169,7 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
     <div class="joint">
       <div class="arrow" aria-hidden="true"><i></i><em>▼</em></div>
       <div class="jbody"><b>{{s.joint.meet}}</b>
-        {% if s.joint.rows %}<div class="pairs">{{ rows(s.joint.rows) }}</div>
-        {% else %}<div class="none">아직 두 층 노트를 잇는 링크가 없다</div>{% endif %}
+        {% if s.joint.rows %}<div class="pairs">{{ rows(s.joint.rows) }}</div>{% endif %}
       </div>
     </div>
     {% endif %}
@@ -2194,7 +2193,7 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
     </div>
     <div class="stack">
       {% for s in stages.trunk %}{{ layer(s) }}{% endfor %}
-      <div class="branch">{% for s in stages.branch %}<div class="col">{{ layer(s) }}</div>{% endfor %}</div>
+      <div class="branch">{% for col in stages.branch %}<div class="col">{% for s in col %}{{ layer(s) }}{% endfor %}</div>{% endfor %}</div>
     </div>
   </div>
 
