@@ -6,8 +6,13 @@
 
 프로그램이 "무엇을 뜻하는가"와 "왜 안전한가"를 수학으로 규정 — 의미론·타입시스템·람다계산·Hoare논리. 컴파일러와 검증이 모두 이 의미론에 기댄다.
 
+컴파일(PLP 1.4–1.6, 2.2–2.3, 5, 15–17, SICP 5.1–5.2·5.5)은 [Compilers](/cs/domain/Languages/Compilers), 표시·공리적 의미론과 증명·정적 분석은 [Verification](/cs/domain/Languages/Verification), 정규 언어·문법·오토마타 이론(PLP 2.1, 2.4)은 Theory_of_Computation에서 다룬다.
+
 ## 단원 구조
 
+단원 순서는 책이나 수업 순서가 아니라 언어가 정하는 것이다. 정의 → 기능 → 타입 → 추상화·패러다임 → 프로그램 추론 순으로, 뒤 단원이 앞 단원 위에 선다.
+
+<!-- 관리 규칙
 CS Atlas 프로그래밍 언어 분야의 단원 목록이다. 단원 1개가 `notes/` 노트 1개다. 노트를 만든 뒤에는 번호를 추가만 하고 이미 쓴 번호는 바꾸지 않는다.
 
 - **노트 파일명:** `notes/NN_Name.md`. 두 자리 번호와 밑줄이다(예: `notes/01_Syntax_and_Syntactic_Sugar.md`). 단원이 둘로 갈리면 `NN-M_Name.md`로 쓴다. 하이픈이고, 사이드바에서 부모 번호 밑에 묶인다.
@@ -16,34 +21,35 @@ CS Atlas 프로그래밍 언어 분야의 단원 목록이다. 단원 1개가 `n
 - **수업:** COSE212 Lec00–27은 00–12단원이 전부 덮는다. Lec27 복습은 전 단원에 걸친다. 13단원부터는 수업 밖이다. 수업 정리는 KU 정리본(과목 `_단원구성.md`)에 있으니 링크로 잇고 복사하지 않는다. 수업 밖 내용은 노트에 직접 쓴다.
 - **대조한 자료:** Hong & Ryu, TAPL, Advanced Topics in TAPL(ATTAPL), PLP 5판(Scott & Aldrich 2025), PLAI 3판, EOPL, SICP, Milner, Cornell CS4110. 장 번호는 PDF 북마크·목차 페이지·슬라이드 제목으로 확인했다. TAPL 4·7·10·17·25장은 구현 장이라 해당 이론 단원에 함께 건다.
 - **다른 분야로 가는 것:** 컴파일(PLP 1.4–1.6, 2.2–2.3, 5, 15–17, SICP 5.1–5.2·5.5)은 [Compilers](/cs/domain/Languages/Compilers), 표시·공리적 의미론과 증명·정적 분석은 [Verification](/cs/domain/Languages/Verification), 정규 언어·문법·오토마타 이론(PLP 2.1, 2.4)은 Theory_of_Computation이 home이다.
+-->
 
 <!-- Harper PFPL, Winskel은 로컬에 없어 장 대조 전 -->
 
-| 번호 | 구분 | 대단원 | 중심 대상 | 수업 |
-|---|---|---|---|---|
-| 00 | 준비 | Scala Basics | 구현 언어 | Lec00–01 |
-| 01 | 정의 | Syntax and Syntactic Sugar | 프로그램의 모양 | Lec02, 08 |
-| 02 | 정의 | Semantics | 프로그램의 뜻 | Lec02–03, 15 |
-| 03 | 언어 기능 | Names and Binding | 이름과 값의 연결 | Lec04–06 |
-| 04 | 언어 기능 | Functions and Lambda Calculus | 함수와 계산 | Lec06–09 |
-| 05 | 언어 기능 | State and Memory | 바뀌는 값 | Lec10–11 |
-| 06 | 언어 기능 | Memory Management | 메모리 수명 | Lec12 |
-| 07 | 언어 기능 | Evaluation Strategies | 평가 시점 | Lec13 |
-| 08 | 언어 기능 | Control and Continuations | 제어 흐름 | Lec14–17 |
-| 09 | 타입 | Type Systems | 타입 검사와 안전성 | Lec18–20 |
-| 10 | 타입 | Composite Types | 자료의 모양을 나타내는 타입 | Lec21–22 |
-| 11 | 타입 | Polymorphism and Subtyping | 하나의 코드를 여러 타입에 | Lec23–24 |
-| 12 | 타입 | Type Inference | 타입 표기 복원 | Lec25–26 |
-| 13 | 타입 | Advanced Type Systems | 존재·고차·점진 타입 | 수업 밖 |
-| 14 | 타입 | Substructural and Resource Types | 값의 사용 횟수 | 수업 밖 |
-| 15 | 타입 | Dependent Types | 값에 의존하는 타입 | 수업 밖 |
-| 16 | 타입 | Effects and Regions | 부수 효과와 메모리 영역 | 수업 밖 |
-| 17 | 추상화와 패러다임 | Modules and Data Abstraction | 구현 숨기기 | 수업 밖 |
-| 18 | 추상화와 패러다임 | Object Orientation | 객체와 클래스 | 수업 밖 |
-| 19 | 추상화와 패러다임 | Language Paradigms | 언어 계열 지도 | 수업 밖 |
-| 20 | 추상화와 패러다임 | Concurrency | 동시에 도는 계산 | 수업 밖 |
-| 21 | 프로그램 추론 | Program Equivalence and Logical Relations | 프로그램이 같다는 증명 | 수업 밖 |
-| 22 | 프로그램 추론 | Typed Low Level Languages and PCC | 저수준 코드의 안전 보장 | 수업 밖 |
+| 번호 | 구분 | 단원 | 중심 대상 |
+|---|---|---|---|
+| 00 | 준비 | Scala Basics | 구현 언어 |
+| 01 | 정의 | Syntax and Syntactic Sugar | 프로그램의 모양 |
+| 02 | 정의 | Semantics | 프로그램의 뜻 |
+| 03 | 언어 기능 | Names and Binding | 이름과 값의 연결 |
+| 04 | 언어 기능 | Functions and Lambda Calculus | 함수와 계산 |
+| 05 | 언어 기능 | State and Memory | 바뀌는 값 |
+| 06 | 언어 기능 | Memory Management | 메모리 수명 |
+| 07 | 언어 기능 | Evaluation Strategies | 평가 시점 |
+| 08 | 언어 기능 | Control and Continuations | 제어 흐름 |
+| 09 | 타입 | Type Systems | 타입 검사와 안전성 |
+| 10 | 타입 | Composite Types | 자료의 모양을 나타내는 타입 |
+| 11 | 타입 | Polymorphism and Subtyping | 하나의 코드를 여러 타입에 |
+| 12 | 타입 | Type Inference | 타입 표기 복원 |
+| 13 | 타입 | Advanced Type Systems | 존재·고차·점진 타입 |
+| 14 | 타입 | Substructural and Resource Types | 값의 사용 횟수 |
+| 15 | 타입 | Dependent Types | 값에 의존하는 타입 |
+| 16 | 타입 | Effects and Regions | 부수 효과와 메모리 영역 |
+| 17 | 추상화와 패러다임 | Modules and Data Abstraction | 구현 숨기기 |
+| 18 | 추상화와 패러다임 | Object Orientation | 객체와 클래스 |
+| 19 | 추상화와 패러다임 | Language Paradigms | 언어 계열 지도 |
+| 20 | 추상화와 패러다임 | Concurrency | 동시에 도는 계산 |
+| 21 | 프로그램 추론 | Program Equivalence and Logical Relations | 프로그램이 같다는 증명 |
+| 22 | 프로그램 추론 | Typed Low Level Languages and PCC | 저수준 코드의 안전 보장 |
 
 ### 00 Scala Basics
 
@@ -333,5 +339,6 @@ CS Atlas 프로그래밍 언어 분야의 단원 목록이다. 단원 1개가 `n
 - **Jaemin Hong, _Introduction to Programming Languages_** — COSE212 PLRG 연계 온라인 교재. [온라인 https://hjaem.info/itpl]
 
 ## KU 과목
-COSE212 프로그래밍언어. 해외 강의 기출 교차참고(UPenn CIS 500·Stanford CS242, 겹치는 문제만 발췌)는
-`KU/Coursework/2026_Fall/COSE212_프로그래밍언어/06_Refs/해외_유명문제집.md`.
+
+- **COSE212 프로그래밍언어** — Lec00–27이 00–12단원을 덮는다. Lec27 복습은 전 단원에 걸치고, 13단원부터는 수업 밖이다. 단원별 강의 번호는 위 각 단원의 **수업** 줄에 있다.
+<!-- 해외 강의 기출 교차참고(UPenn CIS 500·Stanford CS242, 겹치는 문제만 발췌): KU/Coursework/2026_Fall/COSE212_프로그래밍언어/06_Refs/해외_유명문제집.md -->

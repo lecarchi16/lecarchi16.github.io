@@ -8,9 +8,20 @@
 
 ## 단원 구조
 
-색: 초록=커버 · 노랑=부분 · 빨강=공백 · 회색=보류. 근거: [공백_분석](../../../../../../KU/Coursework/2026_Fall/_특강_계산이론/공백_분석.md).
+| 번호 | 구분 | 단원 | 중심 대상 |
+|---|---|---|---|
+| 00 | 기원 | Origins | Hilbert 형식주의·불완전성·Church-Turing 명제 |
+| 01 | 언어 계층 | Regular Languages | DFA/NFA·정규식·펌핑 보조정리 |
+| 02 | 언어 계층 | Context-Free Languages | CFG·PDA·CFL 펌핑 보조정리 |
+| 03 | 언어 계층 | Context-Sensitive Languages | LBA |
+| 04 | 계산 가능성 | Turing Machines | 변형 등가·람다 계산과 동치 |
+| 05 | 계산 가능성 | Decidability | 정지 문제·대각화·환원 |
+| 06 | 복잡도 | Complexity | 시간 계층·P vs NP·NP-완전·PSPACE |
 
-**지도 1 — 학습순서**
+### 학습 순서
+
+색: 초록=커버 · 노랑=부분 · 빨강=공백 · 회색=보류.
+<!-- 색 근거: KU/Coursework/2026_Fall/_특강_계산이론/공백_분석.md -->
 
 ```mermaid
 graph TD
@@ -38,7 +49,7 @@ graph TD
 	class CS1 gap
 ```
 
-**지도 2 — 상태 전이 시스템 안에서의 위치**
+### 상태 전이 시스템 안에서의 위치
 
 ```mermaid
 graph TD
@@ -73,4 +84,6 @@ graph TD
 - **Christos H. Papadimitriou, _Computational Complexity_ (1st ed, 1994)** — 복잡도 클래스 고전 레퍼런스.
 
 ## KU 과목
-COSE215 계산이론(영, 박지혁/오학주, Hopcroft·Ullman 교재) → DATA202 계산복잡도기초(영).
+
+- **COSE215 계산이론** — 영강, 박지혁/오학주, Hopcroft·Ullman 교재.
+- **DATA202 계산복잡도기초** — 영강, COSE215 다음.

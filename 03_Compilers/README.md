@@ -12,12 +12,14 @@
 
 <!-- 옛 학습순서에서 옮긴 목록. 교재·강의 대조 전 -->
 
-1. Lexing — 정규언어·토큰
-2. Parsing — CFG/LL/LR
-3. AST·의미분석·타입검사
-4. IR·번역
-5. Dataflow·최적화
-6. 코드생성·레지스터 할당
+| 번호 | 구분 | 단원 | 중심 대상 |
+|---|---|---|---|
+| 01 | 프론트엔드 | Lexing | 정규언어·토큰 |
+| 02 | 프론트엔드 | Parsing | CFG·LL·LR |
+| 03 | 프론트엔드 | Semantic Analysis | AST·의미 분석·타입 검사 |
+| 04 | 미들엔드 | IR and Translation | IR·번역 |
+| 05 | 미들엔드 | Dataflow and Optimization | 데이터플로·최적화 |
+| 06 | 백엔드 | Code Generation | 코드 생성·레지스터 할당 |
 
 ## 교재
 - **Alfred V. Aho, Monica S. Lam, Ravi Sethi, Jeffrey D. Ullman, _Compilers: Principles, Techniques, and Tools_ (2nd ed, 2006)** — Dragon book, 렉싱·파싱 표준 레퍼런스.
@@ -28,4 +30,5 @@
 - **Jeremy G. Siek, _Essentials of Compilation_ (2023)** — 점진적 컴파일러 구현(Racket/Python). [무료]
 
 ## KU 과목
-COSE312 컴파일러(영).
+
+- **COSE312 컴파일러** — 영강.

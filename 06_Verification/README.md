@@ -10,17 +10,17 @@ source:
 
 ## 개요
 
-**검증과 테스팅 MOC.** 소프트웨어의 명세·정확성·테스트 적합성을 다루는 이론 분야의 목차다. 정의·정리·증명·판정 알고리즘을 중심으로 공부한다.
+소프트웨어의 명세·정확성·테스트 적합성을 다루는 이론 분야다. 정의·정리·증명·판정 알고리즘을 중심으로 공부한다.
 
-검증의 기본과 심화는 소프트웨어 검증만 다룬다. 하드웨어 검증은 이 분야에서 분리해 따로 둔다(지금 자료는 Computer_Architecture의 `_Guides/08_HW_Verification.md`).
+검증의 기본과 심화는 소프트웨어 검증만 다룬다. 하드웨어 검증은 이 분야에서 분리해 Computer Architecture 쪽에 둔다.<!-- 지금 자료: Computer_Architecture/_Guides/08_HW_Verification.md -->
 
-이 분야의 토대는 프로그래밍 언어 의미론·논리다. 형식 의미론·프로그램 분석·연역적 검증은 [Programming Languages](/cs/domain/Languages/Programming_Languages)와 직결되고, 모델 체킹은 논리·자동자 이론과 연결된다. 소프트웨어 테스팅(입력 선정·적합성 판정)도 같은 공통 기초(논리·의미론) 위에 서는 독립 이론이라 여기 같은 home에 둔다. 실무 테스팅 실습(코드 작성·커버리지 도구 사용)만 [Software Engineering](/cs/domain/Software_Engineering/Software_Engineering)에 둔다.
+이 분야의 토대는 프로그래밍 언어 의미론·논리다. 형식 의미론·프로그램 분석·연역적 검증은 [Programming Languages](/cs/domain/Languages/Programming_Languages)와 직결되고, 모델 체킹은 논리·자동자 이론과 연결된다. 소프트웨어 테스팅(입력 선정·적합성 판정)도 같은 공통 기초(논리·의미론) 위에 서는 독립 이론이라 이 분야에 함께 둔다. 실무 테스팅 실습(코드 작성·커버리지 도구 사용)만 [Software Engineering](/cs/domain/Software_Engineering/Software_Engineering)에 둔다.
 
 - 선수 과목: 이산수학, 프로그래밍언어, 계산이론, 알고리즘
 
 ## 단원 구조
 
-| 번호 | 구분 | 대단원 | 중심 대상 |
+| 번호 | 구분 | 단원 | 중심 대상 |
 |---|---|---|---|
 | 00 | Foundations | Common Foundations | 논리·프로그램 의미·명세 |
 | 01 | Testing | Testing Theory | 입력 선정과 판정 관계 |
@@ -160,16 +160,16 @@ source:
 
 테스팅과 형식기법은 공통 개념을 공유하지만 같은 교재 한 권으로 모든 분야를 대체하지는 않는다. 먼저 공통 기반을 잡은 뒤 관심 분야의 주교재를 정해서 읽는다.
 
-**로컬 보유:** `CS_Core/Languages/_Books/Formal_Methods_Logic/`에 Huth–Ryan, Baier–Katoen, Bradley–Manna, Lamport, Nipkow–Klein, Møller–Schwartzbach, Apt–de Boer–Olderog가 있고, Software Foundations 공개 본문은 `_Books/SoftwareFoundations/`에 있다. Nielson 교재, Decision Procedures는 로컬 본문이 없다. ISL은 저자가 무료 PDF를 제공한다.
+<!-- **로컬 보유:** `CS_Core/Languages/_Books/Formal_Methods_Logic/`에 Huth–Ryan, Baier–Katoen, Bradley–Manna, Lamport, Nipkow–Klein, Møller–Schwartzbach, Apt–de Boer–Olderog가 있고, Software Foundations 공개 본문은 `_Books/SoftwareFoundations/`에 있다. Nielson 교재, Decision Procedures는 로컬 본문이 없다. ISL은 저자가 무료 PDF를 제공한다. -->
 
 이 분야 밖인 장: Huth–Ryan 5장(Modal logics and agents). Concrete Semantics의 컴파일러 정확성 장은 Compilers 분야 몫이다.
 
 ## KU 과목
 
-COSE419 소프트웨어검증. 강의자료가 두 가지 있고, 위 00–08 번호에 매칭해 관리한다. 강의가 늘면 열을 추가한다.
+COSE419 소프트웨어검증 강의 두 가지를 위 00–08 단원에 대응시켰다.<!-- 강의가 늘면 열을 추가한다. -->
 
-- **COSE419 안가빈 (2026-1R, 영강, 이수 완료):** `KU/Coursework/2026_Spring/COSE419_소프트웨어검증/`. 슬라이드 Lecture 1–23(`03_Resources/LectureSlides`), 강의 변환본 Lec13–23(`01_Lectures`), 과제.
-- **COSE419 오학주 (2024-1R, 공개 자료):** `KU/_Sources/Lecture_DB/PRL_KU/COSE419/2024/`. 슬라이드 lec0–14, 과제 hw1–5.
+- **COSE419 소프트웨어검증 — 안가빈** — 2026-1R, 영강, 이수 완료. 슬라이드 Lecture 1–23, 강의 변환본 Lec13–23, 과제.<!-- KU/Coursework/2026_Spring/COSE419_소프트웨어검증/ (03_Resources/LectureSlides, 01_Lectures) -->
+- **COSE419 소프트웨어검증 — 오학주** — 2024-1R, 공개 자료. 슬라이드 lec0–14, 과제 hw1–5.<!-- KU/_Sources/Lecture_DB/PRL_KU/COSE419/2024/ -->
 
 | 번호 | COSE419 안가빈 | COSE419 오학주 |
 |---|---|---|
