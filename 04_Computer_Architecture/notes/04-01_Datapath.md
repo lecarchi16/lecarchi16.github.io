@@ -34,7 +34,7 @@ source: ["COD RISC-V 2e §4.2~4.5", "DDCA RISC-V edition Ch.7(단일/멀티사�
 <rect x="300" y="60" width="120" height="110" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
 <text x="360" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">레지스터파일</text>
 <text x="360" y="100" text-anchor="middle" font-size="8.5" fill="var(--sub)">rs1,rs2 읽기</text>
-<text x="360" y="155" text-anchor="middle" font-size="8.5" fill="var(--sub)">rd 쓰기(WB)</text>
+<text x="354" y="167" text-anchor="end" font-size="8.5" fill="var(--sub)">rd 쓰기(WB)</text>
 <path d="M420 100 H460" stroke="var(--sub)" stroke-width="1.4" marker-end="url(#dp1)"/>
 <rect x="460" y="70" width="110" height="60" rx="6" fill="var(--cmp)" fill-opacity="0.25" stroke="var(--cmp)"/>
 <text x="515" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">ALU</text>

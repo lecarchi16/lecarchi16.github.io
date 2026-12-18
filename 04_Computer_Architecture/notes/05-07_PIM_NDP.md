@@ -117,19 +117,19 @@ HBM의 베이스 다이(로직 공정)에 SIMD·MAC 유닛 탑재. DRAM 다이�
 <text x="310" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Seshadri Ambit</text>
 <text x="310" y="72" text-anchor="middle" font-size="9" fill="var(--sub)">PuM 구현</text>
 <!-- 아래(상용/제품) -->
-<line x1="420" y1="136" x2="420" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
+<line x1="420" y1="152" x2="420" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
 <rect x="379" y="182" width="82" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="420" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">UPMEM DPU</text>
 <text x="420" y="210" text-anchor="middle" font-size="9" fill="var(--sub)">첫 상용 PIM 서버</text>
-<line x1="530" y1="136" x2="530" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
+<line x1="530" y1="152" x2="530" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
 <rect x="485" y="182" width="91" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="530" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">AquaBolt / AiM</text>
 <text x="530" y="210" text-anchor="middle" font-size="9" fill="var(--sub)">HBM-PIM 양산</text>
-<line x1="625" y1="136" x2="625" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
+<line x1="625" y1="152" x2="625" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
 <rect x="579" y="182" width="93" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="625" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">PathfindingPIM</text>
 <text x="625" y="210" text-anchor="middle" font-size="9" fill="var(--sub)">설계공간 체계화</text>
-<line x1="740" y1="136" x2="740" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
+<line x1="740" y1="152" x2="740" y2="182" stroke="var(--fg)" stroke-dasharray="3 2"/>
 <rect x="676" y="182" width="128" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="740" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">TokenStack·PIMphony</text>
 <text x="740" y="210" text-anchor="middle" font-size="9" fill="var(--sub)">LLM 서빙 PIM</text>

@@ -53,7 +53,7 @@ related: [00_CPU_마이크로아키텍처, 04_HBM, 04_DDR_LPDDR, 05_PCIe, 05_CXL
 <text x="573" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">I/O·PCIe 루트</text>
 <text x="573" y="186" text-anchor="middle" font-size="9.5" fill="var(--sub)">DMA·장치 제어</text>
 <path d="M424 174 H458" fill="none" stroke="var(--sub)" stroke-width="2" marker-end="url(#sysAtlas1)"/>
-<text x="430" y="166" font-size="8.5" fill="var(--sub)">설정·MMIO</text>
+<text x="458" y="138" font-size="8.5" fill="var(--sub)">← 설정·MMIO</text>
 <rect x="74" y="272" width="330" height="56" rx="7" fill="var(--inset)" stroke="var(--mem)" stroke-width="1.5"/>
 <text x="239" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">메모리 컨트롤러</text>
 <text x="239" y="314" text-anchor="middle" font-size="9.5" fill="var(--sub)">채널·주소 변환</text>
@@ -64,14 +64,14 @@ related: [00_CPU_마이크로아키텍처, 04_HBM, 04_DDR_LPDDR, 05_PCIe, 05_CXL
 <path d="M344 204 C 320 235 280 255 239 272" fill="none" stroke="var(--sub)" stroke-width="2.5" marker-end="url(#sysAtlas1)"/>
 <text x="330" y="248" font-size="8.5" fill="var(--sub)">데이터·주소</text>
 <path d="M573 204 C 520 240 460 255 404 285" fill="none" stroke="var(--sub)" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#sysAtlas1)"/>
-<text x="470" y="236" font-size="8.5" fill="var(--sub)">DMA↔메모리</text>
+<text x="468" y="280" font-size="8.5" fill="var(--sub)">DMA↔메모리</text>
 <rect x="270" y="440" width="220" height="56" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
 <text x="380" y="464" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">PCIe / CXL</text>
 <text x="380" y="482" text-anchor="middle" font-size="9.5" fill="var(--sub)">호스트 ↔ 장치 링크</text>
 <path d="M573 204 C 560 300 450 400 404 440" fill="none" stroke="var(--sub)" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#sysAtlas1)"/>
-<text x="470" y="360" font-size="8.5" fill="var(--sub)">제어·동기화</text>
+<text x="502" y="362" font-size="8.5" fill="var(--sub)">제어·동기화</text>
 <rect x="42" y="520" width="676" height="150" rx="8" fill="none" stroke="var(--line-2)" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="58" y="539" font-size="11" fill="var(--sub)">가속기 패키지 · GPU</text>
+<text x="166" y="539" font-size="11" fill="var(--sub)">가속기 패키지 · GPU</text>
 <rect x="200" y="560" width="220" height="70" rx="7" fill="var(--inset)" stroke="var(--cmp)" stroke-width="1.5"/>
 <text x="310" y="588" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">GPU·가속기</text>
 <text x="310" y="606" text-anchor="middle" font-size="9.5" fill="var(--sub)">SM·행렬 유닛</text>
@@ -88,7 +88,7 @@ related: [00_CPU_마이크로아키텍처, 04_HBM, 04_DDR_LPDDR, 05_PCIe, 05_CXL
 <text x="550" y="744" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">NIC</text>
 <text x="550" y="762" text-anchor="middle" font-size="9.5" fill="var(--sub)">이더넷·원격 랙</text>
 <path d="M300 496 C 230 560 240 650 300 720" fill="none" stroke="var(--sub)" stroke-width="2.5" marker-end="url(#sysAtlas1)"/>
-<path d="M490 468 C 560 560 570 650 550 720" fill="none" stroke="var(--sub)" stroke-width="2.5" marker-end="url(#sysAtlas1)"/>
+<path d="M490 468 C 740 520 740 680 600 720" fill="none" stroke="var(--sub)" stroke-width="2.5" marker-end="url(#sysAtlas1)"/>
 <text x="470" y="690" font-size="8.5" fill="var(--sub)">PCIe/CXL 경유</text>
 <rect x="100" y="810" width="260" height="56" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
 <text x="230" y="834" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">소켓 간 인터커넥트</text>

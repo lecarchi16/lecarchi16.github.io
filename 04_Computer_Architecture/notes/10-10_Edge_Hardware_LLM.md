@@ -32,8 +32,8 @@ $$M_{KV}\approx2LBH_{KV}d\,T\,s$$
 <rect x="30" y="80" width="600" height="20" fill="var(--accent-soft)" stroke="var(--accent)"/>
 <text x="330" y="94" text-anchor="middle" font-size="9" fill="var(--fg)">weight 메모리 (고정, 예: 4비트 70억 ≈3.5GB)</text>
 <path d="M30 70 L120 65 L220 55 L340 44 L480 35 L630 25" stroke="var(--mem)" stroke-width="2.2" fill="none"/>
-<text x="500" y="40" font-size="9" fill="var(--mem)">KV cache (T·batch에 선형 증가)</text>
-<line x1="340" y1="44" x2="340" y2="100" stroke="var(--line-2)" stroke-dasharray="3 3"/>
+<text x="500" y="54" font-size="9" fill="var(--mem)">KV cache (T·batch에 선형 증가)</text>
+<line x1="340" y1="44" x2="340" y2="80" stroke="var(--line-2)" stroke-dasharray="3 3"/>
 <text x="340" y="115" text-anchor="middle" font-size="8.5" fill="var(--sub)">긴 context에서 KV가 weight를 넘어설 수 있음</text>
 </svg>
 <figcaption class="figcap">그림 — weight 메모리는 모델이 고정되면 그대로지만, KV cache는 context 길이·batch에 비례해 계속 커진다 — 엣지 기기에서 긴 context를 쓰려면 이 성장이 진짜 제약이 된다</figcaption>

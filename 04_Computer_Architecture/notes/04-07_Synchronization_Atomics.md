@@ -48,8 +48,8 @@ retry:
 <text x="275" y="134" text-anchor="middle" font-size="9" fill="var(--sub)">SC 시도</text>
 <text x="275" y="148" text-anchor="middle" font-size="8.5" fill="var(--sub)">예약 무효화됨(실패)</text>
 <path d="M330 135 C 400 100 400 56 410 56" fill="none" stroke="var(--mem)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#sy1)"/>
-<text x="400" y="92" text-anchor="middle" font-size="8.5" fill="var(--mem)">코어 A의 SC 성공이</text>
-<text x="400" y="104" text-anchor="middle" font-size="8.5" fill="var(--mem)">B의 예약을 깨뜨림</text>
+<text x="418" y="92" font-size="8.5" fill="var(--mem)">코어 A의 SC 성공이</text>
+<text x="418" y="104" font-size="8.5" fill="var(--mem)">B의 예약을 깨뜨림</text>
 <rect x="440" y="118" width="110" height="34" fill="var(--accent-soft)" stroke="var(--accent)"/>
 <text x="495" y="139" text-anchor="middle" font-size="10" fill="var(--fg)">retry: LR 재시작</text>
 </svg>

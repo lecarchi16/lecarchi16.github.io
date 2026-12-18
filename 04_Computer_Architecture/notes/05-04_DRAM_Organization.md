@@ -137,11 +137,11 @@ Channel은 독립된 데이터 경로, rank는 그 경로에 연결된 DRAM 칩 
 <rect x="504" y="74" width="264" height="226" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
 <g stroke="var(--line-2)" stroke-width="1">
   <path d="M504 98 H768 M504 126 H768 M504 182 H768 M504 210 H768 M504 238 H768 M504 266 H768"/>
-  <path d="M528 74 V300 M556 74 V300 M584 74 V300 M612 74 V300 M640 74 V300 M668 74 V300 M696 74 V300 M724 74 V300 M752 74 V300"/>
+  <path d="M528 74 V300 M556 74 V300 M584 74 V300 M612 74 V136 M612 152 V300 M640 74 V136 M640 152 V300 M668 74 V136 M668 152 V300 M696 74 V136 M696 152 V300 M724 74 V136 M724 152 V300 M752 74 V136 M752 152 V300"/>
 </g>
 <path d="M496 154 H768" stroke="var(--accent)" stroke-width="2.5"/>
-<rect x="590" y="139" width="168" height="14" rx="3" fill="var(--card)"/>
-<text x="674" y="150" text-anchor="middle" font-size="9" fill="var(--accent)">ACT로 연 행 (워드라인 하나)</text>
+<rect x="598" y="136" width="160" height="16" rx="3" fill="var(--card)"/>
+<text x="678" y="147" text-anchor="middle" font-size="9" fill="var(--accent)">ACT로 연 행 (워드라인 하나)</text>
 <rect x="504" y="310" width="264" height="32" rx="4" fill="var(--mem)" fill-opacity="0.3" stroke="var(--mem)"/>
 <text x="636" y="324" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">센스 앰프 = row buffer</text>
 <text x="636" y="337" text-anchor="middle" font-size="9" fill="var(--sub)">열린 행 전체(칩당 1KB)를 붙잡아 둔다</text>
@@ -197,12 +197,12 @@ Channel은 독립된 데이터 경로, rank는 그 경로에 연결된 DRAM 칩 
 <path d="M604 94 V137" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram2c)"/>
 <text x="18" y="251" font-size="11" font-weight="700" fill="var(--fg)">데이터 버스</text>
 <path d="M402 179 C402 205 470 205 470 234" fill="none" stroke="var(--mem)" stroke-width="1.5" marker-end="url(#dram2d)"/>
-<text x="420" y="218" font-size="10" fill="var(--sub)">data</text>
+<text x="420" y="230" font-size="10" fill="var(--sub)">data</text>
 <rect x="470" y="234" width="90" height="42" rx="5" fill="var(--inset)" stroke="var(--mem)" stroke-width="1.5"/>
 <text x="515" y="251" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">data burst</text>
 <text x="515" y="267" text-anchor="middle" font-size="9" fill="var(--sub)">READ / WRITE</text>
 <path d="M395 204 V218 M470 204 V218 M395 211 H470" fill="none" stroke="var(--sub)"/>
-<text x="432" y="200" text-anchor="middle" font-size="10" fill="var(--sub)">tCL (READ)</text>
+<text x="388" y="200" text-anchor="end" font-size="10" fill="var(--sub)">tCL (READ)</text>
 <text x="470" y="297" text-anchor="middle" font-size="10" fill="var(--sub)">READ: row buffer → I/O</text>
 <text x="470" y="314" text-anchor="middle" font-size="10" fill="var(--sub)">WRITE: I/O → row buffer</text>
 <rect x="18" y="338" width="764" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
@@ -233,10 +233,11 @@ ACTIVATE는 row decoder가 선택한 행 전체를 bitline과 sense amplifier에
 <rect x="36" y="140" width="328" height="46" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
 <text x="200" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">row A active</text>
 <text x="200" y="176" text-anchor="middle" font-size="10" fill="var(--sub)">row buffer에 이미 있음</text>
-<path d="M200 122 V160 H116 V202" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
+<path d="M200 122 V136" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
+<path d="M116 186 V198" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
 <rect x="68" y="202" width="96" height="38" rx="5" fill="var(--accent-soft)" stroke="var(--cmp)" stroke-width="1.5"/>
 <text x="116" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">READ</text>
-<path d="M200 186 C200 205 250 205 250 202" fill="none" stroke="var(--mem)" stroke-width="1.5" marker-end="url(#dram3d)"/>
+<path d="M164 221 H224" fill="none" stroke="var(--mem)" stroke-width="1.5" marker-end="url(#dram3d)"/>
 <rect x="228" y="202" width="104" height="38" rx="5" fill="var(--inset)" stroke="var(--mem)" stroke-width="1.5"/>
 <text x="280" y="226" text-anchor="middle" font-size="11" fill="var(--fg)">data burst</text>
 <text x="200" y="278" text-anchor="middle" font-size="10" fill="var(--sub)">ACTIVATE 없음 · PRECHARGE 없음</text>
@@ -258,7 +259,6 @@ ACTIVATE는 row decoder가 선택한 행 전체를 bitline과 sense amplifier에
 <path d="M600 122 V140" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
 <path d="M546 163 H554" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
 <path d="M646 163 H654" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
-<path d="M600 122 V202 H438" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
 <rect x="436" y="202" width="102" height="38" rx="5" fill="var(--accent-soft)" stroke="var(--cmp)" stroke-width="1.5"/>
 <text x="487" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">PRECHARGE</text>
 <path d="M538 221 H554" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram3c)"/>
@@ -326,9 +326,9 @@ Row-buffer hit에서는 bank가 이미 요청 row를 열고 있으므로 column 
 <path d="M176,186 Q120,200 96,240" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
 <text x="118" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">REF</text>
 <path d="M108,272 Q180,270 200,210" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#dramB)"/>
-<text x="172" y="262" text-anchor="middle" font-size="12" fill="var(--sub)">tRFC</text>
+<text x="222" y="264" text-anchor="middle" font-size="12" fill="var(--sub)">tRFC</text>
 <path d="M176,154 Q120,140 96,100" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
-<text x="116" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">SRE</text>
+<text x="150" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">SRE</text>
 <path d="M108,68 Q180,70 200,130" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
 <text x="172" y="80" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">SRX</text>
 <text x="16" y="324" font-size="11" fill="var(--sub)">실선 = 컨트롤러 명령 · 점선 = 정해진 시간이 지나면 저절로</text>
@@ -501,7 +501,7 @@ HBM은 여러 DRAM die를 수직으로 쌓고 TSV로 연결해 넓은 병렬 인
 <text x="574" y="305" text-anchor="middle" font-size="10" fill="var(--sub)">ACT / READ / PRE = 명령 토큰</text>
 <text x="574" y="324" text-anchor="middle" font-size="10" fill="var(--sub)">간격 표기 = tRCD · tCL · tRP</text>
 <text x="574" y="343" text-anchor="middle" font-size="10" fill="var(--sub)">점선: 명령 순서 · 실선: data 이동</text>
-<path d="M160 158 C250 158 360 113 456 113" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram5c)"/>
+<path d="M160 158 H182 V94 H354 V122 H444" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram5c)"/>
 <text x="380" y="147" font-size="9" fill="var(--sub)">B0:R1 → ACT R1</text>
 <text x="574" y="367" text-anchor="middle" font-size="10" fill="var(--sub)">서로 다른 bank lane은 겹칠 수 있지만, 한 bank lane의 순서는 타이밍 제약을 따른다</text>
 </svg>

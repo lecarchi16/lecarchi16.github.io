@@ -57,7 +57,7 @@ MOSFET 스위치 두 개(NMOS+PMOS)를 어떻게 배선하면 인버터·NAND·N
 <line x1="70" y1="120" x2="330" y2="120" stroke="var(--fg)" stroke-width="2"/>
 <text x="340" y="124" font-size="10" font-weight="700" fill="var(--fg)">OUT</text>
 <rect x="110" y="135" width="180" height="115" rx="6" fill="none" stroke="var(--line-2)" stroke-dasharray="4 3"/>
-<text x="200" y="149" text-anchor="middle" font-size="9" fill="var(--sub)">풀다운망 — NMOS 직렬</text>
+<text x="206" y="149" font-size="9" fill="var(--sub)">풀다운망 — NMOS 직렬</text>
 <line x1="200" y1="120" x2="200" y2="158" stroke="var(--fg)" stroke-width="1.5"/>
 <rect x="130" y="158" width="140" height="35" rx="5" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="200" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">NMOS A</text>
@@ -72,7 +72,7 @@ MOSFET 스위치 두 개(NMOS+PMOS)를 어떻게 배선하면 인버터·NAND·N
 <line x1="460" y1="30" x2="740" y2="30" stroke="var(--fg)" stroke-width="2"/>
 <text x="750" y="34" font-size="10" font-weight="700" fill="var(--fg)">VDD</text>
 <rect x="510" y="40" width="180" height="115" rx="6" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
-<text x="600" y="54" text-anchor="middle" font-size="9" fill="var(--accent)">풀업망 — PMOS 직렬</text>
+<text x="606" y="54" font-size="9" fill="var(--accent)">풀업망 — PMOS 직렬</text>
 <line x1="600" y1="30" x2="600" y2="63" stroke="var(--fg)" stroke-width="1.5"/>
 <rect x="530" y="63" width="140" height="35" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
 <text x="600" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">PMOS A</text>

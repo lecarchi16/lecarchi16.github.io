@@ -146,7 +146,7 @@ status: draft
 <text x="724" y="123" text-anchor="middle" font-size="10" fill="var(--sub)">결과 대기·정렬</text>
 <text x="724" y="139" text-anchor="middle" font-size="10" fill="var(--sub)">프로그램 순서로</text>
 <text x="724" y="154" text-anchor="middle" font-size="10" fill="var(--sub)">커밋 (인오더)</text>
-<path d="M556 128 C 556 20, 200 12, 84 34" fill="none" stroke="var(--accent)" stroke-dasharray="4 3" marker-end="url(#wcp1)"/>
+<path d="M622 144 H642 V22 H84 V32" fill="none" stroke="var(--accent)" stroke-dasharray="4 3" marker-end="url(#wcp1)"/>
 <text x="230" y="44" font-size="10" fill="var(--sub)">오예측 → 프런트엔드 플러시·재조향</text>
 <path d="M556 200 V216" fill="none" stroke="var(--sub)" marker-end="url(#wcp1)"/>
 <rect x="490" y="220" width="132" height="48" rx="6" fill="var(--inset)" stroke="var(--line-2)"/>

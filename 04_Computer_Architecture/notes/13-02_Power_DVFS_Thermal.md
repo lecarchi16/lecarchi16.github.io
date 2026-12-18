@@ -42,7 +42,7 @@ $$C_{th}\frac{dT}{dt}=P-\frac{T-T_{amb}}{R_{th}}$$
 <text x="600" y="44" font-size="8.5" fill="var(--cmp)">온도 한계</text>
 <path d="M40 150 C 150 140 250 90 340 55" stroke="var(--mem)" stroke-width="2" fill="none"/>
 <path d="M340 55 C 420 50 500 50 660 50" stroke="var(--accent)" stroke-width="2" fill="none"/>
-<text x="150" y="110" font-size="8.5" fill="var(--mem)">전력 그대로 → 온도 상승(RC 점근)</text>
+<text x="200" y="138" font-size="8.5" fill="var(--mem)">전력 그대로 → 온도 상승(RC 점근)</text>
 <text x="500" y="26" font-size="8.5" fill="var(--accent)">한계 도달 → throttling으로 전력·클럭 깎아 유지</text>
 <line x1="340" y1="55" x2="340" y2="150" stroke="var(--line-2)" stroke-dasharray="2 3"/>
 </svg>

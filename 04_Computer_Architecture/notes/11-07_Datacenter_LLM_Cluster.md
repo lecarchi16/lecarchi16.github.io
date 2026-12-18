@@ -44,7 +44,7 @@ $$W\approx C/\tau+\tau/(2M)$$
 <text x="572" y="177" font-size="8.5" fill="var(--mem)">C/τ 저장 오버헤드 (τ↓일수록 큼)</text>
 <line x1="202.9" y1="100.0" x2="202.9" y2="190" stroke="var(--line-2)" stroke-dasharray="3 3"/>
 <circle cx="202.9" cy="100.0" r="5" fill="var(--accent)"/>
-<text x="203" y="120" text-anchor="middle" font-size="9" fill="var(--accent)">최적점 τ* ≈ √(2CM)</text>
+<text x="203" y="86" text-anchor="middle" font-size="9" fill="var(--accent)">최적점 τ* ≈ √(2CM)</text>
 </svg>
 <figcaption class="figcap">그림 — 간격을 줄이면 저장 오버헤드(회색)가 늘고, 늘리면 장애 시 재작업 손실(색)이 늘어 총 낭비(굵은 선)가 U자를 그린다. 최적 간격은 양쪽이 균형을 이루는 지점이다</figcaption>
 </figure> 복구시간·queue 대기·예고된 중단·상관 장애를 추가하면 최적 주기가 달라진다.

@@ -64,9 +64,9 @@ demand miss가 발생하기 전에 필요한 line을 가져오면 메모리 지�
 <path d="M514,140 H148" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
 <text x="230" y="156" text-anchor="middle" font-size="12" fill="var(--sub)">틀림</text>
 <path d="M134,103 Q190,55 292,52" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
-<text x="196" y="66" text-anchor="middle" font-size="12" fill="var(--sub)">틀림</text>
+<text x="196" y="46" text-anchor="middle" font-size="12" fill="var(--sub)">틀림</text>
 <path d="M368,52 Q470,55 526,103" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#rptA)"/>
-<text x="466" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">맞음</text>
+<text x="466" y="46" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">맞음</text>
 <path d="M318,91 V177" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
 <text x="310" y="172" text-anchor="end" font-size="12" fill="var(--sub)">틀림</text>
 <path d="M342,179 V93" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#rptA)"/>

@@ -192,7 +192,7 @@ function hydrateWidgets(root) {
       <h3>원근 vs 직교 투영 — 물체 거리에 따라 화면에 보이는 크기가 왜 달라지나</h3>
       <label class="wrow"><span>물체 거리 Z</span><input data-p="z" type="range" min="1" max="9" step="0.25" value="5"><b data-p="z-v"></b></label>
       <label class="wrow"><span>시야각 FOV</span><input data-p="fov" type="range" min="20" max="100" step="1" value="60"><b data-p="fov-v"></b></label>
-      <svg data-p="svg" viewBox="0 0 480 260" style="margin-top:10px"></svg>
+      <svg data-p="svg" viewBox="0 0 480 280" style="margin-top:10px"></svg>
       <div class="wout"><div data-p="readout" style="font-size:13px;color:var(--sub);line-height:1.8"></div></div>
       <p class="estnote" style="margin-top:10px">실선(주황)=원근 투영 절두체, 점선(보라)=직교 투영 경계(거리 5에서 둘이 맞도록 고정). 빨간 막대=실제 세계 크기가 고정인 물체(높이 1). 거리가 멀어질수록 원근은 화면에 작게 찍히지만(1/거리에 비례), 직교는 거리와 무관하게 항상 같은 크기로 찍힌다.</p>`;
     const get = key => widget.querySelector('[data-p="' + key + '"]');
@@ -213,16 +213,18 @@ function hydrateWidgets(root) {
       const orthoBotY = originY + orthoHalfH * PX;
       const objTopY = originY - H2 * PX, objBotY = originY + H2 * PX, objX = sx(z);
       const refX = sx(zRef);
+      // 시야각에 따라 선이 그림 전체를 쓸고 지나가므로 글자는 선이 닿지 않는 아래 띠(y>258)에 둔다
       get('svg').innerHTML =
+        '<defs><clipPath id="pjclip"><rect x="0" y="0" width="480" height="256"/></clipPath></defs><g clip-path="url(#pjclip)">' +
         '<line x1="' + originX + '" y1="' + perspTopY(0) + '" x2="' + sx(maxZ) + '" y2="' + perspTopY(maxZ) + '" stroke="var(--accent)" stroke-width="2"/>' +
         '<line x1="' + originX + '" y1="' + perspBotY(0) + '" x2="' + sx(maxZ) + '" y2="' + perspBotY(maxZ) + '" stroke="var(--accent)" stroke-width="2"/>' +
         '<line x1="' + originX + '" y1="' + orthoTopY + '" x2="' + sx(maxZ) + '" y2="' + orthoTopY + '" stroke="var(--mem)" stroke-width="2" stroke-dasharray="5,3"/>' +
         '<line x1="' + originX + '" y1="' + orthoBotY + '" x2="' + sx(maxZ) + '" y2="' + orthoBotY + '" stroke="var(--mem)" stroke-width="2" stroke-dasharray="5,3"/>' +
-        '<line x1="' + refX + '" y1="10" x2="' + refX + '" y2="250" stroke="var(--line-2)" stroke-dasharray="2,3"/>' +
-        '<text x="' + refX + '" y="22" text-anchor="middle" font-size="10" fill="var(--sub)">기준(거리 5)</text>' +
+        '<line x1="' + refX + '" y1="4" x2="' + refX + '" y2="256" stroke="var(--line-2)" stroke-dasharray="2,3"/>' +
         '<line x1="' + objX + '" y1="' + objTopY + '" x2="' + objX + '" y2="' + objBotY + '" stroke="var(--fg)" stroke-width="6" stroke-linecap="round"/>' +
-        '<circle cx="' + originX + '" cy="' + originY + '" r="4" fill="var(--fg)"/>' +
-        '<text x="' + originX + '" y="' + (originY + 18) + '" text-anchor="middle" font-size="10" fill="var(--sub)">카메라</text>';
+        '<circle cx="' + originX + '" cy="' + originY + '" r="4" fill="var(--fg)"/></g>' +
+        '<text x="' + refX + '" y="273" text-anchor="middle" font-size="10" fill="var(--sub)">↑ 기준(거리 5)</text>' +
+        '<text x="' + (originX - 4) + '" y="273" font-size="10" fill="var(--sub)">↑ 카메라</text>';
       const pct = n => (n * 100).toFixed(0) + '%';
       get('readout').innerHTML =
         '원근 투영 — 화면에 보이는 높이: <b style="color:var(--accent)">' + pct(perspScreenHalf) + '</b> (기준 거리 대비 ' + pct(perspScreenHalf / (H2 / (zRef * Math.tan(halfRad)))) + ')<br>' +

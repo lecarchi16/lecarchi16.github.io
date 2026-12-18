@@ -45,7 +45,7 @@ $p=0.9$, $s=10$이면 전체 가속은 약 5.26배이며, 무한히 가속해도
 <rect x="20" y="186" width="60" height="18" fill="var(--inset)" stroke="var(--line-2)"/>
 <path d="M80 195 H140" stroke="var(--sub)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#am1)"/>
 <text x="150" y="199" font-size="9.5" fill="var(--sub)">p 구간이 0으로 수렴, 1-p만 남는다</text>
-<line x1="80" y1="34" x2="80" y2="204" stroke="var(--line-2)" stroke-dasharray="2 3"/>
+<path d="M80 34 V68 M80 110 V144 M80 186 V204" stroke="var(--line-2)" stroke-dasharray="2 3"/>
 </svg>
 <figcaption class="figcap">그림 — 개선 불가 구간(1-p, 회색)은 고정폭이고 개선 구간(p, 색칠)만 s가 커질수록 좁아진다. 전체 가속의 상한은 결국 1-p가 정한다</figcaption>
 </figure>

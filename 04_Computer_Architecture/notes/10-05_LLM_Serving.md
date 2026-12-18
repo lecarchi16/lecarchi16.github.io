@@ -104,9 +104,9 @@ Transformer LLM의 생성은 자기회귀다: 다음 토큰 하나를 만들려�
 <text x="194" y="169" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">모델 가중치 (고정)</text>
 <text x="194" y="185" text-anchor="middle" font-size="10" fill="var(--sub)">상주 — 줄이려면 저정밀 포맷</text>
 <path d="M348 116 C 410 116, 420 56, 482 56" fill="none" stroke="var(--sub)" stroke-dasharray="4 3" marker-end="url(#as2)"/>
-<text x="420" y="100" text-anchor="middle" font-size="10" fill="var(--sub)">가득 차면</text>
-<text x="420" y="114" text-anchor="middle" font-size="10" fill="var(--sub)">아래 층으로</text>
-<text x="490" y="22" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">오프로드 계층 (04_Memory 계보 3)</text>
+<text x="420" y="134" text-anchor="middle" font-size="10" fill="var(--sub)">가득 차면</text>
+<text x="420" y="148" text-anchor="middle" font-size="10" fill="var(--sub)">아래 층으로</text>
+<text x="490" y="22" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">오프로드 계층</text>
 <rect x="490" y="34" width="260" height="44" rx="6" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="620" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">HBM — TB/s급 대역폭</text>
 <text x="620" y="69" text-anchor="middle" font-size="10" fill="var(--sub)">용량 수십 GB · 활성 KV의 자리</text>

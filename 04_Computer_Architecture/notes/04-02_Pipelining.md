@@ -42,7 +42,8 @@ related: [기초_ISA_명령어집합, 00_CPU_마이크로아키텍처, 기초_�
 <path d="M476 112 C476 68 348 68 348 112" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#pl2)"/>
 <text x="412" y="58" text-anchor="middle" font-size="10" fill="var(--accent)">EX/MEM → EX</text>
 <path d="M632 112 C632 96 540 96 540 112" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#pl2)"/>
-<text x="586" y="100" text-anchor="middle" font-size="9" fill="var(--accent)">store data forwarding(MEM/WB→MEM)</text>
+<text x="712" y="92" text-anchor="middle" font-size="9" fill="var(--accent)">store data forwarding</text>
+<text x="712" y="104" text-anchor="middle" font-size="9" fill="var(--accent)">(MEM/WB→MEM)</text>
 <rect x="20" y="112" width="136" height="86" rx="7" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="88" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">IF</text>
 <text x="88" y="163" text-anchor="middle" font-size="10.5" fill="var(--sub)">명령어 메모리</text>
@@ -207,7 +208,6 @@ related: [기초_ISA_명령어집합, 00_CPU_마이크로아키텍처, 기초_�
 <rect x="786" y="98" width="78" height="52" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
 <text x="825" y="119" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">T1</text>
 <text x="825" y="136" text-anchor="middle" font-size="8.5" fill="var(--sub)">정답 target</text>
-<path d="M598 108 L652 140 M652 108 L598 140 M698 108 L752 140 M752 108 L698 140" fill="none" stroke="var(--sub)" stroke-width="1.4"/>
 <text x="675" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">페널티 = 플러시된 명령어 수</text>
 <text x="675" y="216" text-anchor="middle" font-size="9.5" fill="var(--sub)">예시: W1·W2 두 개 → 2사이클 손실</text>
 </svg>

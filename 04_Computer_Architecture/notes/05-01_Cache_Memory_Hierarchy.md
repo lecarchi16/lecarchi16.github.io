@@ -34,7 +34,7 @@ CPU 클럭은 매년 빨라졌지만 DRAM 접근 지연은 거의 안 줄었다 
 <text x="130" y="40" text-anchor="middle" font-size="10" fill="var(--sub)">16 entry · 16 set × 1-way</text>
 <rect x="60" y="54" width="140" height="28" rx="5" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="130" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">memory block</text>
-<path d="M130 82 V96 H232 V151 H176" fill="none" stroke="var(--sub)" marker-end="url(#cm2)"/>
+<path d="M130 82 V96 H170 V146" fill="none" stroke="var(--sub)" marker-end="url(#cm2)"/>
 <rect x="44" y="112" width="44" height="26" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="66" y="129" text-anchor="middle" font-size="9" fill="var(--fg)">0</text>
 <rect x="88" y="112" width="44" height="26" fill="var(--inset)" stroke="var(--line-2)"/>
@@ -259,7 +259,7 @@ way 선택 MUX 지연이 늘어 hit time이 길어진다(*CAQA 2.2 / COD 5.4, �
 <text x="600" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">그냥 버림</text>
 <text x="600" y="191" text-anchor="middle" font-size="10" fill="var(--sub)">메모리로 데이터 이동 없음</text>
 <text x="600" y="205" text-anchor="middle" font-size="10" fill="var(--sub)">clean 라인 교체</text>
-<path d="M600 116 V228 H560" fill="none" stroke="var(--sub)"/>
+<path d="M760 67 H780 V228 H560" fill="none" stroke="var(--sub)"/>
 <path d="M600 210 V228 H560" fill="none" stroke="var(--sub)"/>
 <path d="M560 228 V242" fill="none" stroke="var(--sub)" marker-end="url(#cm3)"/>
 <rect x="260" y="245" width="340" height="40" rx="6" fill="var(--inset)" stroke="var(--line-2)"/>

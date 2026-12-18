@@ -52,7 +52,7 @@ coherence protocol은 다른 복사본을 **invalidate(무효화)**하거나 최
 <text x="385" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">코어 간 인터커넥트(버스 또는 mesh) — coherence 트래픽이 흐르는 경로</text>
 <path d="M100 150 C175 128 235 120 290 110" fill="none" stroke="var(--cmp)" stroke-dasharray="5 4" marker-end="url(#coh4)"/>
 <path d="M100 150 C270 126 490 120 670 110" fill="none" stroke="var(--cmp)" stroke-dasharray="5 4" marker-end="url(#coh4)"/>
-<text x="440" y="136" text-anchor="middle" font-size="9.5" fill="var(--cmp)">invalidate / ownership control</text>
+<text x="472" y="136" text-anchor="end" font-size="9.5" fill="var(--cmp)">invalidate / ownership control</text>
 <path d="M385 200 V230" fill="none" stroke="var(--sub)" stroke-width="2" marker-end="url(#coh1)"/>
 <rect x="235" y="230" width="300" height="50" rx="6" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="385" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">공유 L3 / 메모리</text>
@@ -85,7 +85,7 @@ MESI는 캐시 줄마다 하나씩 붙은 FSM이다. 입력은 프로세서 요�
 <path d="M180 145 V275" fill="none" stroke="var(--cmp)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#coh6)"/>
 <text x="205" y="215" text-anchor="middle" font-size="8" fill="var(--cmp)" transform="rotate(-90 205 215)">remote BusRdX → invalidate</text>
 <path d="M520 145 V275" fill="none" stroke="var(--cmp)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#coh6)"/>
-<text x="555" y="215" text-anchor="middle" font-size="8.5" fill="var(--cmp)">remote BusRd → E에서 S로</text>
+<text x="528" y="215" font-size="8.5" fill="var(--cmp)">remote BusRd → E에서 S로</text>
 <path d="M235 330 H465" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#coh2)"/>
 <text x="350" y="320" text-anchor="middle" font-size="8.5" fill="var(--sub)">로컬 read miss, 다른 코어도 보유 중 → S</text>
 <path d="M465 355 H235" fill="none" stroke="var(--cmp)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#coh6)"/>
