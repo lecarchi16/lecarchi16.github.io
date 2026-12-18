@@ -16,6 +16,99 @@ ripple-carry는 각 비트가 이전 carry를 기다린다. generate $g_i=a_ib_i
 
 ALU는 덧셈·뺄셈·AND·OR·비교 등의 결과 중 제어 신호로 하나를 선택한다. 뺄셈은 B를 반전하고 carry-in을 1로 해 가산기를 공유할 수 있다. signed less-than을 단순한 뺄셈 결과의 부호만으로 판단하면 overflow에서 틀린다. 필요하다면 `negative XOR overflow`로 보정한다. unsigned 비교는 carry/borrow의 정의를 따라야 한다.
 
+### ALU 설계 — 1비트 조각에서 32비트까지
+비트 하나를 처리하는 조각을 만들고 32개를 carry로 잇는다. 각 조각은 AND·OR·전가산기 결과를 모두 계산하고, 결과 MUX가 제어 신호에 따라 하나를 고른다.
+
+<figure>
+<svg viewBox="0 0 800 300" role="img" aria-label="ALU 1비트 조각의 B 반전·AND·OR·전가산기·결과 MUX 구성과, 32개를 이은 32비트 ALU의 플래그 식">
+<defs><marker id="alu1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<rect x="16" y="16" width="454" height="268" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<rect x="490" y="16" width="294" height="268" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<g font-size="10" letter-spacing="1" font-weight="700" fill="var(--sub)"><text x="28" y="36">1비트 조각 (i번째 비트)</text><text x="502" y="36">32비트 ALU</text></g>
+<g font-size="10" fill="var(--fg)"><text x="28" y="92">a_i</text><text x="28" y="182">b_i</text></g>
+<g fill="none" stroke="var(--sub)">
+  <path d="M50 88 H206 M206 68 V172 M206 68 H222 M206 112 H222 M206 172 H222"/>
+  <path d="M50 178 H66"/>
+  <path d="M180 178 H196 M196 84 V216 M196 84 H222 M196 128 H222 M196 216 H222"/>
+  <path d="M316 75 H376" marker-end="url(#alu1)"/>
+  <path d="M316 119 H376" marker-end="url(#alu1)"/>
+  <path d="M346 186 H376" marker-end="url(#alu1)"/>
+  <path d="M356 150 H376" marker-end="url(#alu1)"/>
+  <path d="M286 252 V234" marker-end="url(#alu1)"/>
+  <path d="M346 220 H362 V244" marker-end="url(#alu1)"/>
+  <path d="M432 147 H460" marker-end="url(#alu1)"/>
+</g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="70" y="160" width="110" height="36" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="125" y="175">B 반전</text><text x="125" y="189" font-size="9" fill="var(--sub)">sub = 1이면 ~b</text>
+  <rect x="226" y="58" width="90" height="34" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="271" y="79">AND</text>
+  <rect x="226" y="102" width="90" height="34" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="271" y="123">OR</text>
+  <rect x="226" y="160" width="120" height="70" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="286" y="190">전가산기</text><text x="286" y="206" font-size="9">s_i, c_i+1</text>
+  <rect x="380" y="58" width="52" height="178" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="406" y="144">결과</text><text x="406" y="158">MUX</text>
+</g>
+<g font-size="9" fill="var(--sub)">
+  <text x="406" y="52" text-anchor="middle">ALUControl</text>
+  <text x="352" y="146" text-anchor="end">less</text>
+  <text x="232" y="266">c_i (아래 비트)</text>
+  <text x="340" y="266">c_i+1 → 위 비트</text>
+  <text x="438" y="140">r_i</text>
+</g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="502" y="52" width="50" height="36" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="527" y="74">비트 31</text>
+  <rect x="560" y="52" width="50" height="36" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="585" y="74">비트 30</text>
+  <text x="637" y="74" fill="var(--sub)">⋯</text>
+  <rect x="664" y="52" width="50" height="36" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="689" y="74">비트 1</text>
+  <rect x="722" y="52" width="50" height="36" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="747" y="74">비트 0</text>
+</g>
+<text x="502" y="108" font-size="9" fill="var(--sub)">carry는 비트 0 → 31 방향, c0 = sub</text>
+<path d="M637 112 V130" fill="none" stroke="var(--sub)" marker-end="url(#alu1)"/>
+<rect x="502" y="134" width="270" height="138" rx="5" fill="var(--card)" stroke="var(--line-2)"/>
+<g font-size="10" fill="var(--fg)">
+  <text x="514" y="154">N = r31</text>
+  <text x="514" y="174">Z = NOR(r31 … r0)</text>
+  <text x="514" y="194">C = c32 (덧셈·뺄셈일 때만)</text>
+  <text x="514" y="214">V = (a31 = b'31) AND (s31 ≠ a31)</text>
+  <text x="514" y="234">SLT = s31 XOR V → 비트 0의 less로</text>
+  <text x="514" y="254">SLTU = NOT c32 (A − B에서)</text>
+</g>
+</svg>
+<figcaption class="figcap">그림 — 1비트 조각은 AND·OR·덧셈을 모두 계산하고 결과 MUX가 고른다(b'는 B 반전을 거친 b). 32개를 carry로 이으면 32비트 ALU가 되고, 플래그는 맨 위 비트와 carry에서 나온다</figcaption>
+</figure>
+
+**제어 코드 예시** (3비트, 교재마다 번호는 다르다)
+
+| ALUControl | 연산 | sub (B 반전·c0) | 결과 MUX가 고르는 것 |
+|---|---|---|---|
+| 000 | 더하기 | 0 | 합 |
+| 001 | 빼기 | 1 | 합 |
+| 010 | AND | 0 | AND |
+| 011 | OR | 0 | OR |
+| 101 | SLT | 1 | less (비트 0만 SLT 값, 나머지 0) |
+
+**플래그 식**
+- **N**(음수): 결과 맨 위 비트.
+- **Z**(0): 결과 32비트를 모두 NOR. 분기 `beq`는 A − B의 Z를 본다.
+- **C**(carry): 맨 위 carry $c_{32}$. 뺄셈에서 $c_{32}$ = 1이면 빌림이 없었다는 뜻, 즉 부호 없이 A ≥ B다.
+- **V**(부호 오버플로): 더하는 두 수(뺄셈이면 A와 반전된 B)의 부호가 같은데 결과 부호가 다를 때다.
+- **SLT**(부호 있는 A < B): A − B의 부호 비트만 보면 오버플로 때 틀린다. 그래서 $s_{31} \oplus V$다.
+- **SLTU**(부호 없는 A < B): A − B에서 빌림이 생겼는가, 즉 $\overline{c_{32}}$다.
+
+**계산 예시 (4비트로 축소)**
+- **5 − 3**: 0101 + 1100 + 1 = 1 0010 → 결과 0010(2), C = 1 → 부호 없이 5 ≥ 3.
+- **7 + 1**: 0111 + 0001 = 1000 → 결과 부호 1, 두 입력 부호 0 → V = 1. 4비트 부호 있는 범위(−8~7)를 넘었다.
+- **7 < −8 인가 (SLT)**: B = 1000. 7 − (−8) = 0111 + 0111 + 1 = 1111. 부호 비트만 보면 음수라 "작다"로 틀리게 나온다. V = 1이라서 SLT = 1 XOR 1 = **0**(작지 않음)으로 맞게 나온다.
+- **같은 비트를 부호 없이 (SLTU)**: B = 1000은 부호 없이 8이다. 위 계산의 $c_4$ = 0이라 SLTU = 1, 즉 7 < 8이다.
+
+### 곱셈기 — 부분곱을 더한다
+- $n \times n$비트 곱셈은 부분곱 $n$개를 만든다. 부분곱 $i$ = A AND $b_i$를 $i$비트 왼쪽으로 민 것이다. AND 게이트 $n^2$개가 필요하다.
+- 배열 곱셈기는 부분곱을 가산기 $n-1$줄로 차례로 더한다. 결과는 $2n$비트다.
+- 예: 1011(11) × 0110(6)
+	- $b_0$ = 0 → 0000
+	- $b_1$ = 1 → 1011을 1비트 민 10110
+	- $b_2$ = 1 → 1011을 2비트 민 101100
+	- $b_3$ = 0 → 0
+	- 합: 10110 + 101100 = 1000010 → 8비트 결과 0100 0010 = 66
+- 빠른 곱셈기는 부분곱을 Wallace·Dadda 트리(carry-save 가산기)로 줄인 뒤 마지막에 한 번만 빠른 가산기를 쓴다. 부호 있는 곱셈은 Booth 인코딩으로 부분곱 수를 줄인다.
+
 ## 시프터·MUX 트리
 
 산술 오른쪽 shift는 부호 비트를 채우고, 논리 오른쪽 shift는 0을 채운다. barrel shifter는 1·2·4·8…비트 이동을 단계별 MUX로 조합한다. $n$비트에서 대략 $\log_2n$단계 선택으로 가변 shift를 구현하지만 면적은 단순 1비트 shifter보다 크다. rotate는 밀려난 비트를 반대쪽으로 되돌린다.
@@ -46,19 +139,149 @@ ALU는 덧셈·뺄셈·AND·OR·비교 등의 결과 중 제어 신호로 하나
 
 MUX는 결과 선택 외에 bypass·주소·입력 선택에도 쓰인다. 기능 유닛을 공유하면 면적을 줄일 수 있지만 선택 경로가 늘어 임계경로가 길어질 수 있다.
 
+**계산 예시 — 8비트 barrel shifter로 10110011을 왼쪽으로 5비트**
+- 시프트량 5 = 101₂ → 4비트 단 켜짐, 2비트 단 꺼짐, 1비트 단 켜짐.
+- 4비트 단: 10110011 → 00110000
+- 2비트 단: 그대로 00110000
+- 1비트 단: 00110000 → 01100000
+- 단마다 비트당 2:1 MUX 하나라서 8비트 × 3단 = MUX 24개다.
+- 같은 입력을 산술 오른쪽으로 2비트 밀면 부호 비트 1을 채워 11101100, 논리 오른쪽이면 0을 채워 00101100이다.
+
 ## 레지스터파일과 메모리 어레이
 
 레지스터파일은 주소로 지정한 여러 word를 읽고 쓴다. 2-read/1-write 구조는 명령 하나의 두 피연산자를 읽고 결과 하나를 기록하기에 맞는다. 읽기 포트가 늘면 단순 저장 비트 수 이상으로 선택·배선 비용이 커진다. 같은 주소를 읽고 쓰는 경우의 old/new data 동작도 정해야 한다. RISC-V의 x0 읽기=0·쓰기 무시는 ISA를 지키도록 별도 제어한다.
 
+### 레지스터 파일 설계 — 32개 × 32비트, 읽기 2·쓰기 1
+<figure>
+<svg viewBox="0 0 800 250" role="img" aria-label="레지스터 파일: 쓰기 주소를 디코더로 풀어 WE와 AND한 enable로 레지스터 하나만 쓰고, 읽기는 32:1 MUX 두 개가 고른다">
+<defs><marker id="rf2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<g font-size="10" letter-spacing="1" font-weight="700" fill="var(--sub)"><text x="20" y="22">쓰기 포트</text><text x="500" y="22">읽기 포트 2개</text></g>
+<g font-size="10" fill="var(--fg)"><text x="20" y="69">WA[4:0]</text><text x="20" y="124">WE</text></g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="74" y="44" width="96" height="44" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="122" y="63">5→32</text><text x="122" y="78">디코더</text>
+  <rect x="200" y="44" width="70" height="136" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="235" y="106">AND</text><text x="235" y="121" font-size="9">× 32</text>
+  <rect x="300" y="32" width="128" height="24" rx="4" fill="var(--inset)" stroke="var(--line-2)" stroke-dasharray="4 3"/><text x="364" y="48" font-size="9.5">x0 = 0 (쓰기 무시)</text>
+  <rect x="300" y="62" width="128" height="24" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="364" y="78">x1</text>
+  <rect x="300" y="92" width="128" height="24" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="364" y="108">x2</text>
+  <text x="364" y="136" fill="var(--sub)">⋮</text>
+  <rect x="300" y="152" width="128" height="24" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="364" y="168">x31</text>
+  <rect x="500" y="34" width="70" height="66" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="62">32:1 MUX</text><text x="535" y="78" font-size="9">RA1이 선택</text>
+  <rect x="500" y="122" width="70" height="66" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="150">32:1 MUX</text><text x="535" y="166" font-size="9">RA2가 선택</text>
+</g>
+<g fill="none" stroke="var(--sub)">
+  <path d="M68 66 H72" marker-end="url(#rf2)"/>
+  <path d="M170 66 H196" marker-end="url(#rf2)"/>
+  <path d="M44 120 H196" marker-end="url(#rf2)"/>
+  <path d="M270 74 H296" marker-end="url(#rf2)"/>
+  <path d="M270 104 H296" marker-end="url(#rf2)"/>
+  <path d="M270 164 H296" marker-end="url(#rf2)"/>
+  <path d="M428 44 H460 M428 74 H460 M428 104 H460 M428 164 H460 M460 44 V164"/>
+  <path d="M460 67 H496" marker-end="url(#rf2)"/>
+  <path d="M460 155 H496" marker-end="url(#rf2)"/>
+  <path d="M570 67 H606" marker-end="url(#rf2)"/>
+  <path d="M570 155 H606" marker-end="url(#rf2)"/>
+  <path d="M364 214 V180" marker-end="url(#rf2)"/>
+</g>
+<g font-size="10" fill="var(--fg)"><text x="612" y="71">RD1</text><text x="612" y="159">RD2</text></g>
+<text x="300" y="228" font-size="9" fill="var(--sub)">WD[31:0] — 모든 레지스터 입력에 연결, enable 켜진 하나만 클록 엣지에 저장</text>
+</svg>
+<figcaption class="figcap">그림 — 쓰기는 주소를 디코더로 풀고 WE와 AND해 레지스터 하나의 enable만 켠다. 읽기는 레지스터 32개 출력 중 하나를 32:1 MUX 두 개가 각각 고른다</figcaption>
+</figure>
+
+- **저장**: 레지스터 하나 = enable 달린 플립플롭 32개. 전체 1,024개다.
+- **쓰기**: 쓰기 주소 WA를 5→32 디코더로 풀어 one-hot을 만들고, 쓰기 허용 WE와 AND해 레지스터 하나의 enable만 켠다. 데이터 WD는 모든 레지스터에 연결돼 있고, enable이 켜진 하나만 클록 엣지에 값을 받는다.
+- **읽기**: 32비트짜리 32:1 MUX 두 개가 각각 RA1·RA2로 레지스터 하나를 고른다. 읽기는 조합 회로라 주소가 바뀌면 바로 출력이 바뀐다.
+- **x0**: 저장 소자 없이 0에 묶고, 쓰기 enable을 만들지 않는다.
+- **같은 사이클에 같은 레지스터를 쓰고 읽으면**: 쓰기는 클록 엣지에 일어나므로 그 사이클의 읽기는 옛 값을 본다. 5단계 파이프라인은 레지스터 파일을 반 사이클 앞에서 쓰고 뒤에서 읽게 만들거나, forwarding으로 새 값을 넘긴다.
+- **포트 비용**: 읽기 포트 하나는 MUX 한 벌이다. 슈퍼스칼라처럼 포트가 늘면 MUX와 배선이 포트 수에 비례해 늘어서, 큰 레지스터 파일은 플립플롭 대신 다중 포트 SRAM 셀로 만든다.
+
+### 메모리 셀 — SRAM과 DRAM
 - SRAM: 전원이 있는 동안 상태를 유지하는 셀·wordline·bitline·sense amplifier로 구성하며 refresh가 필요 없다.
 - DRAM: 전하로 정보를 저장하고 refresh·sense/restore가 필요하다. SRAM과 접근·밀도 특성이 다르다.
 - flip-flop 배열: 작은 구조를 만들기 쉽지만 큰 메모리에서는 전용 array보다 비용이 클 수 있다.
 
 주소 decoder가 wordline을 고르고 bitline이 데이터를 전달한다. SRAM/DRAM을 구분하는 것은 저장 방식이며, 포트 수·읽기 지연·bus 폭은 별도의 인터페이스 조건이다. FPGA에서 추론된 메모리가 실제로 BRAM인지 분산 RAM인지도 확인해야 한다.
 
+<figure>
+<svg viewBox="0 0 800 262" role="img" aria-label="SRAM 6T 셀(교차 연결 인버터 2개와 접근 트랜지스터 2개)과 DRAM 1T1C 셀(접근 트랜지스터 1개와 저장 커패시터, 센스 앰프)">
+<defs><marker id="mc1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<rect x="16" y="16" width="376" height="232" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<rect x="408" y="16" width="376" height="232" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<g font-size="10" letter-spacing="1" font-weight="700" fill="var(--sub)"><text x="28" y="36">SRAM 6T 셀</text><text x="420" y="36">DRAM 1T1C 셀</text></g>
+<g fill="none" stroke="var(--fg)" stroke-width="1.4">
+  <path d="M60 55 V214 M340 55 V214"/>
+  <path d="M80 66 H320"/>
+  <path d="M60 125 H80 M124 125 H140 M140 108 V166 M140 108 H150 M140 166 H150 M250 108 H260 M250 166 H260 M260 108 V166 M260 125 H276 M320 125 H340"/>
+  <path d="M102 66 V110 M298 66 V110"/>
+</g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <text x="60" y="51">BL</text><text x="340" y="51">BL̄</text><text x="200" y="60">WL (워드라인)</text>
+  <rect x="80" y="110" width="44" height="30" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="102" y="129">M5</text>
+  <rect x="276" y="110" width="44" height="30" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="298" y="129">M6</text>
+  <rect x="150" y="94" width="100" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="200" y="112">인버터 → </text>
+  <rect x="150" y="152" width="100" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="200" y="170">← 인버터</text>
+  <text x="140" y="192">Q</text><text x="260" y="192">Q̄</text>
+</g>
+<text x="28" y="226" font-size="9" fill="var(--sub)">인버터 2개가 서로를 붙잡아 1비트 유지 · 트랜지스터 6개</text>
+<g fill="none" stroke="var(--fg)" stroke-width="1.4">
+  <path d="M470 55 V196"/>
+  <path d="M490 72 H760"/>
+  <path d="M470 111 H490 M540 111 H580 V130 M566 130 H594 M566 138 H594 M580 138 V156 M570 156 H590 M574 160 H586 M578 164 H582"/>
+  <path d="M515 72 V96"/>
+</g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <text x="470" y="51">BL</text><text x="640" y="66">WL</text>
+  <rect x="490" y="96" width="50" height="30" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="515" y="115">M</text>
+  <rect x="430" y="196" width="80" height="28" rx="4" fill="var(--mem)" fill-opacity="0.3" stroke="var(--mem)"/><text x="470" y="214">센스 앰프</text>
+</g>
+<g font-size="9" fill="var(--sub)"><text x="604" y="138">Cs — 전하로 1비트 저장</text><text x="520" y="214">BL을 VDD/2로 프리차지한 뒤 차이를 증폭</text></g>
+<text x="420" y="240" font-size="9" fill="var(--sub)">읽으면 전하가 퍼져 지워지므로 센스 앰프가 다시 써 넣는다 · 트랜지스터 1개</text>
+</svg>
+<figcaption class="figcap">그림 — SRAM 셀은 인버터 2개(트랜지스터 4개)가 값을 서로 붙잡고, 워드라인이 켜지면 M5·M6가 비트라인 쌍과 연결한다. DRAM 셀은 트랜지스터 1개와 커패시터 1개뿐이라 작지만, 전하가 새고 읽으면 지워진다</figcaption>
+</figure>
+
+### SRAM 6T 셀 설계
+- **구성**: 인버터 2개를 고리로 연결(M1–M4)해 Q와 Q̄에 서로 반대 값을 붙잡아 둔다. 접근 트랜지스터 M5·M6가 워드라인(WL)이 켜졌을 때만 Q·Q̄를 비트라인 쌍 BL·BL̄에 연결한다.
+- **읽기**:
+	1. BL·BL̄를 둘 다 VDD로 충전해 둔다(precharge).
+	2. WL을 켠다.
+	3. 0을 저장한 쪽이 자기 비트라인을 조금 끌어내린다.
+	4. 센스 앰프가 두 비트라인의 작은 차이를 0/1로 증폭한다. 셀 값은 그대로 남는다.
+- **쓰기**: 쓰기 드라이버가 BL·BL̄를 새 값(한쪽 VDD, 한쪽 0)으로 세게 몰고 WL을 켠다. 접근 트랜지스터가 인버터를 이겨서 값이 뒤집힌다.
+- **크기 조건**: 읽을 때 값이 뒤집히지 않으려면 풀다운(M1·M2)이 접근 트랜지스터보다 강해야 하고, 쓸 때 뒤집히려면 접근 트랜지스터가 풀업(M3·M4)보다 강해야 한다.
+- 전원이 있는 한 값이 유지돼 refresh가 필요 없다. 캐시와 레지스터 파일(다중 포트 셀)에 쓴다.
+
+### DRAM 1T1C 셀 설계
+- **구성**: 접근 트랜지스터 1개와 저장 커패시터 $C_s$ 1개. 커패시터에 전하가 있으면 1, 없으면 0이다.
+- **읽기**:
+	1. 비트라인을 $V_{DD}/2$로 충전해 둔다.
+	2. WL을 켜면 셀 커패시터와 비트라인 커패시턴스 $C_b$가 전하를 나눈다(charge sharing). 비트라인 전압이 조금 변한다.
+	$$\Delta V = \left(V_{cell} - \tfrac{V_{DD}}{2}\right)\frac{C_s}{C_s + C_b}$$
+	3. $C_b$가 $C_s$보다 훨씬 커서 $\Delta V$는 작다. 센스 앰프가 기준($V_{DD}/2$)과 비교해 0/1로 증폭한다.
+	4. 읽는 순간 셀 전하가 퍼져 값이 지워진다(파괴적 읽기). 증폭된 값이 비트라인에 남아 있는 동안 셀에 다시 써 넣는다(restore).
+- **쓰기**: 비트라인을 새 값으로 몰고 WL을 켜서 커패시터를 충전·방전한다.
+- **refresh**: 커패시터 전하는 새어 나간다. 모든 행을 정해진 주기(DDR4 기본 64 ms) 안에 한 번씩 읽고 다시 써야 한다.
+- **행 단위 동작**: WL 하나가 한 행 전체 셀을 한꺼번에 연다. 그 행의 센스 앰프들이 곧 row buffer다. 칩·뱅크·row buffer 단위 조직과 ACT·READ·PRE 명령 흐름은 DRAM 구조 노트에서 이어진다.
+
+| | SRAM | DRAM |
+|---|---|---|
+| 셀당 소자 | 트랜지스터 6개 | 트랜지스터 1개 + 커패시터 1개 |
+| 저장 방식 | 인버터 고리가 붙잡음 | 커패시터 전하 |
+| 읽기 | 값 유지 | 값이 지워져서 다시 써야 함 |
+| refresh | 필요 없음 | 주기적으로 필요 |
+| 밀도·비트당 비용 | 낮음·비쌈 | 높음·쌈 |
+| 접근 시간 | 짧음 | 김 |
+| 쓰이는 곳 | 캐시, 레지스터 파일 | 주메모리(DDR·LPDDR·HBM) |
+
 ## 데이터패스와 연결
 
-[[01-02_Combinational_Logic]]의 선택·덧셈과 [[01-03_Sequential_Logic]]의 상태를 결합한 블록들이 [[04-01_Datapath]]을 만든다. 현재 COSE221 폴더가 없으며 과목 회로도는 복제하지 않았다.
+[[01-02_Combinational_Logic]]의 선택·덧셈과 [[01-03_Sequential_Logic]]의 상태를 결합한 블록들이 [[04-01_Datapath]]을 만든다.
+
+## 출처
+- Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition* Ch.5(가산기·ALU·시프터·곱셈기·메모리 어레이·레지스터 파일)
+- Patterson & Hennessy, *Computer Organization and Design RISC-V Edition* 부록 A(ALU 1비트 조각과 플래그), 3.3(곱셈)
+- Weste & Harris, *CMOS VLSI Design* 4판 11장(데이터패스), 12장(SRAM·DRAM 셀과 어레이)
+- JEDEC DDR4 SDRAM 표준(JESD79-4) — refresh 주기
 
 ## TODO(검증 필요)
 

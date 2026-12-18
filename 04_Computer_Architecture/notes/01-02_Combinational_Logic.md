@@ -28,6 +28,34 @@ source: ["DDCA RISC-V edition Ch.2 (Combinational Logic Design)", "Study/CS/Comp
 
 MUX를 직렬로 길게 연결하는 것과 균형 트리로 만드는 것은 논리는 같아도 지연이 다르다. decoder+OR 또는 MUX로 임의의 작은 진리표를 구현할 수 있다.
 
+### 게이트로 설계하기
+**2:1 MUX** — NOT 1개, AND 2개, OR 1개.
+$$Y = \overline{S}\,D_0 + S\,D_1$$
+
+**4:1 MUX** — 선택 비트 2개($S_1S_0$).
+- 식으로 쓰면 $Y = \overline{S_1}\,\overline{S_0}D_0 + \overline{S_1}S_0D_1 + S_1\overline{S_0}D_2 + S_1S_0D_3$이다. 2→4 디코더 + AND 4개 + OR 1개다.
+- 2:1 MUX 3개로 트리를 만들어도 된다. 1단은 $S_0$로 $(D_0,D_1)$·$(D_2,D_3)$에서 하나씩 고르고, 2단은 $S_1$으로 둘 중 하나를 고른다. $2^n$:1 MUX는 2:1 MUX $2^n-1$개, $n$단이다.
+
+**2→4 디코더**
+| $A_1$ | $A_0$ | $Y_3$ | $Y_2$ | $Y_1$ | $Y_0$ |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 1 |
+| 0 | 1 | 0 | 0 | 1 | 0 |
+| 1 | 0 | 0 | 1 | 0 | 0 |
+| 1 | 1 | 1 | 0 | 0 | 0 |
+
+- $Y_0=\overline{A_1}\,\overline{A_0}$, $Y_1=\overline{A_1}A_0$, $Y_2=A_1\overline{A_0}$, $Y_3=A_1A_0$. 출력 하나가 최소항 하나다.
+- enable을 넣으면 네 AND에 입력이 하나씩 더 붙는다. 레지스터 파일의 쓰기 주소 해독이 이 구조다.
+
+**4→2 우선순위 인코더** (입력 $I_3$가 가장 높음, $V$ = 입력이 하나라도 있음)
+- $Y_1 = I_3 + I_2$
+- $Y_0 = I_3 + \overline{I_2}\,I_1$
+- $V = I_3 + I_2 + I_1 + I_0$
+
+**비교기**
+- **같은지 비교**: 비트마다 XNOR로 같은지 보고 전부 AND한다. $EQ = \prod_i \overline{A_i \oplus B_i}$
+- **크기 비교**: $A - B$를 계산해 부호(부호 있는 수)나 carry(부호 없는 수)를 본다. ALU의 SLT·SLTU가 이 방식이다([[01-04_Digital_Building_Blocks]]).
+
 ## 가산기
 
 half adder는 $S=A\oplus B$, $C=AB$다. full adder는 carry-in까지 더한다.
@@ -60,11 +88,53 @@ $$C_{out}=AB+AC_{in}+BC_{in}$$
 
 full adder를 비트별로 이어 붙인 ripple-carry는 하위 carry를 기다려야 한다. 더 빠른 carry 구조와 ALU 결합은 [[01-04_Digital_Building_Blocks]]에서 다룬다.
 
+### full adder를 게이트로
+generate $g = AB$, propagate $p = A \oplus B$를 먼저 만들면 게이트를 나눠 쓸 수 있다.
+$$S = p \oplus C_{in}, \qquad C_{out} = g + p\,C_{in}$$
+- XOR 2개, AND 2개, OR 1개다. carry 경로는 AND → OR, 2단이다.
+- **뺄셈기**: 2의 보수로 $A - B = A + \overline{B} + 1$이다. B 쪽에 XOR를 하나씩 두고(sub = 1이면 B를 반전), 맨 아래 $C_{in}$에 sub를 넣으면 가산기 하나로 덧셈·뺄셈을 다 한다.
+
+### carry를 빨리 구하기 — carry-lookahead
+$c_{i+1} = g_i + p_i c_i$를 아래로 계속 풀면, 모든 carry를 $g$·$p$·$c_0$만으로 쓸 수 있다.
+$$c_1 = g_0 + p_0c_0$$
+$$c_2 = g_1 + p_1g_0 + p_1p_0c_0$$
+$$c_3 = g_2 + p_2g_1 + p_2p_1g_0 + p_2p_1p_0c_0$$
+$$c_4 = g_3 + p_3g_2 + p_3p_2g_1 + p_3p_2p_1g_0 + p_3p_2p_1p_0c_0$$
+- 각 carry가 AND-OR 2단으로 바로 나온다. 대신 비트가 늘수록 AND 입력 수와 항 수가 커진다.
+- 그래서 4비트씩 묶는다. 묶음 전체의 generate $G = g_3 + p_3g_2 + p_3p_2g_1 + p_3p_2p_1g_0$, propagate $P = p_3p_2p_1p_0$를 만들면, 묶음 사이 carry는 $C_{out} = G + P\,C_{in}$ 한 단으로 넘어간다.
+
+**계산 예시 — A = 1011(11), B = 0110(6), $c_0$ = 0**
+
+| 비트 $i$ | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|
+| $g_i = a_ib_i$ | 0 | 0 | 1 | 0 |
+| $p_i = a_i \oplus b_i$ | 1 | 1 | 0 | 1 |
+| $c_i$ | 1 | 1 | 0 | 0 |
+| $s_i = p_i \oplus c_i$ | 0 | 0 | 0 | 1 |
+
+- $c_1 = g_0 + p_0c_0 = 0$, $c_2 = g_1 + p_1c_1 = 1$, $c_3 = g_2 + p_2c_2 = 1$, $c_4 = g_3 + p_3c_3 = 1$.
+- 펼친 식으로도 $c_4 = 0 + 1\cdot0 + 1\cdot1\cdot1 + \cdots = 1$로 같다.
+- 결과: $c_4$ = 1, S = 0001 → 10001 = 17.
+
+### 가산기 구조별 지연
+| 구조 | 지연 (N비트) | 특징 |
+|---|---|---|
+| ripple-carry | $N\,t_{FA}$ | 면적 최소, carry가 한 비트씩 넘어간다 |
+| carry-lookahead (k비트 묶음) | $t_{pg} + t_{pg\_block} + (N/k - 1)\,t_{AND\_OR} + k\,t_{FA}$ | 묶음 사이를 $G$·$P$로 건너뛴다 |
+| carry-select | 묶음마다 $c_{in}$ = 0·1 두 경우를 미리 더해 두고 MUX로 고름 | 면적 약 2배 |
+| prefix (Kogge-Stone 등) | $t_{pg} + \log_2 N\cdot t_{pg\_prefix} + t_{XOR}$ | $\log_2N$단 트리, 배선·면적이 크다 |
+
+- 식은 DDCA 5.2.1의 지연 모델이다. 실제 합성 결과는 배선·fanout까지 들어가서 표의 순서와 다를 수 있다.
+
 ## 지연과 hazard
 
 propagation delay는 출력이 안정되기까지의 상한, contamination delay는 출력이 변하기 시작할 수 있는 하한이다. 입력 변화가 서로 다른 경로를 지나면 순간적인 glitch가 생길 수 있다. 안정 상태의 진리표가 맞는 것과 순간적으로 항상 안전한 것은 다르다. clock·비동기 reset·비동기 제어에 조합 출력을 바로 쓰면 특히 문제가 된다.
 
-[[14-03_CMOS_Gates]]는 게이트의 트랜지스터 구현, 이 노트는 게이트를 조합한 기능·논리·지연을 다룬다. COSE221 폴더는 현재 없으며 과목 자료를 복제하지 않았다.
+[[14-03_CMOS_Gates]]는 게이트의 트랜지스터 구현, 이 노트는 게이트를 조합한 기능·논리·지연을 다룬다.
+
+## 출처
+- Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition* Ch.2(조합 논리), 5.2(가산기·지연 모델)
+- Weste & Harris, *CMOS VLSI Design* 4판 11장(데이터패스 서브시스템 — 가산기 구조)
 
 ## TODO(검증 필요)
 
