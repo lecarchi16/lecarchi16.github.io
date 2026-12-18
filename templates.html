@@ -2127,11 +2127,12 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .thead { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-4); }
 .thead .tarrow { color:var(--accent); font-size:14px; }
 .thead b, .layer b { display:block; font-size:var(--fs-lg); }
-.thead small, .layer small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin:2px 0 var(--sp-3); word-break:keep-all; }
+.thead small, .layer small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
+.layer .kinds { margin-top:var(--sp-2); }
 .thead .subfields, .layer .subfields { justify-content:center; margin:0; }
 .layer { border:1px solid var(--line-2); border-top:4px solid var(--mem); border-radius:10px; background:var(--card); padding:var(--sp-4); }
-.layer .kind + .kind { margin-top:var(--sp-2); }
-.layer .klabel { display:block; font-size:var(--fs-2xs); font-weight:700; color:var(--sub); margin-bottom:3px; word-break:keep-all; }
+.layer .kinds { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; font-size:var(--fs-sm); color:var(--fg); word-break:keep-all; }
+.thead b a, .layer b a { color:inherit; }
 .joint { display:flex; flex-direction:column; align-items:center; color:var(--accent); padding:2px 0; }
 .joint i { width:2px; height:12px; background:var(--accent); }
 .joint span { font-size:var(--fs-sm); font-weight:600; color:var(--fg); text-align:center; word-break:keep-all; padding:3px 0; }
@@ -2142,8 +2143,8 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 <main class="home">
   {% macro node(s) %}
     {% if s.meet %}<div class="joint" aria-label="{{s.meet}}"><i></i><span>{{s.meet}}</span><i></i><em>▼</em></div>{% endif %}
-    <section class="layer"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small>
-      {% for g in s.groups %}<div class="kind">{% if g.label %}<span class="klabel">{{g.label}}</span>{% endif %}<div class="subfields">{% for c in g.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>{% endfor %}</section>
+    <section class="layer"><b><a href="{{s.href}}">{{s.title}}</a></b><small>{{s.desc}}</small>
+      {% if s.kinds %}<div class="kinds">{% for k in s.kinds %}<span>{{k}}</span>{% endfor %}</div>{% endif %}</section>
     {% if s.kids|length == 1 %}{{ node(s.kids[0]) }}
     {% elif s.kids %}<div class="branch" style="--n:{{s.kids|length}}">{% for k in s.kids %}<div class="col">{{ node(k) }}</div>{% endfor %}</div>{% endif %}
   {% endmacro %}
@@ -2152,11 +2153,9 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
   <div class="theory">
     {% set vf = stages.verify %}
     <div class="thead">
-      <div class="tbox"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small>
-        <div class="subfields">{% for c in th.groups[0].chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+      <div class="tbox"><b><a href="{{th.href}}">{{th.title}}</a></b><small>{{th.desc}}</small></div>
       <div class="tarrow" aria-hidden="true">▶</div>
-      <div class="tbox"><b>{{vf.title}} <span class="rchip">{{vf.total}}편</span></b><small>{{vf.desc}}</small>
-        <div class="subfields">{% for c in vf.groups[0].chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+      <div class="tbox"><b><a href="{{vf.href}}">{{vf.title}}</a></b><small>{{vf.desc}}</small></div>
     </div>
     {{ node(stages.root) }}
   </div>

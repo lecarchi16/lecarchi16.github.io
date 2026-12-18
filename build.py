@@ -466,11 +466,9 @@ def linked_pairs(links, by_out):
 
 
 def stage_flow(pages):
-    """첫 화면 층: 층마다 대표 노트(종류별 묶음 가능)와 아래 층과 맞닿는 곳 한 줄."""
+    """첫 화면 층: 층 이름·설명·종류(있으면)와 아래 층과 맞닿는 곳 한 줄. 이름은 대표 노트 첫 편으로 연결."""
     by_out = {p["out"]: p for p in pages if p["kind"] != "field"}
     by_stem = {p["stem"]: p for p in by_out.values()}
-    stage = [stage_of(p) for p in by_out.values()]
-
     def chips(stems):
         out = [(s, t) if isinstance(s, str) else s for s in ((x, None) if isinstance(x, str) else x for x in stems)]
         out = [(by_stem[s], t) for s, t in out if s in by_stem]
@@ -482,8 +480,9 @@ def stage_flow(pages):
     layers = []
     for i, (title, desc, stems, meet, below) in enumerate(STAGES):
         groups = stems if stems and isinstance(stems[0], tuple) and isinstance(stems[0][1], list) else [(None, stems)]
-        layers.append({"title": title, "desc": desc, "meet": meet, "total": stage.count(i),
-                       "groups": [{"label": g, "chips": chips(ss)} for g, ss in groups]})
+        first = next((c for _, ss in groups for c in chips(ss)), None)
+        layers.append({"title": title, "desc": desc, "meet": meet, "href": first["href"] if first else None,
+                       "kinds": [g for g, _ in groups if g]})
     for i, st in enumerate(STAGES):
         layers[i]["kids"] = [layers[j] for j, sj in enumerate(STAGES) if sj[4] == i]
     return {"theory": layers[THEORY], "verify": layers[VERIFY], "root": layers[0]}
