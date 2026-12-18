@@ -49,6 +49,10 @@ fat binary에는 여러 목표의 cubin과 PTX를 함께 넣을 수 있다. 실�
 
 [Linear Layouts](/arch/papers/doc/Reading_List_By_Domain#paper-5b93373ca9f56c4b)는 layout을 $\mathbb F_2$ 위 선형 변환으로 표현해 변환 코드를 체계화하는 연구다. 모든 tensor 연산의 수치 계산을 이진 선형대수로 바꾼다는 뜻은 아니다. [GPU 계보 7](/arch/papers/02_GPU).
 
+## 그래픽스 Shader도 같은 길
+
+그래픽스 Shader도 같은 2단계로 내려간다. GLSL·HLSL은 SPIR-V(Vulkan)나 DXIL(Direct3D 12)이라는 중간 표현이 되고, 드라이버의 백엔드가 파이프라인을 만들 때 실제 GPU ISA로 바꾼다. SPIR-V·DXIL이 PTX 자리, 드라이버 컴파일이 JIT 자리다. 백엔드가 하는 일(명령 선택·레지스터 할당·occupancy 균형)도 같다. API별 경로는 [[01_Shaders_And_Graphics_APIs]]에 있다.
+
 ## 다른 컴파일러 노트와의 접점
 
 [[11-08_Compiler_Code_Generation]]은 IR·lowering·일반 최적화, [[11-09_Compiler_Dataflow_Dynamic_Kernels]]은 동적 shape·의존성·실행기 추상화를 다룬다. GPU compiler에서는 최종 PTX/SASS와 register·shared-memory 사용량, 정확한 target을 확인해야 한다. 소스 수준 FLOP 감소가 실제 명령·메모리 비용 감소와 같은지 검증한다.
