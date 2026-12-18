@@ -49,17 +49,15 @@ flowchart LR
     class D,D1 dec
 ```
 
-<svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg" style="max-width:100%">
-  <text x="0" y="14" font-size="12" font-weight="bold" fill="#2563eb">Prefill 32 GPU</text>
-  <g fill="#3b82f6">
-    <rect x="0" y="22" width="150" height="34" rx="4" opacity="0.85"/>
-  </g>
-  <text x="0" y="80" font-size="12" font-weight="bold" fill="#dc2626">Decode 320 GPU — 10×</text>
-  <g fill="#ef4444">
-    <rect x="0" y="88" width="640" height="24" rx="4" opacity="0.85"/>
-  </g>
-  <text x="160" y="44" font-size="11" fill="#555">← 같은 모델, 페이즈만 다른 풀</text>
+<figure>
+<svg viewBox="0 0 800 150" role="img" aria-label="Prefill 32 GPU 대 Decode 320 GPU — 같은 모델을 국면별 GPU 풀로 나눈 1:10 배치">
+<text x="16" y="22" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">PREFILL — 32 GPU</text>
+<rect x="16" y="32" width="77" height="32" rx="6" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/>
+<text x="108" y="52" font-size="10" fill="var(--sub)">← 같은 모델, 국면만 다른 풀</text>
+<text x="16" y="94" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">DECODE — 320 GPU (10×)</text>
+<rect x="16" y="104" width="768" height="32" rx="6" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/>
 </svg>
+</figure>
 
 ## 배치 기록 (핵심만)
 

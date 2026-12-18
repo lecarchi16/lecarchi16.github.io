@@ -778,6 +778,9 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
 
 /* ============ 아키텍처 노트 ============ */
 .archnote #notemd svg { width:100%; max-width:100%; height:auto; display:block; margin:var(--sp-5) 0; }
+.archnote #notemd h2 { border-top:1px solid var(--line); padding-top:var(--sp-4); margin-top:var(--sp-7); }
+/* 본문이 절 제목으로 바로 시작하면 위 구분선이 상자 꼭대기에 떠 보인다 */
+.archnote #notemd > h2:first-child { border-top:0; padding-top:0; margin-top:0; }
 /* white-space:nowrap이면 열이 절대 안 줄어들어 표가 항상 컨테이너보다 넓어진다.
    table-layout:auto + width:100%는 짧은 열(계열·폭·ROB)을 min-content까지만 쓰고
    남는 폭을 전부 긴 서술형 열로 몰아준다 — fixed+균등폭처럼 빈 여백이 안 생긴다. */
