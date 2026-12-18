@@ -2129,6 +2129,8 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .thead small, .layer small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin:2px 0 var(--sp-3); word-break:keep-all; }
 .thead .subfields, .layer .subfields { justify-content:center; margin:0; }
 .layer { border:1px solid var(--line-2); border-top:4px solid var(--mem); border-radius:10px; background:var(--card); padding:var(--sp-4); }
+.layer .kind + .kind { margin-top:var(--sp-2); }
+.layer .klabel { display:block; font-size:var(--fs-2xs); font-weight:700; color:var(--sub); margin-bottom:3px; word-break:keep-all; }
 .joint { display:flex; flex-direction:column; align-items:center; color:var(--accent); padding:2px 0; }
 .joint i { width:2px; height:12px; background:var(--accent); }
 .joint span { font-size:var(--fs-sm); font-weight:600; color:var(--fg); text-align:center; word-break:keep-all; padding:3px 0; }
@@ -2140,7 +2142,7 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
   {% macro node(s) %}
     {% if s.meet %}<div class="joint" aria-label="{{s.meet}}"><i></i><span>{{s.meet}}</span><i></i><em>▼</em></div>{% endif %}
     <section class="layer"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small>
-      <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></section>
+      {% for g in s.groups %}<div class="kind">{% if g.label %}<span class="klabel">{{g.label}}</span>{% endif %}<div class="subfields">{% for c in g.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>{% endfor %}</section>
     {% if s.kids|length == 1 %}{{ node(s.kids[0]) }}
     {% elif s.kids %}<div class="branch" style="--n:{{s.kids|length}}">{% for k in s.kids %}<div class="col">{{ node(k) }}</div>{% endfor %}</div>{% endif %}
   {% endmacro %}
@@ -2148,7 +2150,7 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
   {% set th = stages.theory %}
   <div class="theory">
     <div class="thead"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small>
-      <div class="subfields">{% for c in th.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+      <div class="subfields">{% for c in th.groups[0].chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
     {{ node(stages.root) }}
   </div>
 </main>

@@ -41,8 +41,12 @@ STAGES = [
      ["02-01_ISA", "02-02_ISA_RISC-V", "04-01_Datapath", "04-02_Pipelining", "04-03_Branch_Prediction",
       "05-01_Cache_Memory_Hierarchy", "06-01_Interrupts_Exceptions", "09-02_PCIe"],
      "회로로 데이터패스와 제어 FSM을 만든다", 0),
-    ("컴파일러", "소스를 기계어로 — 렉서, 파서, 코드 생성, 실행 모델",
-     ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation", "18_Execution_Models"],
+    ("컴파일러·런타임", "소스를 기계어로, 모델을 GPU·NPU 커널로",
+     [("범용 (GCC·LLVM)", ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation"]),
+      ("GPU (CUDA → PTX → SASS)", ["07-02_GPU_Compiler"]),
+      ("ML (XLA·TVM·Triton·torch.compile)", [("11-09_Compiler_Dataflow_Dynamic_Kernels", "데이터플로·동적 커널")]),
+      ("LLM 서빙 런타임 (vLLM·SGLang)", ["10-05_LLM_Serving", "10-06_PD_Disaggregation", "10-08_Looped_Model_Serving"]),
+      ("실행 모델", ["18_Execution_Models"])],
      "ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다", 1),
     ("프로그래밍 언어", "프로그램의 뜻 — 문법, 의미론, 타입",
      ["01_Syntax_and_Syntactic_Sugar", "02_Semantics", "04_Functions_and_Lambda_Calculus",
@@ -70,7 +74,8 @@ THEORY = 8
 STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 7, "01_Theory_of_Computation": 8}
 ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 5, "08": 4, "08-02": 6, "08-03": 6, "08-04": 6, "08-05": 6}
 STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
-                  "11-09_Compiler_Dataflow_Dynamic_Kernels": 2}
+                  "11-09_Compiler_Dataflow_Dynamic_Kernels": 2, "10-05_LLM_Serving": 2, "10-06_PD_Disaggregation": 2,
+                  "10-08_Looped_Model_Serving": 2}
 
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
 BAD_TARGET = re.compile(r"^/|\.pdf\b|^[A-Za-z]:[\\/]|localhost|127\.0\.0\.1|\.md\b", re.I)
@@ -454,19 +459,24 @@ def linked_pairs(links, by_out):
 
 
 def stage_flow(pages):
-    """첫 화면 층: 층마다 대표 노트와 아래 층과 맞닿는 곳 한 줄."""
+    """첫 화면 층: 층마다 대표 노트(종류별 묶음 가능)와 아래 층과 맞닿는 곳 한 줄."""
     by_out = {p["out"]: p for p in pages if p["kind"] != "field"}
     by_stem = {p["stem"]: p for p in by_out.values()}
     stage = [stage_of(p) for p in by_out.values()]
-    layers = [{"title": title, "desc": desc, "meet": meet, "total": stage.count(i),
-               "chips": [{"href": quote(by_stem[s]["out"], safe="/.-_"), "text": short_title(by_stem[s]["title"])}
-                         for s in stems if s in by_stem]}
-              for i, (title, desc, stems, meet, below) in enumerate(STAGES)]
-    for L in layers:  # 같은 층에서 짧은 제목이 겹치면(DSA — …) 부제로 구분한다
-        texts = [d["text"] for d in L["chips"]]
-        for c, st in zip(L["chips"], [by_stem[x] for x in STAGES[layers.index(L)][2] if x in by_stem]):
-            if texts.count(c["text"]) > 1 and " — " in st["title"]:
-                c["text"] = st["title"].split(" — ", 1)[1]
+
+    def chips(stems):
+        out = [(s, t) if isinstance(s, str) else s for s in ((x, None) if isinstance(x, str) else x for x in stems)]
+        out = [(by_stem[s], t) for s, t in out if s in by_stem]
+        texts = [short_title(p["title"]) for p, _ in out]
+        # 같은 묶음에서 짧은 제목이 겹치면(DSA — …) 부제로 구분한다
+        return [{"href": quote(p["out"], safe="/.-_"),
+                 "text": t or (p["title"].split(" — ", 1)[1] if texts.count(x) > 1 and " — " in p["title"] else x)}
+                for (p, t), x in zip(out, texts)]
+    layers = []
+    for i, (title, desc, stems, meet, below) in enumerate(STAGES):
+        groups = stems if stems and isinstance(stems[0], tuple) and isinstance(stems[0][1], list) else [(None, stems)]
+        layers.append({"title": title, "desc": desc, "meet": meet, "total": stage.count(i),
+                       "groups": [{"label": g, "chips": chips(ss)} for g, ss in groups]})
     for i, st in enumerate(STAGES):
         layers[i]["kids"] = [layers[j] for j, sj in enumerate(STAGES) if sj[4] == i]
     return {"theory": layers[THEORY], "root": layers[0]}
