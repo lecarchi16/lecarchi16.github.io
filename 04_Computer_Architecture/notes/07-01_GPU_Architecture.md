@@ -145,42 +145,38 @@ AMD — 2019–2020년에 컴퓨트(CDNA)와 게이밍(RDNA)으로 분리. CDNA 
 ## 현재 전선 (2026)
 - **저정밀의 바닥 탐색.** FP4가 마이크로텐서 스케일링을 업고 추론 상용 구간에 진입, AMD도 CDNA 4로 FP4·FP6에 합류. 다음 질문 = "학습까지 FP8 아래로 내려가는가" + "블록 스케일링 포맷의 표준화".
 - **레티클 한계 → 멀티 다이.** Blackwell의 듀얼 다이 결합, AMD의 3D 칩렛(CDNA 3부터 선행) — 단일 다이 스케일링이 끝나 패키징이 GPU 스케일링의 주역이 됐다. [[05-06_HBM|HBM]]의 2.5D 인터포저와 같은 흐름의 로직 쪽 절반.
-- **설계 단위의 상승: 칩 → 랙.** NVLink/NVSwitch로 GPU 수십 개를 하나의 메모리 풀처럼 묶는 랙 스케일 시스템(GB200 NVL72 계열)이 표준 구도로 — GPU 아키텍처 경쟁이 스케일업 패브릭 경쟁과 분리 불가능해졌다(`_Papers/domains/05_Interconnect.md`).
+- **설계 단위의 상승: 칩 → 랙.** NVLink/NVSwitch로 GPU 수십 개를 하나의 메모리 풀처럼 묶는 랙 스케일 시스템(GB200 NVL72 계열)이 표준 구도로 — GPU 아키텍처 경쟁이 스케일업 패브릭 경쟁과 분리 불가능해졌다.
 - **메모리 공급이 실질 스펙.** 세대 교체의 체감 성능이 "HBM 몇 스택·몇 TB/s"로 읽히는 국면은 심화 — HBM4 세대의 커스텀 베이스 다이 전쟁은 [[05-06_HBM|HBM]] §현재 전선 참조.
 - **역공학·개방 연구의 병행.** 벤더 화이트페이퍼가 마케팅화될수록 마이크로벤치 실측(Jia, Luo)의 가치가 오르고, RTL까지 여는 오픈 GPGPU(Vortex)가 연구용 대안으로 성장 — 아래 계보 참조.
 
 ## 계보·논문 연결
-- 관계 지도: `_Papers/maps/02_GPU.md` — 이 문서의 뼈대와 정확히 겹친다.
   - **계보 1 "공개 발표 축 ↔ 역공학 실측 축"**: 위 세대 표의 공식 서사(Tesla/Lindholm 2008 SIMT 원전 → 핫칩스 Turing·A100·Hopper·Blackwell·GB10)와, 그것을 마이크로벤치로 검증하는 실측 축(Wong 2010 → Jia 2018 Volta 해부 → Luo 2024 Hopper 실측)의 병주. 화이트페이퍼를 읽을 때 반대편 축으로 교차 검증하는 구조.
   - **계보 2 "시뮬레이터"**: GPGPU-Sim(2009) → 텐서코어 모델링(Raihan 2019) → Accel-Sim(2020) → Vortex(2021, RISC-V 오픈 GPGPU) — 실측 축이 보정 입력으로 합류.
   - **계보 3 "워프·발산 관리"**: §무엇인가의 발산 문제를 다루는 축 — DWF(2007) → LargeWarps(2011) → CCWS(2012), 그래픽스 다리로 Aila(2009).
-- 도메인 큐: `_Papers/domains/02_GPU.md` — GPGPU 20편 + GFX 트랙 7편 수집 완료, 읽기 순서는 맵의 제안을 따른다.
-- 이웃 문서: [[05-06_HBM|HBM]](메모리 쪽 절반), 스케일업 패브릭은 `_Papers/domains/05_Interconnect.md`.
 
 ## 1차 자료
-경로는 이 문서(`Notes/Wiki/`) 기준 상대경로. Hopper·Blackwell 화이트페이퍼는 미수집 — NVIDIA에서 받아 같은 `GPU/` 폴더에 추가할 것.
 
 ### NVIDIA 화이트페이퍼 8종 (Fermi–Ada)
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Fermi_whitepaper.pdf` — GPGPU 골격의 원전: 캐시 계층·ECC·통합 주소 공간.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Kepler_GK110_whitepaper.pdf` — SMX·동적 병렬성·Hyper-Q.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Pascal_P100_whitepaper.pdf` — HBM2·NVLink 도입 원전, FP16 2배속.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Volta_V100_whitepaper.pdf` — **텐서코어 1세대 원전** + 독립 스레드 스케줄링.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Turing_whitepaper.pdf` — RT 코어·INT8/INT4 텐서코어·GDDR6.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Ampere_A100_whitepaper.pdf` — TF32·구조적 희소성·MIG — 현대 데이터센터 GPU의 골격.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Ampere_GA102_whitepaper.pdf` — 같은 세대 게이밍 라인(2×FP32·GDDR6X) — A100과의 분화 비교용.
-- `../../_ChipStandards/_whitepapers/GPU/NVIDIA_AdaLovelace_whitepaper.pdf` — FP8 텐서코어·SER — 그래픽스 라인의 마지막 로컬 수집분.
+- NVIDIA Fermi whitepaper — GPGPU 골격의 원전: 캐시 계층·ECC·통합 주소 공간.
+- NVIDIA Kepler GK110 whitepaper — SMX·동적 병렬성·Hyper-Q.
+- NVIDIA Pascal P100 whitepaper — HBM2·NVLink 도입 원전, FP16 2배속.
+- NVIDIA Volta V100 whitepaper — **텐서코어 1세대 원전** + 독립 스레드 스케줄링.
+- NVIDIA Turing whitepaper — RT 코어·INT8/INT4 텐서코어·GDDR6.
+- NVIDIA Ampere A100 whitepaper — TF32·구조적 희소성·MIG — 현대 데이터센터 GPU의 골격.
+- NVIDIA Ampere GA102 whitepaper — 같은 세대 게이밍 라인(2×FP32·GDDR6X) — A100과의 분화 비교용.
+- NVIDIA AdaLovelace whitepaper — FP8 텐서코어·SER.
 
 ### AMD ISA 레퍼런스 7종
-- `../../_ChipStandards/_whitepapers/GPU/AMD_CDNA2_MI200_ISA.pdf` — MI200(듀얼 다이 MCM) 명령어 셋.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_CDNA3_MI300_ISA.pdf` — MI300(3D 칩렛·APU) 명령어 셋.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_CDNA4_ISA.pdf` — CDNA 4(FP4·FP6 세대) 명령어 셋.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_RDNA1_ISA.pdf` — RDNA 분기 원점: Wave32·WGP 재설계.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_RDNA2_ISA.pdf` — 레이 교차 명령 추가 세대.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_RDNA3_ISA.pdf` — VOPD 듀얼 이슈·WMMA 행렬 명령.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_RDNA3.5_ISA.pdf` — RDNA 3 개량판(APU 지향).
+- AMD CDNA2 MI200 ISA — MI200(듀얼 다이 MCM) 명령어 셋.
+- AMD CDNA3 MI300 ISA — MI300(3D 칩렛·APU) 명령어 셋.
+- AMD CDNA4 ISA — CDNA 4(FP4·FP6 세대) 명령어 셋.
+- AMD RDNA1 ISA — RDNA 분기 원점: Wave32·WGP 재설계.
+- AMD RDNA2 ISA — 레이 교차 명령 추가 세대.
+- AMD RDNA3 ISA — VOPD 듀얼 이슈·WMMA 행렬 명령.
+- AMD RDNA3.5 ISA — RDNA 3 개량판(APU 지향).
 
 ### AMD 화이트페이퍼·제품 자료
-- `../../_ChipStandards/_whitepapers/GPU/AMD_CDNA4_whitepaper.pdf` — CDNA 4 아키텍처 화이트페이퍼(FP4·FP6·HBM3E 근거 문서).
-- `../../_ChipStandards/_whitepapers/GPU/AMD_MI350X_GPU.pdf` — MI350X 제품 자료.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_MI350X_platform.pdf` — MI350X 플랫폼(노드 구성) 자료.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_MI355X_GPU.pdf` — MI355X 데이터시트(HBM3E 288 GB 근거 문서).
+- AMD CDNA4 whitepaper — CDNA 4 아키텍처 화이트페이퍼(FP4·FP6·HBM3E 근거 문서).
+- AMD MI350X GPU — MI350X 제품 자료.
+- AMD MI350X platform — MI350X 플랫폼(노드 구성) 자료.
+- AMD MI355X GPU — MI355X 데이터시트(HBM3E 288 GB 근거 문서).

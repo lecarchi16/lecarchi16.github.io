@@ -84,7 +84,7 @@ Transformer LLM의 생성은 자기회귀다: 다음 토큰 하나를 만들려�
 </figure>
 
 ## 왜 중요한가 — 아키텍처 관점
-- **레이더 명제의 소프트웨어 쪽 절반.** "decode = 대역폭 바운드"가 메모리 월 × LLM 추론 수렴의 출발 사실이다. [[05-06_HBM|HBM]](대역폭), PIM(연산을 메모리로 — `../../../_Papers/maps/04_Memory.md` 계보 2), [[09-03_CXL|CXL]](용량 계층), HBF(용량–대역폭 절충)는 전부 같은 병목의 하드웨어 쪽 답 — 서빙 계층을 모르면 이 하드웨어들이 "왜" 나오는지 절반만 보인다.
+- **메모리 월 문제의 소프트웨어 쪽 절반.** "decode = 대역폭 바운드"가 메모리 월 × LLM 추론 수렴의 출발 사실이다. [[05-06_HBM|HBM]](대역폭), PIM, [[09-03_CXL|CXL]](용량 계층), HBF(용량–대역폭 절충)는 전부 같은 병목의 하드웨어 쪽 답 — 서빙 계층을 모르면 이 하드웨어들이 "왜" 나오는지 절반만 보인다.
 - **SLO 이질성 → 머신·칩 분화.** TTFT(prefill)와 TPOT(decode)는 요구 자원이 다르다. Splitwise는 국면별로 다른 하드웨어 구성(연산 위주 대 대역폭 위주)까지 논증했고, 이 분화가 추론 전용 칩([[08-02_AI_Accelerators|AI_가속기]]의 Ironwood·RNGD)과 decode를 겨냥한 PIM의 설계 논거다.
 - **KV 캐시 = 새 메모리 계층 시민.** 페이징(가상 메모리 개념의 부활), prefix 재사용, 계층 오프로드, 압축·양자화 — OS 메모리 관리의 어휘가 통째로 KV에 재적용되는 중이다. KV 용량이 배치 크기 상한 = 처리량 상한을 정한다.
 - **배칭 = 연산강도를 움직이는 노브.** 배치를 키우면 가중치 읽기가 상각되어 roofline 위 작업점이 오른쪽으로 이동한다(KV 읽기는 그대로) — 가속기 스펙을 "FLOPS 대 대역폭 비"로 읽는 감각과 짝을 이룬다.
@@ -124,7 +124,7 @@ Transformer LLM의 생성은 자기회귀다: 다음 토큰 하나를 만들려�
 <text x="400" y="244" text-anchor="middle" font-size="11" fill="var(--fg)">장문맥·에이전트 워크로드가 KV를 "캐시"에서 "지속 상태"로 바꿨다</text>
 <text x="400" y="262" text-anchor="middle" font-size="11" fill="var(--fg)">어느 층에 두고 언제 옮기나 — CXL 티어링·HBF·Near-storage가 전부 이 질문의 답</text>
 </svg>
-<figcaption class="figcap">그림 — KV 성장과 오프로드 계층: KV가 HBM을 채우면 DDR/CXL → SSD/HBF로 흘러넘긴다 (`_Papers/maps/04_Memory.md` 계보 3의 용량 축·계층 축과 접합)</figcaption>
+<figcaption class="figcap">그림 — KV 성장과 오프로드 계층: KV가 HBM을 채우면 DDR/CXL → SSD/HBF로 흘러넘긴다</figcaption>
 </figure>
 
 모델·정밀도·시퀀스·배치를 직접 조절하며 KV가 HBM을 얼마나 차지하는지 확인:
@@ -147,27 +147,24 @@ Transformer LLM의 생성은 자기회귀다: 다음 토큰 하나를 만들려�
 
 ## 현재 전선 (2026)
 - **분리형 서빙의 표준화.** 논문(Splitwise·DistServe)에서 시작된 prefill/decode 분리가 vLLM·SGLang 등 오픈소스 스택과 NVIDIA Dynamo류 추론 프레임워크의 기본 구성 옵션으로 흡수되는 국면 — "국면별 자원 분리"가 데이터센터 설계 상식이 됐다.
-- **워크로드 재정의: 에이전트·장문맥.** 멀티턴 에이전트와 긴 추론 체인은 prefix 재사용(공유 프롬프트 KV)과 계층 오프로드를 필수로 만든다 — KV가 요청 수명을 넘어 살아남는 상태 저장소가 되는 중(연구 레이더 동향 4 "agentic/reasoning 워크로드"의 서빙 쪽 얼굴).
-- **KV 다이어트의 두 층.** 모델 층에서는 GQA가 표준이 됐고 MLA(잠재 압축)가 뒤를 이었으며, 시스템 층에서는 KV 압축·축출·양자화가 최대 물량 연구 축(레이더 동향 5 — Oaken 등 알고리즘+HW 코디자인으로 분화).
-- **하드웨어로 내려온 분화.** decode 병목을 겨냥한 PIM(PAPI·CENT, `../../../_Papers/maps/04_Memory.md` 계보 2), CXL-tiered KV·near-storage 추론(레이더 동향 3), 추론 우선 칩(Ironwood) — 서빙 계층의 국면 분리가 실리콘 계층의 분화로 재현되고 있다.
-- **순차성 자체를 공격.** 투기 디코딩(Medusa·EAGLE — 초안 토큰을 병렬 생성 후 검증)은 "스텝당 토큰 1개"라는 decode의 정의를 흔들어 대역폭당 토큰 수를 늘리는 곁가지 — `_Papers/maps/03_NPU.md` 계보 2의 곁가지 축.
+- **워크로드 재정의: 에이전트·장문맥.** 멀티턴 에이전트와 긴 추론 체인은 prefix 재사용(공유 프롬프트 KV)과 계층 오프로드를 필수로 만든다 — KV가 요청 수명을 넘어 살아남는 상태 저장소가 되는 중.
+- **KV 다이어트의 두 층.** 모델 층에서는 GQA가 표준이 됐고 MLA(잠재 압축)가 뒤를 이었으며, 시스템 층에서는 KV 압축·축출·양자화가 최대 물량 연구 축(Oaken 등 알고리즘+HW 코디자인으로 분화).
+- **하드웨어로 내려온 분화.** decode 병목을 겨냥한 PIM, CXL-tiered KV·near-storage 추론, 추론 우선 칩(Ironwood) — 서빙 계층의 국면 분리가 실리콘 계층의 분화로 재현되고 있다.
+- **순차성 자체를 공격.** 투기 디코딩(Medusa·EAGLE — 초안 토큰을 병렬 생성 후 검증)은 "스텝당 토큰 1개"라는 decode의 정의를 흔들어 대역폭당 토큰 수를 늘리는 곁가지.
 
 ## 계보·논문 연결
-- 관계 지도: `../../../_Papers/maps/03_NPU.md` **계보 2 "LLM 추론 서빙: 커널과 시스템의 두 층"** — 이 문서의 뼈대. 커널 축(FlashAttention → FA-4)과 시스템 축(vLLM → Sarathi·FastGen → Splitwise·DistServe → Mooncake)의 병행 진화, 곁가지(투기 디코딩·KV 다이어트·오프로딩)까지.
-- 관계 지도: `../../../_Papers/maps/04_Memory.md` **계보 3 "LLM 메모리 장벽: HBM 대안 지도"** — 위 KV 오프로드 도해의 하드웨어 쪽. 용량 축(HBF)·계층 축(CXL 티어링)·연산 이동 축(PIM)·경제 축의 공통 뿌리가 "자기회귀 디코딩 = 대역폭 바운드".
-- 도메인 큐 `../../../_Papers/domains/03_NPU.md`: vLLM·Splitwise·Mooncake·Sarathi-Serve·DistServe 원논문 수집분(아래 1차 자료). 읽기 순서는 맵 제안대로 FlashAttention → vLLM → Sarathi-Serve → DistServe(또는 Splitwise) → Mooncake.
-- 연구 레이더(cs-trends `/arch/radar`): **동향 3(Near-storage/CXL-tiered KV)·동향 5(KV 압축·축출·양자화)**가 이 문서의 "현재 전선"과 직결.
-- 이웃 위키: [[05-06_HBM|HBM]]·[[09-03_CXL|CXL]] (병목의 하드웨어 쪽), [[08-02_AI_Accelerators|AI_가속기]] (prefill/decode 이질성의 칩 설계 반영), [[10-03_Low_Precision_Formats|AI_저정밀_수치포맷]] (같은 병목의 데이터타입 축 — 비트를 줄여 읽을 바이트 자체를 줄인다).
+- 관련 논문: vLLM·Splitwise·Mooncake·Sarathi-Serve·DistServe 원논문(아래 1차 자료). 읽기 순서: FlashAttention → vLLM → Sarathi-Serve → DistServe(또는 Splitwise) → Mooncake.
+- 관련 노트: [[05-06_HBM|HBM]]·[[09-03_CXL|CXL]] (병목의 하드웨어 쪽), [[08-02_AI_Accelerators|AI_가속기]] (prefill/decode 이질성의 칩 설계 반영), [[10-03_Low_Precision_Formats|AI_저정밀_수치포맷]] (같은 병목의 데이터타입 축 — 비트를 줄여 읽을 바이트 자체를 줄인다).
 
 ## 1차 자료
-### 로컬 수집본
+### 논문
 경로는 이 문서(`Notes/Wiki/AI/`) 기준 상대경로.
-- `../../../_Papers/pdfs/2023_Kwon_Efficient_Memory_Management.pdf` — PagedAttention 원논문(SOSP 2023). KV 단편화 60–80% 낭비 수치의 출처.
-- `../../../_Papers/pdfs/2023_Patel_Splitwise.pdf` — prefill/decode 머신 분리(ISCA 2024). 국면별 하드웨어 이질 구성 논증.
-- `../../../_Papers/pdfs/2024_Zhong_DistServe.pdf` — 분리형 서빙의 goodput 논증(OSDI 2024).
-- `../../../_Papers/pdfs/2024_Agrawal_Taming_Throughput-Latency_Tradeoff.pdf` — chunked prefill(OSDI 2024).
-- `../../../_Papers/pdfs/2024_Qin_Mooncake_arXiv.pdf` — KV 중심 분리형 서빙, Kimi 운영(FAST 2025 최우수논문).
-- `../../../_Papers/pdfs/2022_Pope_Efficiently_Scaling_Transformer.pdf` — 추론 스케일링 분석(배치·병렬화·메모리 비용 모델)의 표준 출발점.
+- Kwon 2023, Efficient Memory Management — PagedAttention 원논문(SOSP 2023). KV 단편화 60–80% 낭비 수치의 출처.
+- Patel 2023, Splitwise — prefill/decode 머신 분리(ISCA 2024). 국면별 하드웨어 이질 구성 논증.
+- Zhong 2024, DistServe — 분리형 서빙의 goodput 논증(OSDI 2024).
+- Agrawal 2024, Taming Throughput-Latency Tradeoff — chunked prefill(OSDI 2024).
+- Qin 2024, Mooncake arXiv — KV 중심 분리형 서빙, Kimi 운영(FAST 2025 최우수논문).
+- Pope 2022, Efficiently Scaling Transformer — 추론 스케일링 분석(배치·병렬화·메모리 비용 모델)의 표준 출발점.
 
 ### 웹 1차 자료
-- Orca (연속 배칭 원전, 로컬 미수집): https://www.usenix.org/conference/osdi22/presentation/yu — OSDI 2022, iteration-level scheduling.
+- Orca (연속 배칭 원전): https://www.usenix.org/conference/osdi22/presentation/yu — OSDI 2022, iteration-level scheduling.

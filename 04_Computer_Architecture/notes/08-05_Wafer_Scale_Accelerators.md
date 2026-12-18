@@ -28,7 +28,7 @@ related: [03_AI_가속기, 01_CGRA_재구성_어레이, 05_광학_Photonic_인�
 | 런타임 | MeshRT: Compile-Time Governed Wafer-Scale Runtime for Low-Latency High-Throughput Inference | 컴파일 시간에 통제하는 웨이퍼스케일 런타임 |
 | 자유형 매핑 | WaferTetris: Efficient Freeform Mapping on Wafer-Scale Accelerators | 기하 제약 없는 자유형 매핑으로 WSE-3 디코딩에서 템플릿 매핑 대비 최대 4.42배(초록 수치) |
 
-각 논문의 다이제스트 항목은 `_Papers/digests/`의 해당 주차 파일에서 찾는다. 위 표의 한 줄은 제목과 초록에 있는 내용만 적었고 본문 분석은 하지 않았다.
+위 표의 한 줄은 제목과 초록에 있는 내용만 적었다.
 
 ## 계보·논문 연결
 

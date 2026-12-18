@@ -153,7 +153,7 @@ desugar(expr) == Expr("(x => 2 + (y => x * y)(3))(1)")
 - Scala의 `for`도 중첩된 `map`, `flatMap`, 조건 필터링의 조합으로 표현할 수 있다. 해당 Scala 표현은 [00.3 일급 함수의 for 표현](00_Scala_Basics.md#00.3-일급-함수)에 있다.
 - 파싱과 desugaring은 개념상 다른 변환이지만 구현에서는 함께 수행할 수 있다. 수업의 파서는 `val` 표기를 읽을 때부터 이를 제거한 AST를 만들 수 있다.
 
-(COSE212 강의정리본 03_함수, Syntactic Sugar 절; Hong & Ryu 6.5, 9.4)
+(Hong & Ryu 6.5, 9.4)
 
 ## 01.6 매크로
 
@@ -167,19 +167,15 @@ desugar(expr) == Expr("(x => 2 + (y => x * y)(3))(1)")
 
 ## 수업 정리
 
-- [정리본: 1_구문과_의미론](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/1_구문과_의미론.md)
-- [강의정리본: 01_구문과_의미론](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/01_구문과_의미론.md)
-- [정리본: 3_함수, Syntactic sugar 절](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/3_함수.md#10.-Syntactic-sugar)
-- [강의정리본: 03_함수, syntactic sugar](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/03_함수.md#Lec08_handout)
 
 ## 교재 대응
 
-- [Hong & Ryu](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=64): 6.1 구체 구문, 6.2 추상 구문, 6.3 파싱, 6.5 syntactic sugar, 9.4 함수 언어의 syntactic sugar.
+- Hong & Ryu: 6.1 구체 구문, 6.2 추상 구문, 6.3 파싱, 6.5 syntactic sugar, 9.4 함수 언어의 syntactic sugar.
 - Hong & Ryu의 AE는 덧셈·뺄셈을 사용한다. 위 구문과 생성자 표기는 덧셈·곱셈을 사용하는 COSE212의 AE를 따른다.
-- [TAPL 3.2](../../_Books/PL_2002_Pierce_TAPL.pdf#page=50): 항의 집합을 문법·추론 규칙·단계별 집합 구성으로 정의하는 방식.
-- [PLP 3.7](../../_Books/Programming_Languages/Scott%20Michael,%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics,%205th%20Edition%20-%202025%282%29.pdf#page=191): 매크로 확장, 텍스트 치환의 문제, hygienic macro.
-- [PLP 4.1–4.2](../../_Books/Programming_Languages/Scott%20Michael,%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics,%205th%20Edition%20-%202025%282%29.pdf#page=211): 구문 트리의 단순화와 동작 루틴을 이용한 AST 구성.
-- [PLP 4.6](../../_Books/Programming_Languages/Scott%20Michael,%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics,%205th%20Edition%20-%202025%282%29.pdf#page=251): 구문 요소에 의미 정보를 연결하는 속성 문법.
+- TAPL 3.2: 항의 집합을 문법·추론 규칙·단계별 집합 구성으로 정의하는 방식.
+- PLP 3.7: 매크로 확장, 텍스트 치환의 문제, hygienic macro.
+- PLP 4.1–4.2: 구문 트리의 단순화와 동작 루틴을 이용한 AST 구성.
+- PLP 4.6: 구문 요소에 의미 정보를 연결하는 속성 문법.
 - PLP 2.1, PLAI Parsing·Syntactic Sugar, EOPL 1장은 지도의 보조 대응이다.
 
 ## 막힌점·다음확인

@@ -136,11 +136,7 @@ NVLink (GPU당 총 양방향 대역폭 기준):
 
 ## 계보·논문 연결
 
-- `_Papers/maps/05_Interconnect.md` **계보 1 칩렛·오프칩 축의 본류** — 읽기 순서: RoutePackets(2001) → High-Radix(2005) → NVSwitch(HC'18) → Li 실측(2019, PCIe vs NVLink) → UCIe(2022) → CXL 4.0 백서(2026). high-radix 라우터 설계가 NVSwitch류 대형 GPU 스위치의 뿌리(점선 연결). 광 축(Intel OCI HC'24 · Celestial AI HC'25)이 이 문서의 "광 인터커넥트 전선"과 직결.
-- `_Papers/maps/03_NPU.md` 계보 2(LLM 추론 서빙) — 텐서/expert 병렬·MoE all-to-all(SparseMoE → DeepSeek-V2/V3 축)의 통신 비용이 스케일업 패브릭 위에서 결정됨. 계보 4의 학습 시스템 축(Megatron-LM·Llama3 인프라 보고서)도 같은 패브릭 제약 아래의 설계.
-- `_Papers/maps/04_Memory.md` 계보 3(LLM 메모리 장벽) — 계층 축의 CXL 논문들(HyMCache 7/21 일일, HybridTier ASPLOS'26)은 스케일업 패브릭과 상보적인 "패키지 밖 메모리 확장" 경로.
-- `_Papers/maps/06_Datacenter.md` — 랙·클러스터 스케일 설계는 이 지도 소관과 겹침.
-- 관련 노트: `Notes/10-06_PD_Disaggregation.md`
+- 관련 노트: [[10-06_PD_Disaggregation]]
 
 ## 1차 자료
 
@@ -148,11 +144,10 @@ NVLink (GPU당 총 양방향 대역폭 기준):
 - Ultra Ethernet 1.0: https://ultraethernet.org/ultra-ethernet-consortium-uec-launches-specification-1-0-transforming-ethernet-for-ai-and-hpc-at-scale/
 - NVIDIA NVLink/NVSwitch 공식: https://www.nvidia.com/en-us/data-center/nvlink/ · GB200 NVL72: https://www.nvidia.com/en-us/data-center/gb200-nvl72/
 
-### 로컬 수집본
+### 벤더 문서
 경로는 이 문서(`Notes/Wiki/`) 기준 상대경로.
 - **NVLink 세대별 스펙 원전** — 각 세대 NVLink의 공식 스펙·구조 서술은 해당 GPU 화이트페이퍼가 1차 자료다:
-  - `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Pascal_P100_whitepaper.pdf` — **NVLink 1세대** 원전 (P100, 링크 4개·160 GB/s).
-  - `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Volta_V100_whitepaper.pdf` — **NVLink 2세대** 원전 (V100, 링크 6개·300 GB/s).
-  - `../../_ChipStandards/_whitepapers/GPU/NVIDIA_Ampere_A100_whitepaper.pdf` — **NVLink 3세대** 원전 (A100, 링크 12개·600 GB/s).
-- 이더넷 기반 스케일업의 대안 사례: `../../_ChipStandards/_whitepapers/Accelerators/Intel_Gaudi3_cluster.pdf`
-- 수집 인덱스: `../../_ChipStandards/NVIDIA.md` · `../../_ChipStandards/하이퍼스케일러 자체칩.md`
+  - NVIDIA Pascal P100 whitepaper — **NVLink 1세대** 원전 (P100, 링크 4개·160 GB/s).
+  - NVIDIA Volta V100 whitepaper — **NVLink 2세대** 원전 (V100, 링크 6개·300 GB/s).
+  - NVIDIA Ampere A100 whitepaper — **NVLink 3세대** 원전 (A100, 링크 12개·600 GB/s).
+- 이더넷 기반 스케일업의 대안 사례: Intel Gaudi3 cluster

@@ -23,4 +23,4 @@ note: Claude 초안. 검수 필요 — 출처 원문 대조 안 됨.
 
 ## 강의 자료
 
-- DATA401 Lec11 p50–56(학습)·p57–67(differentiable rasterizer) — `KU/Coursework/2026_Fall/DATA401_데이터시각화/02_Seminars/정리본/11_Gaussian_Splatting.md`
+- DATA401 Lec11 p50–56(학습)·p57–67(differentiable rasterizer)

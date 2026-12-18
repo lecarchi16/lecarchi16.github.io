@@ -102,11 +102,11 @@ status: draft
 
 ## 왜 중요한가 — 아키텍처 관점
 - **모든 가속기 시스템의 호스트.** GPU·NPU가 아무리 빨라도 커널 런치·데이터 준비·직렬 구간은 CPU 몫이고, Amdahl 법칙대로 가속기가 빨라질수록 남는 직렬 구간 = CPU가 시스템 상한을 결정한다. 가속기 아키텍트에게 CPU는 "경쟁 상대"가 아니라 반드시 이해해야 하는 기준 부품.
-- **메모리 월을 숨기는 기법들의 본진.** OoO 윈도 깊이(=동시 아웃스탠딩 미스 수, MLP), 하드웨어 프리페처, 미스 중 선행 실행(Runahead 계보) — 전부 "CPU가 메모리 지연을 은닉하는 법"이라는 한 질문의 답들이다. `_Papers/maps/01_CPU.md` 계보 2가 정확히 이 축.
+- **메모리 월을 숨기는 기법들의 본진.** OoO 윈도 깊이(=동시 아웃스탠딩 미스 수, MLP), 하드웨어 프리페처, 미스 중 선행 실행(Runahead 계보) — 전부 "CPU가 메모리 지연을 은닉하는 법"이라는 한 질문의 답들이다.
 - **성능 분석의 기준 좌표계.** IPC, 인텔 Top-down 분석(프런트엔드 바운드 / 오예측 / 백엔드 바운드 / 리타이어링)이 전부 이 문서의 블록 구분 위에 정의된다 — 병목이 어느 구역인지 말할 수 있어야 최적화든 가속기 오프로드 판단이든 시작된다.
 - **gem5 실험(Plan A)과 직결.**
   - **모델** — gem5 O3CPU가 이 구조를 그대로 모델링(Fetch–Decode–Rename–IEW–Commit 스테이지).
-  - **손잡이** — ROB 깊이·발행 폭·예측기 종류가 전부 설정 파라미터 → 본문 개념 하나하나가 실험 손잡이. 로컬 빌드 = `_Bench\simulators\gem5`.
+  - **손잡이** — ROB 깊이·발행 폭·예측기 종류가 전부 설정 파라미터 → 본문 개념 하나하나가 실험 손잡이.
 
 ## 세대·버전 — 대표 마이크로아키텍처
 폭·ROB는 벤더 공개 문서 기준(미공개는 —).
@@ -116,9 +116,9 @@ status: draft
 | Intel | P6 / Pentium Pro (1995) | 3-wide 디코드 | 40 | 인텔 최초 OoO 상용화 — x86을 μop로 변환해 리네임+RS+ROB 골격으로 실행. 이후 모든 인텔 코어의 원형 |
 | Intel | Skylake (2015) | 4-wide | 224 | μop 캐시 중심 프런트엔드의 성숙판. 파생판이 수년간 클라이언트·서버 주력을 지킨 장수 기준점 |
 | Intel | Golden Cove (2021) | 6-wide 디코드 | 512 | Alder Lake P코어 — 디코드·윈도 대확폭, P+E 하이브리드 시대 개막 |
-| Intel | Panther Lake (2025 발표) | — | — | Intel 18A 공정 첫 클라이언트, Cougar Cove P코어 + Darkmont E코어 (로컬: `Intel_PantherLake_TechTour2025.pdf`) |
+| Intel | Panther Lake (2025 발표) | — | — | Intel 18A 공정 첫 클라이언트, Cougar Cove P코어 + Darkmont E코어 (로컬: Intel PantherLake TechTour2025) |
 | AMD | Zen 1 (2017) | 4-wide 디코드 | 192 | 불도저 계열 폐기 후 백지 재설계 — μop 캐시·SMT 도입, 이후 Zen 릴레이(Zen2 칩렛화)의 출발점 |
-| AMD | Zen 5 (2024) | 8-wide 디스패치 | 448 | 듀얼 디코드 클러스터(2×4)로 x86 디코드 병목 우회, 풀 512비트 AVX-512 데이터패스 (로컬: `AMD_Zen5_SOG_58455.pdf`) |
+| AMD | Zen 5 (2024) | 8-wide 디스패치 | 448 | 듀얼 디코드 클러스터(2×4)로 x86 디코드 병목 우회, 풀 512비트 AVX-512 데이터패스 (로컬: AMD Zen5 SOG 58455) |
 | 오픈 | BOOM → SonicBOOM (2015 → 2020) | — | — | 버클리 Chisel 기반 오픈소스 OoO의 학술 표준. BOOMv2(2017)는 물리설계 교훈, SonicBOOM은 성능 대폭 개선판 |
 | 오픈 | CVA6 / Ariane (2019) | — | — | ETH의 64비트 인오더 6단 코어 — OoO의 비용·이득을 재는 대조군 |
 | 오픈 | XiangShan (2021 공개) | — | — | 중국과학원 ICT의 고성능 지향 오픈소스 RISC-V — 애자일 개발 방법론, 난후·쿤밍후로 세대 갱신 |
@@ -126,7 +126,7 @@ status: draft
 ## 현재 전선 (2026)
 - **폭의 경쟁과 디코드 우회.** 코어 폭이 세대마다 증가(위 표의 3→4→6→8 추세) — x86은 가변 길이 디코드가 걸림돌이라 μop 캐시·클러스터 디코드로 우회, ARM은 고정 길이 이점으로 디코더를 직접 넓힘(Cortex-X925 10-wide). "얼마나 넓히는 게 남는 장사인가"가 전력 제약 아래 다시 열린 질문.
 - **하이브리드 코어의 보편화.** Alder Lake(2021)의 P+E 이후 인텔 클라이언트는 전부 하이브리드, AMD도 컴팩트 코어(Zen 4c·5c)로 밀도 축을 분리했다. 스케줄링(OS·스레드 디렉터)이 마이크로아키텍처 문제로 편입.
-- **서버의 병목은 프런트엔드.** 데이터센터 워크로드의 거대 코드 풋프린트가 I-캐시·BTB를 넘치게 해, 명령 프리페치(Twig·PDIP)·대용량 최종단 예측기(LLBP) 연구가 활발 — `_Papers/maps/01_CPU.md` 계보 1의 "프런트엔드 규모화 축".
+- **서버의 병목은 프런트엔드.** 데이터센터 워크로드의 거대 코드 풋프린트가 I-캐시·BTB를 넘치게 해, 명령 프리페치(Twig·PDIP)·대용량 최종단 예측기(LLBP) 연구가 활발.
 - **투기 부채널의 상수화.** Spectre·Meltdown(2018 공개) 이후 투기 실행 자체가 보안 표면이 됐다. 예측기 격리·플러시·펜스 비용이 이제 신규 설계의 고정 제약.
 - **오픈소스 고성능화.** XiangShan·SonicBOOM 덕에 OoO 코어를 RTL 수준에서 검증·개조하는 연구가 가능해졌다 — 시뮬레이터(gem5)와 실물 RTL의 이중 트랙이 학계 표준 방법론으로 정착 중.
 
@@ -160,33 +160,28 @@ status: draft
 <text x="716" y="116" text-anchor="middle" font-size="10" fill="var(--sub)">태그 일치 최장 우선</text>
 <rect x="16" y="138" width="768" height="56" rx="6" fill="var(--accent-soft)"/>
 <text x="400" y="160" text-anchor="middle" font-size="11" fill="var(--fg)">실물 채택 — AMD가 Zen 2부터 TAGE 2차 예측기를 공개, 분기예측 챔피언십(CBP) 우승작도 TAGE-SC-L 계열</text>
-<text x="400" y="178" text-anchor="middle" font-size="11" fill="var(--fg)">전체 계보(프런트엔드 규모화 축·LLBP까지)는 _Papers/maps/01_CPU.md 계보 1</text>
 </svg>
 <figcaption class="figcap">그림 — 분기예측 진화 릴레이: 2비트 관성에서 히스토리 패턴·해시·신경망을 거쳐 가변 길이 히스토리의 TAGE로. 01_CPU 지도 계보 1의 압축판</figcaption>
 </figure>
 
 ## 계보·논문 연결
-- 관계 지도: `_Papers/maps/01_CPU.md` — **계보 1(분기예측)**·**계보 2(동적 스케줄링·투기)**·**계보 3(구현 실물)**이 이 문서의 프런트엔드/백엔드/실물 표와 1:1로 대응한다. 이 위키가 개념 골격, 지도가 논문 릴레이.
-- 도메인 큐 `_Papers/domains/01_CPU.md` (50편): 본문 블록별 원전 — 리네이밍=Tomasulo(1967), ROB=Smith 정밀 인터럽트(1985), 상용 조립 실물=P6(1996)·Alpha 21264(1999), 예측기=Smith(1981)부터 TAGE(2006)·LLBP(2024)까지, 오픈 코어=BOOM·SonicBOOM·CVA6.
-- 실험 접점: `_Bench\simulators\gem5` (vault 밖 루트) — O3CPU가 본문 구조 그대로의 파라미터화 모델. 표의 ROB·폭 수치가 실험 설정값의 감각 기준.
-- 이웃 위키(같은 폴더): `HBM.md`·`DDR_LPDDR.md` — LSQ·캐시 계층 바깥에서 이어지는 메모리 쪽 절반.
+- 관련 논문: 본문 블록별 원전 — 리네이밍=Tomasulo(1967), ROB=Smith 정밀 인터럽트(1985), 상용 조립 실물=P6(1996)·Alpha 21264(1999), 예측기=Smith(1981)부터 TAGE(2006)·LLBP(2024)까지, 오픈 코어=BOOM·SonicBOOM·CVA6.
 
 ## 1차 자료
-경로는 이 문서(`Notes/Wiki/`) 기준 상대경로. 전부 로컬 수집본(`CPU_ISA/` 폴더).
 - **인텔 공식**
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/Intel_SDM_combined_325462.pdf` — 소프트웨어 개발자 매뉴얼 합본. ISA 계약(명령·레지스터·모드·시스템 프로그래밍)을 확인할 때 여는 문서.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/Intel_OptManual_V1_rev050.pdf` — 최적화 매뉴얼 1권. 인텔 코어별 마이크로아키텍처 해설·코딩 권고 — 표의 인텔 행 내부 구조를 볼 때.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/Intel_OptManual_V2_rev050.pdf` — 최적화 매뉴얼 2권. 명령별 레이턴시·처리량·포트 배치 수치를 찾을 때.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/Intel_ISA_extensions_rev060.pdf` — 미래 ISA 확장 선공개 레퍼런스. 아직 SDM에 없는 신규 확장 스펙 확인용.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/Intel_PantherLake_TechTour2025.pdf` — Panther Lake 발표 슬라이드. 표의 Panther Lake 행 근거.
+  - Intel SDM combined 325462 — 소프트웨어 개발자 매뉴얼 합본. ISA 계약(명령·레지스터·모드·시스템 프로그래밍)을 확인할 때 여는 문서.
+  - Intel OptManual V1 rev050 — 최적화 매뉴얼 1권. 인텔 코어별 마이크로아키텍처 해설·코딩 권고 — 표의 인텔 행 내부 구조를 볼 때.
+  - Intel OptManual V2 rev050 — 최적화 매뉴얼 2권. 명령별 레이턴시·처리량·포트 배치 수치를 찾을 때.
+  - Intel ISA extensions rev060 — 미래 ISA 확장 선공개 레퍼런스. 아직 SDM에 없는 신규 확장 스펙 확인용.
+  - Intel PantherLake TechTour2025 — Panther Lake 발표 슬라이드. 표의 Panther Lake 행 근거.
 - **AMD 공식**
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AMD64_APM_combined_40332.pdf` — AMD64 아키텍처 프로그래머 매뉴얼 합본. AMD 쪽 ISA 계약 확인용.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AMD_Zen5_SOG_58455.pdf` — Zen 5 소프트웨어 최적화 가이드. 표의 Zen 5 행(디코드 클러스터·포트 구성) 근거.
+  - AMD64 APM combined 40332 — AMD64 아키텍처 프로그래머 매뉴얼 합본. AMD 쪽 ISA 계약 확인용.
+  - AMD Zen5 SOG 58455 — Zen 5 소프트웨어 최적화 가이드. 표의 Zen 5 행(디코드 클러스터·포트 구성) 근거.
 - **Agner Fog 실측 5종** (벤더가 공개 안 하는 내부 구조의 리버스엔지니어링 정본)
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AgnerFog_microarchitecture.pdf` — 인텔·AMD 코어 내부 구조 실측 해설. 벤더 문서와 실물의 간극을 볼 때.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AgnerFog_instruction_tables.pdf` — 코어별 명령 레이턴시·μop 분해 실측 표. 특정 명령의 실제 비용을 찾을 때.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AgnerFog_optimizing_assembly.pdf` — 어셈블리 수준 최적화. 포트·의존성 감각을 코드에 적용할 때.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AgnerFog_optimizing_cpp.pdf` — C++ 수준 최적화. 마이크로아키텍처 지식을 고수준 코드로 번역할 때.
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/AgnerFog_calling_conventions.pdf` — ABI·호출 규약 정리. 컴파일러 출력·스택 프레임을 읽을 때.
+  - AgnerFog microarchitecture — 인텔·AMD 코어 내부 구조 실측 해설. 벤더 문서와 실물의 간극을 볼 때.
+  - AgnerFog instruction tables — 코어별 명령 레이턴시·μop 분해 실측 표. 특정 명령의 실제 비용을 찾을 때.
+  - AgnerFog optimizing assembly — 어셈블리 수준 최적화. 포트·의존성 감각을 코드에 적용할 때.
+  - AgnerFog optimizing cpp — C++ 수준 최적화. 마이크로아키텍처 지식을 고수준 코드로 번역할 때.
+  - AgnerFog calling conventions — ABI·호출 규약 정리. 컴파일러 출력·스택 프레임을 읽을 때.
 - **RISC-V**
-  - `../../_ChipStandards/_whitepapers/CPU_ISA/RISCV_riscv-spec.pdf` — RISC-V 비특권 ISA 스펙. BOOM·CVA6·XiangShan이 구현하는 계약 원문.
+  - RISCV riscv-spec — RISC-V 비특권 ISA 스펙. BOOM·CVA6·XiangShan이 구현하는 계약 원문.

@@ -81,13 +81,11 @@ source:
 
 ## 수업 정리
 
-- [정리본/4_가변상태와_메모리](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/4_가변상태와_메모리.md)
-- [강의정리본/04_가변상태와_메모리](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/04_가변상태와_메모리.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 13: 메모리 관리와 GC](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=130)
-- [PLP 3.2, 9.1–9.2: 수명·프레임·호출 규약](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=147)
+- Hong & Ryu 13: 메모리 관리와 GC
+- PLP 3.2, 9.1–9.2: 수명·프레임·호출 규약
 
 ## 막힌점·다음확인
 

@@ -33,7 +33,7 @@ related: [10_AI_LLM_서빙, 03_AI_트랜스포머, 03_AI_저정밀_수치포맷,
 | 파이프라인 병렬 | A Pipeline-Parallel System for Depth-Recurrent Models (2611.30581) | 깊이 재귀 모델용 파이프라인 병렬 시스템 |
 | 비전 | DyLoMo-DiT (2611.30844) | CV 쪽 looped·recurrent-depth 논문 |
 
-각 논문의 다이제스트 항목은 `_Papers/digests/`의 해당 주차 파일에서 찾는다. 위 표의 한 줄은 제목과 초록에 있는 내용만 적었고 본문 분석은 하지 않았다.
+위 표의 한 줄은 제목과 초록에 있는 내용만 적었다.
 
 ## 계보·논문 연결
 

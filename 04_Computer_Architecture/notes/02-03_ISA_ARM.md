@@ -64,7 +64,6 @@ EL1=커널, EL2=하이퍼바이저가 보통 대응. 자세한 전환 메커니�
 ## 확장·생태계
 - SIMD: **NEON**(고정폭) → **SVE/SVE2**(가변길이 벡터, 서버·HPC 지향).
 - big.LITTLE: 성능 코어(Cortex-X/Neoverse-V)와 효율 코어(Cortex-A/Neoverse-N)를 한 SoC에 섞는 이종 구성 — RISC-V·x86엔 없는 ARM 생태계 특징.
-- IP 라이선스 비즈니스 관점은 `_ChipStandards/ARM·RISC-V IP.md`가 이미 다룸(이 노트와 역할 분리 — 거긴 "누가 파는가", 여긴 "ISA가 뭘 정의하는가").
 
 ## 검증 완료 (2026-10-02)
 - X0-X30/W0-W30 듀얼뷰, XZR/WZR, AAPCS64 호출규약 표 전체, NZCV/EL0-EL3, NEON→SVE/SVE2·big.LITTLE 매핑

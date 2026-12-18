@@ -20,4 +20,4 @@ note: Claude 초안. 검수 필요 — 출처 원문 대조 안 됨.
 
 ## 강의 자료
 
-- DATA401 Lec01(데이터 기반 LoD·sim-to-real 예고)·Lec02 p19–22(AI 기반 LoD) — `KU/Coursework/2026_Fall/DATA401_데이터시각화/02_Seminars/정리본/01_Introduction.md`, `02_Modeling.md`
+- DATA401 Lec01(데이터 기반 LoD·sim-to-real 예고)·Lec02 p19–22(AI 기반 LoD) — [[02_Modeling]]

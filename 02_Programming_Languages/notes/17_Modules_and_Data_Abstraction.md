@@ -58,9 +58,9 @@ source:
 
 ## 교재 대응
 
-- [ATTAPL 8–9장: ML-Style Module Systems·Type Definitions](../../_Books/PL_2005_Pierce_AdvancedTopicsTAPL.pdf#page=308)
-- [TAPL 24장: Existential Types](../../_Books/PL_2002_Pierce_TAPL.pdf#page=387)
-- [SICP 2.1, 2.4–2.5: Data Abstraction·Generic Operations](../../_Books/PL_1996_AbelsonSussman_SICP.pdf#page=81)
+- ATTAPL 8–9장: ML-Style Module Systems·Type Definitions
+- TAPL 24장: Existential Types
+- SICP 2.1, 2.4–2.5: Data Abstraction·Generic Operations
 
 ## 막힌점·다음확인
 

@@ -258,8 +258,7 @@ In-order 파이프라인이라고 이게 저절로 쉬운 것도 아니다 — �
 ## 신뢰 가능한 출처와 검증 상태
 - 본문 근거: DDCA(Harris & Harris, RISC-V edition) Ch.7, COD 4.7–4.9에 연결된 교육용 정리.
 - 2026-09-08 antigravity 반증 검증 2라운드 완료. 2차 라운드는 실제 Hennessy&Patterson *Computer
-  Architecture: A Quantitative Approach* 부록 C(Pipelining Basic and Intermediate Concepts) 영한
-  대조 번역본(`_Books\Computer Architecture - A Quantitative Approach\번역_KR\부록_대조본\
-  C_파이프라이닝_기초.md`, 그림 C.6·C.8·C.9·C.10)을 직접 대조해 정정 — 사이클 수·해저드 배치는
+  Architecture: A Quantitative Approach* 부록 C(Pipelining Basic and Intermediate Concepts)의
+  그림 C.6·C.8·C.9·C.10을 직접 대조해 정정 — 사이클 수·해저드 배치는
   여전히 교육용 단순화지만 메커니즘(forwarding 출발지·Fault/Trap 정의·stall 하드웨어 동작)은
   원서 근거로 확인됨.

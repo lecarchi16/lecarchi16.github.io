@@ -69,8 +69,8 @@ $$
 
 ## 교재 대응
 
-- [ATTAPL 3장: Effect Types and Region-Based Memory Management](../../_Books/PL_2005_Pierce_AdvancedTopicsTAPL.pdf#page=102)
-- [PLP 8.7: Files and Input/Output](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=469)
+- ATTAPL 3장: Effect Types and Region-Based Memory Management
+- PLP 8.7: Files and Input/Output
 
 ## 막힌점·다음확인
 

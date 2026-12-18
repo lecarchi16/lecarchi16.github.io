@@ -138,13 +138,12 @@ $\operatorname{unify}(\tau_1,\tau_2,\psi)$는 먼저 $\tau_1'=\operatorname{reso
 
 ## 수업 정리
 
-- [강의정리본/10_타입추론](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/10_타입추론.md)
 
 ## 교재 대응
 
-- [Hong·Ryu 24장: Type Inference](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=264)
-- [TAPL 22장: Type Reconstruction](../../_Books/PL_2002_Pierce_TAPL.pdf#page=341)
-- [ATTAPL 10장: The Essence of ML Type Inference](../../_Books/PL_2005_Pierce_AdvancedTopicsTAPL.pdf#page=404)
+- Hong·Ryu 24장: Type Inference
+- TAPL 22장: Type Reconstruction
+- ATTAPL 10장: The Essence of ML Type Inference
 
 ## 막힌점·다음확인
 

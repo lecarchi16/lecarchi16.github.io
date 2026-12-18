@@ -140,13 +140,12 @@ S(S(Z())) match { case Z() => 0 case S(n) => 1 }   // 1: Number
 
 ## 수업 정리
 
-- [강의정리본/08_대수적자료형](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/08_대수적자료형.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 21: 대수적 자료형](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=227)
-- [TAPL 11.6–11.12, 20–21: 복합·재귀 타입](../../_Books/PL_2002_Pierce_TAPL.pdf#page=150)
-- [PLP 8.1–8.4, 8.6: 자료 구조의 언어적 형태](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=402)
+- Hong & Ryu 21: 대수적 자료형
+- TAPL 11.6–11.12, 20–21: 복합·재귀 타입
+- PLP 8.1–8.4, 8.6: 자료 구조의 언어적 형태
 
 ## 막힌점·다음확인
 

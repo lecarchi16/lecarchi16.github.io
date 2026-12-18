@@ -49,7 +49,7 @@ source:
 
 ## 교재 대응
 
-- [ATTAPL 1장: Substructural Type Systems](../../_Books/PL_2005_Pierce_AdvancedTopicsTAPL.pdf#page=18)
+- ATTAPL 1장: Substructural Type Systems
 
 ## 막힌점·다음확인
 

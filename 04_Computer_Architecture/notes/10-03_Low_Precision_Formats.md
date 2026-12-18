@@ -88,7 +88,7 @@ related: [AI_LLM_서빙, AI_가속기, GPU_아키텍처]
 ## 왜 중요한가 — 아키텍처 관점
 - **비트 절반 = decode 병목 직접 완화.** decode의 토큰 속도 하한 = "읽을 바이트 ÷ HBM 대역폭"([[10-05_LLM_Serving|AI_LLM_서빙]]). 가중치·KV의 비트를 반으로 줄이면 같은 HBM에서 토큰 속도 상한이 배가 되고, 같은 용량에 배 크기의 모델·배치가 들어간다 → 포맷은 정확도와 메모리 월 사이의 환율.
 - **같은 실리콘에서 처리량 배증.** 곱셈기 면적·에너지는 피연산자 폭에 따라 줄어 텐서코어는 세대마다 저비트 배속 제공. 정밀도 릴레이 = Volta FP16 → Turing INT8/INT4 → Ampere TF32·BF16 → Hopper FP8 → Blackwell FP4 + 마이크로텐서 스케일링, AMD도 CDNA 4에서 FP4·FP6 합류([[07-01_GPU_Architecture|GPU_아키텍처]]의 정밀도 릴레이 도해가 이 연표).
-- **포맷 = 표준 전장.** IEEE 754 바깥에서 업계 컨소시엄(FP8 공동 제안, OCP MX)이 사실상 표준을 만들고 있고, 4비트에서는 NVFP4 대 MXFP4의 경쟁 구도 — 포맷은 하드웨어에 박히는 순간 세대 단위로 고정되므로 아키텍트의 결정 사항이다(연구 레이더 동향 2 "포맷 전쟁").
+- **포맷 = 표준 전장.** IEEE 754 바깥에서 업계 컨소시엄(FP8 공동 제안, OCP MX)이 사실상 표준을 만들고 있고, 4비트에서는 NVFP4 대 MXFP4의 경쟁 구도 — 포맷은 하드웨어에 박히는 순간 세대 단위로 고정되므로 아키텍트의 결정 사항이다.
 - **스케일링 로직의 하드웨어화.** 블록 스케일 곱·outlier 처리·고정밀 누적이 텐서코어와 가속기 데이터패스 안으로 들어왔다 — 수치 포맷이 소프트웨어 문제가 아니라 아키텍처 설계 변수가 됐다는 뜻.
 
 ## 핵심 구조
@@ -166,20 +166,18 @@ related: [AI_LLM_서빙, AI_가속기, GPU_아키텍처]
 </figure>
 
 ## 현재 전선 (2026)
-- **FP4의 추론 상용 진입.** Blackwell 네이티브 FP4 + 마이크로텐서 스케일링이 트리거가 되어 AMD CDNA 4(FP4·FP6)까지 합류 — 4비트 추론이 연구가 아니라 제품 스펙이 됐다. 그 위에서 NVFP4 대 MXFP4 대 메타데이터 증강 포맷의 제안이 수개월 단위로 이어지는 포맷 전쟁 국면(연구 레이더 동향 2).
-- **학습의 저비트 강하.** FP8 학습은 DeepSeek-V3가 세밀 블록 스케일링으로 대규모 실증했고, 다음 질문은 "학습까지 FP8 아래로 내려가는가" — MXFP4 네이티브 학습 연구(Quartet 등, 레이더 참조)가 그 전선.
+- **FP4의 추론 상용 진입.** Blackwell 네이티브 FP4 + 마이크로텐서 스케일링이 트리거가 되어 AMD CDNA 4(FP4·FP6)까지 합류 — 4비트 추론이 연구가 아니라 제품 스펙이 됐다. 그 위에서 NVFP4 대 MXFP4 대 메타데이터 증강 포맷의 제안이 수개월 단위로 이어지는 포맷 전쟁 국면.
+- **학습의 저비트 강하.** FP8 학습은 DeepSeek-V3가 세밀 블록 스케일링으로 대규모 실증했고, 다음 질문은 "학습까지 FP8 아래로 내려가는가" — MXFP4 네이티브 학습 연구(Quartet 등)가 그 전선.
 - **outlier 연구의 지속.** 블록 스케일링으로도 남는 outlier를 겨냥한 마이크로스케일링 변형(MicroScopiQ 등)이 이어진다 — outlier 처리를 어디까지 하드웨어에 넣을지가 가속기 설계 질문.
 - **포맷 조합의 시스템화.** 가중치·활성값·KV에 각각 다른 비트를 배정하는 조합 설계(QServe의 W4A8KV4)가 커널·서빙 시스템과 공동 설계되는 흐름 — 포맷 선택이 단일 텐서가 아니라 서빙 스택 전체의 결정이 됐다.
-- **KV 캐시로 확전.** 가중치 양자화에서 KV 캐시 양자화로 물량이 이동(레이더 동향 5) — [[10-05_LLM_Serving|AI_LLM_서빙]]의 KV 용량 문제와 이 문서가 만나는 지점.
+- **KV 캐시로 확전.** 가중치 양자화에서 KV 캐시 양자화로 물량이 이동 — [[10-05_LLM_Serving|AI_LLM_서빙]]의 KV 용량 문제와 이 문서가 만나는 지점.
 
 ## 계보·논문 연결
-- 관계 지도: `../../../_Papers/maps/03_NPU.md` **계보 3 "희소성·양자화: 모델 다이어트의 두 레인"**의 양자화 레인 — 16비트 고정소수점 입증(Gupta 2015) → GOBO → GPTQ·SmoothQuant → AWQ → QServe → AlphaQ·STaRQuant. 이 문서의 포맷 표가 그 레인이 딛고 서는 데이터타입 지반이다.
-- 도메인 큐 `../../../_Papers/domains/03_NPU.md`: GPTQ·SmoothQuant·AWQ·QServe 원논문 수집분(아래 1차 자료). 읽기 순서는 맵 제안대로 SmoothQuant → GPTQ → AWQ → QServe.
-- 이웃 위키:
+- 관련 논문: GPTQ·SmoothQuant·AWQ·QServe 원논문(아래 1차 자료). 읽기 순서: SmoothQuant → GPTQ → AWQ → QServe.
+- 관련 노트:
   - [[07-01_GPU_Architecture|GPU_아키텍처]] — 정밀도 릴레이 도해(Volta FP16 → Blackwell FP4)가 이 문서의 하드웨어 쪽 연표.
   - [[10-05_LLM_Serving|AI_LLM_서빙]] — 이 포맷들이 완화하려는 병목의 정체.
   - [[08-02_AI_Accelerators|AI_가속기]] — 저비트 MAC가 깔리는 무대.
-- 연구 레이더(Academia 루트 `_Apps/Career/진로/RESEARCH_RADAR.md` 모듈 A): **동향 2 "저정밀 FP4/마이크로스케일링(MXFP4·NVFP4)"** — 이 문서는 그 동향을 읽기 위한 배경 지식 전체다.
 
 ## 1차 자료
 ### 웹 1차 자료
@@ -187,15 +185,15 @@ related: [AI_LLM_서빙, AI_가속기, GPU_아키텍처]
 - FP8 공동 제안 논문(NVIDIA·Arm·Intel): https://arxiv.org/abs/2209.05433 — E4M3/E5M2 배분·최대값·특수값 처리의 원전.
 - IEEE 754-2019 — 부동소수점 원 표준(IEEE, 유료). FP32/FP16 정의의 뿌리.
 
-### 로컬 수집본
+### 논문·벤더 문서
 경로는 이 문서(`Notes/Wiki/AI/`) 기준 상대경로.
-- `../../../_Papers/pdfs/2022_Frantar_GPTQ.pdf` — LLM 4비트 사후 가중치 양자화(2차 정보 보정).
-- `../../../_Papers/pdfs/2022_Xiao_SmoothQuant.pdf` — 활성값 outlier 난이도를 가중치로 이전하는 W8A8.
-- `../../../_Papers/pdfs/2023_Lin_AWQ.pdf` — 활성값 인지 가중치 4비트 양자화(중요 가중치 보호).
-- `../../../_Papers/pdfs/2024_Lin_QServe.pdf` — W4A8KV4 포맷 조합의 서빙 직결 설계.
-- 텐서코어 세대별 포맷의 하드웨어 원전(같은 `_ChipStandards/_whitepapers/GPU/` 폴더):
-  - `../../../_ChipStandards/_whitepapers/GPU/NVIDIA_Volta_V100_whitepaper.pdf` — FP16 텐서코어 1세대.
-  - `../../../_ChipStandards/_whitepapers/GPU/NVIDIA_Turing_whitepaper.pdf` — INT8/INT4 정수 경로.
-  - `../../../_ChipStandards/_whitepapers/GPU/NVIDIA_Ampere_A100_whitepaper.pdf` — TF32·BF16.
-  - `../../../_ChipStandards/_whitepapers/GPU/NVIDIA_AdaLovelace_whitepaper.pdf` — 그래픽스 라인의 FP8.
-  - `../../../_ChipStandards/_whitepapers/GPU/AMD_CDNA4_whitepaper.pdf` — FP4·FP6 합류의 근거 문서.
+- Frantar 2022, GPTQ — LLM 4비트 사후 가중치 양자화(2차 정보 보정).
+- Xiao 2022, SmoothQuant — 활성값 outlier 난이도를 가중치로 이전하는 W8A8.
+- Lin 2023, AWQ — 활성값 인지 가중치 4비트 양자화(중요 가중치 보호).
+- Lin 2024, QServe — W4A8KV4 포맷 조합의 서빙 직결 설계.
+- 텐서코어 세대별 포맷의 하드웨어 원전:
+  - NVIDIA Volta V100 whitepaper — FP16 텐서코어 1세대.
+  - NVIDIA Turing whitepaper — INT8/INT4 정수 경로.
+  - NVIDIA Ampere A100 whitepaper — TF32·BF16.
+  - NVIDIA AdaLovelace whitepaper — 그래픽스 라인의 FP8.
+  - AMD CDNA4 whitepaper — FP4·FP6 합류의 근거 문서.

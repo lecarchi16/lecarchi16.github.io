@@ -57,10 +57,8 @@ OS가 CPU 제어권을 계속 쥐려면(무한루프 도는 유저 프로그램�
 ## 여기서 겹치는 과목 (겹침 지점 2/4)
 - COSE222(컴퓨터구조) — 예외 처리 하드웨어, 정밀 예외와 파이프라인/OoO의 상호작용
 - DCSS301(운영체제) — "OS is interrupt driven" 자체가 이 챕터 전체의 요약, 타이머·시스템콜·I/O 인터럽트가 스케줄러의 기반
-- COSE321(컴퓨터시스템설계, 기수강) — 원본 슬라이드는 `01_Lectures\Lec09_Interrupts.md`, 그러나
-  **실제로 참고할 건 `05_ExamPrep\2026_Spring_final\COSE321_CSD_심화정리\04_Interrupts_GIC.md`**
-  (32KB, ARM Cortex-A9/GICv1 기준) — 이 과목 기말에서 **가장 자주 출제되는 토픽**이라고 명시돼 있다.
-  이 노트의 "인터럽트/예외/트랩" 3분류는 저기서 IRQ/FIQ(HW)·SVC(SW)·Exception(비정상)으로 더 구체화됨.
+- COSE321(컴퓨터시스템설계) — 인터럽트 강의(Lec09, ARM Cortex-A9/GICv1 기준)에서 이 노트의
+  "인터럽트/예외/트랩" 3분류가 IRQ/FIQ(HW)·SVC(SW)·Exception(비정상)으로 더 구체화된다.
 
 ## 검증 완료 — RISC-V 트랩 관련 CSR·벡터 테이블
 (출처: *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture* v20211203 Ratified, Ch.3.1 —

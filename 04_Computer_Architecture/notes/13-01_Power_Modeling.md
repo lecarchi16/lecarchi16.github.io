@@ -39,7 +39,7 @@ source: ["15_Power_Thermal.md 계보1", "Study/CS/Computer_Architecture/_Papers/
 <figcaption class="figcap">그림 — 아키텍처 모델(빠르지만 거친 가정)·RTL/게이트 추정(조건에 민감)·실측(강하지만 sensor 한계)은 신뢰도가 다른 별개의 증거다</figcaption>
 </figure>
 
-RTL/gate-level 전력 추정은 switching trace·cell library·전압·corner 등의 조건에 의존한다. 상위 모델·합성 결과·제작 chip 측정은 각각 다른 증거다. vault의 `_Bench/power_models` 디렉터리는 존재하지만 이 노트 작성 중 도구 실행·보정은 하지 않았다. 노트와 실험 빌드의 home은 분리한다.
+RTL/gate-level 전력 추정은 switching trace·cell library·전압·corner 등의 조건에 의존한다. 상위 모델·합성 결과·제작 chip 측정은 각각 다른 증거다.
 
 ## 측정 범위와 sensor 한계
 

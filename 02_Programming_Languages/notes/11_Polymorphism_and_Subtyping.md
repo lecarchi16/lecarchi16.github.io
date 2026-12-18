@@ -213,13 +213,12 @@ $$
 
 ## 수업 정리
 
-- [강의정리본/09_다형성](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/09_다형성.md)
 
 ## 교재 대응
 
-- [Hong·Ryu 22–23장: Parametric Polymorphism·Subtyping](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=242)
-- [TAPL 15–17, 19.3, 23, 26, 28: 다형성과 서브타이핑](../../_Books/PL_2002_Pierce_TAPL.pdf#page=205)
-- [PLP 7.3: Generic Subroutines and Classes](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=371)
+- Hong·Ryu 22–23장: Parametric Polymorphism·Subtyping
+- TAPL 15–17, 19.3, 23, 26, 28: 다형성과 서브타이핑
+- PLP 7.3: Generic Subroutines and Classes
 
 ## 막힌점·다음확인
 

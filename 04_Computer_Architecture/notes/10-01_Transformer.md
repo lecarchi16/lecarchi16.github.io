@@ -173,24 +173,22 @@ RNN은 토큰을 한 개씩 순서대로 처리해야 해서 GPU의 병렬성을
 
 ## 현재 전선 (2026)
 - **KV 캐시 다이어트의 주류화.** GQA는 신형 오픈 모델의 사실상 표준(Llama 2 70B부터 채택), DeepSeek MLA(2024)는 저랭크 압축으로 캐시를 자릿수 단위로 줄여 서빙 경제성을 바꿨다 — "어텐션 변형 = 메모리 최적화"가 모델 설계의 상수가 된 국면.
-- **커널 전선의 세대 교체.** FlashAttention-3(Hopper 비동기·FP8, 2024)에 이어 FA-4가 차세대 GPU 표적으로 진행(`../../../_Papers/maps/03_NPU.md` 계보 2 커널 축).
+- **커널 전선의 세대 교체.** FlashAttention-3(Hopper 비동기·FP8, 2024)에 이어 FA-4가 차세대 GPU 표적으로 진행.
 - **장문맥 = 용량 전쟁.** 백만 토큰급 컨텍스트 상용화(Gemini 1.5 등)로 KV 캐시가 대역폭을 넘어 용량 바운드로 — prefill/decode 분리 서빙(Splitwise·DistServe)과 KV 중심 클러스터 운영(Mooncake)이 그 대응.
 - **제곱 연산의 우회로 경쟁.** SSM(Mamba·Mamba-2), 어텐션+SSM 하이브리드(Jamba류), 학습 단계부터 희소화한 어텐션(DeepSeek NSA, 2025) — 전부 "n 제곱과 KV 캐시를 피하려는" 시도지만, 아직 풀 어텐션이 품질 기준점.
-- **칩으로 내려온 어텐션.** 어텐션 전용 가속 유닛 연구(A3·SpAtten 계보)와 KV 캐시를 표적으로 한 PIM·근메모리 연산 제안이 이어진다 — 상위 문서 `../AI_가속기.md`·`../HBM.md`의 접점.
+- **칩으로 내려온 어텐션.** 어텐션 전용 가속 유닛 연구(A3·SpAtten 계보)와 KV 캐시를 표적으로 한 PIM·근메모리 연산 제안이 이어진다 — [[08-02_AI_Accelerators]]·[[05-06_HBM]]과 만나는 지점.
 
 ## 계보·논문 연결
-- 관계 지도: `../../../_Papers/maps/03_NPU.md` **계보 2 "LLM 추론 서빙"** — 커널 축(FlashAttention → FA-2 → FA-3 → FA-4)과 시스템 축(vLLM → Sarathi → Splitwise·DistServe → Mooncake) 전체가 이 문서의 어텐션·KV 캐시 구조에서 파생된다. **계보 4 모델 진화 축**(Transformer 2017 → GPT-3 → LLaMA → DeepSeek-V2 MLA·V3)은 구조 자체의 변천.
-- 도메인 큐 `../../../_Papers/domains/03_NPU.md`: Vaswani(Transformer)·Dao(FlashAttention 1–4)·Kwon(vLLM)·Ham(A3) 원논문 수집됨.
-- 짝 문서: 같은 폴더 `AI_학습과_추론.md`(이 구조가 학습·추론에서 어떻게 다르게 돌아가나), 상위 폴더 `../AI_가속기.md`·`../HBM.md`.
+- 관련 논문: Vaswani(Transformer)·Dao(FlashAttention 1–4)·Kwon(vLLM)·Ham(A3) 원논문.
 - 인터랙티브 버전: cs-trends `/ai` 페이지(:8103)가 이 문서의 시각 버전이다.
 
 ## 1차 자료
-### 로컬 수집본
+### 논문
 경로는 이 문서(`Notes/Wiki/AI/`) 기준 상대경로.
-- `../../../_Papers/pdfs/2017_Vaswani_Attention_All_You.pdf` — 원논문 "Attention Is All You Need". Q·K·V·멀티헤드·인코더-디코더 구조의 원전.
-- `../../../_Papers/pdfs/2022_Dao_FlashAttention.pdf` — IO-인지 타일링 어텐션 커널. "n×n 행렬의 HBM 왕복 제거" 절의 근거.
-- `../../../_Papers/pdfs/2024_Shah_FlashAttention-3.pdf` — Hopper 비동기·FP8 세대.
-- `../../../_Papers/pdfs/2023_Kwon_Efficient_Memory_Management.pdf` — PagedAttention. KV 캐시 관리 축의 원전.
+- Vaswani 2017, Attention All You — 원논문 "Attention Is All You Need". Q·K·V·멀티헤드·인코더-디코더 구조의 원전.
+- Dao 2022, FlashAttention — IO-인지 타일링 어텐션 커널. "n×n 행렬의 HBM 왕복 제거" 절의 근거.
+- Shah 2024, FlashAttention-3 — Hopper 비동기·FP8 세대.
+- Kwon 2023, Efficient Memory Management — PagedAttention. KV 캐시 관리 축의 원전.
 
 ### 웹 1차 자료
 - Attention Is All You Need: https://arxiv.org/abs/1706.03762

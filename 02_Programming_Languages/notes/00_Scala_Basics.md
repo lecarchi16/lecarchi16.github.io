@@ -308,12 +308,10 @@ case class Point(x: Int, y: Int, color: String):
 
 ## 수업 정리
 
-- [정리본: 0_Scala](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/0_Scala.md)
-- [강의정리본: 00_Scala](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/00_Scala.md)
 
 ## 교재 대응
 
-- [Hong & Ryu: Scala](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=11): 2장 Introduction to Scala, 3장 Immutability, 4장 Functions, 5장 Pattern Matching.
+- Hong & Ryu: Scala: 2장 Introduction to Scala, 3장 Immutability, 4장 Functions, 5장 Pattern Matching.
 
 - 2.3.7–2.6은 클래스·객체와 실행·빌드, 3.3은 꼬리 호출 최적화, 4.3은 closure에 대응한다.
 - 5.1과 5.3은 자료형을 구성하는 생성자·객체와 Scala 패턴 종류에 대응한다.

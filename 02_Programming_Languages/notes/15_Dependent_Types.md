@@ -65,7 +65,7 @@ $$
 
 ## 교재 대응
 
-- [ATTAPL 2장: Dependent Types](../../_Books/PL_2005_Pierce_AdvancedTopicsTAPL.pdf#page=60)
+- ATTAPL 2장: Dependent Types
 
 ## 막힌점·다음확인
 

@@ -121,16 +121,12 @@ $$
 
 ## 수업 정리
 
-- [정리본/1_구문과_의미론](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/1_구문과_의미론.md)
-- [강의정리본/01_구문과_의미론](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/01_구문과_의미론.md)
-- [정리본/6_지속](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/6_지속.md)
-- [강의정리본/06_지속](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/06_지속.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 6.4, 15.4: 의미론과 small-step](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=72)
-- [TAPL 2.4, 3.3–3.5, 4: 귀납·평가·구현](../../_Books/PL_2002_Pierce_TAPL.pdf#page=43)
-- [SICP 4.1: 메타순환 평가기](../../_Books/PL_1996_AbelsonSussman_SICP.pdf#page=299)
+- Hong & Ryu 6.4, 15.4: 의미론과 small-step
+- TAPL 2.4, 3.3–3.5, 4: 귀납·평가·구현
+- SICP 4.1: 메타순환 평가기
 
 ## 막힌점·다음확인
 

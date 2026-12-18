@@ -78,7 +78,7 @@ status: draft
 - **추론 decode = memory-bound.**
   - **낮은 연산강도** — 배치가 작으면 읽어온 가중치 1개당 연산이 곱셈-누적 1번 수준 → **토큰 생성 속도의 상한 = HBM 대역폭**. GPU 연산기 대부분이 놀면서 메모리만 바쁜 상태.
   - **두 병목 공존** — prefill만은 학습처럼 병렬이라 compute-bound → 한 서빙 안에 두 병목이 공존.
-- **업계 무게중심이 추론으로 이동한 하드웨어적 이유.** 모델은 한 번 학습해 수억 명에게 서빙되므로 총비용의 축이 추론으로 넘어왔고, 그 추론이 대역폭 바운드 → 추론 우선 칩(TPU Ironwood·FuriosaAI RNGD)·decode 표적 PIM·prefill/decode 머신 분리가 전부 이 한 문장에서 나온다. 상위 문서 `../HBM.md`·`../AI_가속기.md`의 문제의식과 같은 축.
+- **업계 무게중심이 추론으로 이동한 하드웨어적 이유.** 모델은 한 번 학습해 수억 명에게 서빙되므로 총비용의 축이 추론으로 넘어왔고, 그 추론이 대역폭 바운드 → 추론 우선 칩(TPU Ironwood·FuriosaAI RNGD)·decode 표적 PIM·prefill/decode 머신 분리가 전부 이 한 문장에서 나온다. [[05-06_HBM]]·[[08-02_AI_Accelerators]]의 문제의식과 같은 축.
 - **학습 시스템과 서빙 시스템이 다른 계보인 이유.**
   - **학습의 문제** — "가중치·gradient·옵티마이저 상태를 수천 GPU에 나누고 통신을 숨기기" → ZeRO(상태 샤딩)·Megatron-LM(텐서·파이프라인 병렬).
   - **서빙의 문제** — "지연·처리량·KV 캐시 메모리 관리" → vLLM·DistServe.
@@ -125,25 +125,22 @@ status: draft
 </figure>
 
 ## 현재 전선 (2026)
-- **추론 전용 하드웨어 세대의 개막.** TPU Ironwood(7세대, 추론 우선 설계)·FuriosaAI RNGD(저전력 추론 전용, 2026-01 양산) — "학습 칩으로 추론도"에서 추론 독립 설계로(근거는 `../AI_가속기.md` 현재 전선).
+- **추론 전용 하드웨어 세대의 개막.** TPU Ironwood(7세대, 추론 우선 설계)·FuriosaAI RNGD(저전력 추론 전용, 2026-01 양산) — "학습 칩으로 추론도"에서 추론 독립 설계로.
 - **prefill/decode 분리의 표준화.** 두 국면의 병목이 달라 아예 다른 머신 풀에 배치(Splitwise·DistServe)하고, KV 캐시 전달을 중심으로 클러스터를 운영(Mooncake)하는 구도가 서빙의 기본형이 되는 중.
 - **저정밀의 양면 전진.** 학습은 BF16에서 FP8로(DeepSeek-V3가 FP8 학습을 대규모 실증), 추론은 W4A8KV4급 양자화 서빙(QServe 계열)까지 — 같은 "바이트 줄이기"지만 학습은 gradient 안정성, 추론은 대역폭이 동기.
 - **추론이 학습 안으로 되돌아옴.** 추론 시간 연산 스케일링(o1·DeepSeek-R1류 reasoning 모델)과 강화학습·합성 데이터 파이프라인은 학습 루프 안에서 대량 생성(=추론)을 돌린다 — 학습/추론 인프라 경계가 흐려지는 새 국면.
-- **decode 대역폭 병목 = PIM의 표적.** "매 토큰 가중치·KV 재로드"가 정확히 메모리 안 연산이 노리는 워크로드 — PIM 상용 재도전의 논거(레이더 동향 참조).
+- **decode 대역폭 병목 = PIM의 표적.** "매 토큰 가중치·KV 재로드"가 정확히 메모리 안 연산이 노리는 워크로드 — PIM 상용 재도전의 논거.
 
 ## 계보·논문 연결
-- 관계 지도: `../../../_Papers/maps/03_NPU.md` — **계보 4 학습 시스템 축**(PipeDream → ZeRO → Megatron-LM → Llama3 인프라 보고서)이 학습 쪽, **계보 2 "LLM 추론 서빙"**(FlashAttention 커널 축 + vLLM → Splitwise·DistServe → Mooncake 시스템 축)이 추론 쪽 — 이 문서의 "다른 병목 → 다른 계보" 논지의 실제 지도다.
-- 연구 레이더 `../../../연구지형_2024-2026_Claude.md`: 검증 트렌드 **"LLM 추론 가속 = 최대 화두"**와 **"PIM = 전용 세션이 편성되는 주류"**가 이 문서의 좌표 — 업계 "학습→추론 이동"의 학계 단면.
-- 짝 문서: 같은 폴더 `AI_트랜스포머.md`(KV 캐시·어텐션 구조의 정의), 상위 폴더 `../AI_가속기.md`(prefill/decode 이질성이 칩 설계로 내려온 경로)·`../HBM.md`(대역폭 공급 측).
-- 도메인 큐 `../../../_Papers/domains/03_NPU.md`: ZeRO·Megatron-LM·Pope(추론 스케일링 분석)·vLLM·SGLang 원논문 수집됨.
+- 관련 논문: ZeRO·Megatron-LM·Pope(추론 스케일링 분석)·vLLM·SGLang 원논문.
 
 ## 1차 자료
-### 로컬 수집본
+### 논문
 경로는 이 문서(`Notes/Wiki/AI/`) 기준 상대경로.
-- `../../../_Papers/pdfs/2019_Rajbhandari_ZeRO.pdf` — 옵티마이저 상태 샤딩. "파라미터당 약 16바이트" 계산과 학습 메모리 구성의 원전.
-- `../../../_Papers/pdfs/2021_Narayanan_Efficient_Large-Scale_Language.pdf` — 텐서·파이프라인 병렬 결합 학습. 학습 계보의 골격.
-- `../../../_Papers/pdfs/2022_Pope_Efficiently_Scaling_Transformer.pdf` — 트랜스포머 추론 효율 분석(구글). prefill/decode 병목 구분의 표준 참고문헌.
-- `../../../_Papers/pdfs/2023_Kwon_Efficient_Memory_Management.pdf` — PagedAttention 서빙. 서빙 계보의 출발점.
+- Rajbhandari 2019, ZeRO — 옵티마이저 상태 샤딩. "파라미터당 약 16바이트" 계산과 학습 메모리 구성의 원전.
+- Narayanan 2021, Efficient Large-Scale Language — 텐서·파이프라인 병렬 결합 학습. 학습 계보의 골격.
+- Pope 2022, Efficiently Scaling Transformer — 트랜스포머 추론 효율 분석(구글). prefill/decode 병목 구분의 표준 참고문헌.
+- Kwon 2023, Efficient Memory Management — PagedAttention 서빙. 서빙 계보의 출발점.
 
 ### 웹 1차 자료
 - ZeRO: https://arxiv.org/abs/1910.02054

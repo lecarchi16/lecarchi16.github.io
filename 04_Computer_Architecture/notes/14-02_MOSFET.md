@@ -23,6 +23,6 @@ status: draft
 - **GAA(Gate-All-Around)/나노시트**: 채널을 아예 가늘게 썰어 여러 겹 쌓고, 게이트가 각 채널을 4면 전체로 완전히 감싼다. 삼성이 2022년(3nm, "MBCFET") 최초 양산, Intel도 "RibbonFET"으로 뒤따름. FinFET이 핀 높이를 계속 올려 전류를 늘리는 데 한계에 부딪히자 등장한 다음 세대.
 
 ## 참고 자료
-- `14-03_CMOS_Gates.md` — 이 스위치 두 개(NMOS+PMOS)로 인버터·NAND·NOR를 만드는 법.
-- `_Books/CMOS VLSI Design A Circuits and Systems Perspective, 4th Edition/번역_KR/02_MOS트랜지스터이론.md` — MOSFET I-V 특성, 문턱전압, 채널 길이 변조 등 회로 이론 전체.
-- `14-01_Design_To_Product.md` — 이 트랜지스터가 실제로 웨이퍼 위에 만들어지는 전체 공정.
+- [[14-03_CMOS_Gates]] — 이 스위치 두 개(NMOS+PMOS)로 인버터·NAND·NOR를 만드는 법.
+- Weste·Harris, CMOS VLSI Design 4판 2장 — MOSFET I-V 특성, 문턱전압, 채널 길이 변조 등 회로 이론 전체.
+- [[14-01_Design_To_Product]] — 이 트랜지스터가 실제로 웨이퍼 위에 만들어지는 전체 공정.

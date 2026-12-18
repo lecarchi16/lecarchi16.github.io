@@ -323,7 +323,7 @@ Intel이 Haswell(2013)에서 전압 조절을 다이 안에 넣었다(FIVR). 각
 
 ## 참고 자료
 
-- `_Books/Computer Architecture - A Quantitative Approach/번역_KR/부록_대조본/M_역사적관점.md` — H&P 부록 M 영한 대조본. §M.2 초기 발전, **§M.3 메모리 계층구조와 보호의 발전**(L2~L4의 1차 근거), §M.4 ISA 진화, §M.5 파이프라이닝·ILP(L0).
+- H&P 부록 M(역사적 관점) — §M.2 초기 발전, **§M.3 메모리 계층구조와 보호의 발전**(L2~L4의 1차 근거), §M.4 ISA 진화, §M.5 파이프라이닝·ILP(L0).
 - [[14-01_Design_To_Product]] — "무엇을 온칩으로 넣을지"가 실제 설계 공정 어느 단계에서 결정되는지.
 
 ## TODO(남은 것)

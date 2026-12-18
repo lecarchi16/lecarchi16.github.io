@@ -159,34 +159,30 @@ HBM의 베이스 다이(로직 공정)에 SIMD·MAC 유닛 탑재. DRAM 다이�
 | 6 | Rhu+ 2024 PathfindingPIM | 설계공간 체계화, 현재 기준점 |
 | 7 | TokenStack / PIMphony (2026) | LLM 서빙 최신 |
 
-`_Papers/maps/04_Memory.md` — 계보 4(PIM 분기) 참조.
 
 ## 1차 자료 (로컬 + 웹)
 
 ### 로컬 PDF
-- `_Papers/pdfs/1997_Patterson_Case_Intelligent_RAM.pdf`
-- `_Papers/pdfs/2015_Ahn_PIM-enabled_instructions.pdf`
-- `_Papers/pdfs/2017_Seshadri_Ambit.pdf`
-- `_Papers/pdfs/2019_Devaux_True_Processing_Memory.pdf`
-- `_Papers/pdfs/2023_Hyun_Pathfinding_Future_PIM.pdf`
-- `_Papers/pdfs/2025_Lee_PIM-malloc.pdf`
-- `_Papers/pdfs/2026_Li_TokenStack.pdf`
-- `_Papers/pdfs/2024_Kwon_PIMphony.pdf`
-- `_Papers/pdfs/2025_Duan_HPIM.pdf`
-- `_ChipStandards/_whitepapers/Memory_DRAM/Mutlu_Modern-Primer-on-PIM.pdf`
-- `_ChipStandards/_whitepapers/Memory_DRAM/Mutlu_Memory-Centric-Computing_2025.pdf`
+- Patterson 1997, Case Intelligent RAM
+- Ahn 2015, PIM-enabled instructions
+- Seshadri 2017, Ambit
+- Devaux 2019, True Processing Memory
+- Hyun 2023, Pathfinding Future PIM
+- Lee 2025, PIM-malloc
+- Li 2026, TokenStack
+- Kwon 2024, PIMphony
+- Duan 2025, HPIM
+- Mutlu Modern-Primer-on-PIM
+- Mutlu Memory-Centric-Computing 2025
 
 ### HotChips 슬라이드
-- `_Papers/pdfs/2021_Kim_Aquabolt-XL_Samsung_HBM2-PIM.pdf`
-- `_Papers/pdfs/2022_Kwon_System_Architecture_Software.pdf`
-- `_Papers/pdfs/2023_Kwon_Memory-Centric_Computing_SK.pdf`
+- Kim 2021, Aquabolt-XL Samsung HBM2-PIM
+- Kwon 2022, System Architecture Software
+- Kwon 2023, Memory-Centric Computing SK
 
 ### 스터디 가이드
-- `_Papers/study_guides/Memory/Memory_2019_Devaux_UPMEM_LineByLine_Claude.md`
-- `_Papers/study_guides/Memory/Memory_2024_Rhu_PathfindingPIM_StudyGuide_Claude.md`
 
 ### 강의
-- `_Courses/ComputerArchitecture/ETH_Mutlu_Arch/ETH_PIM_PnS_Fall2024/` — Mutlu ETH PIM 전용 강의 슬라이드 전집
 
 ### 웹
 - https://people.inf.ethz.ch/omutlu/ — Mutlu 연구실(PIM 주요 출처)

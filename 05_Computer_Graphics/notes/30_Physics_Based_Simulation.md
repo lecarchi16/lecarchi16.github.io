@@ -18,4 +18,4 @@ note: Claude 초안. 검수 필요 — 출처 원문 대조 안 됨.
 
 ## 강의 자료
 
-- DATA401 Lec01(물리 시뮬레이션 예고) — `KU/Coursework/2026_Fall/DATA401_데이터시각화/02_Seminars/정리본/01_Introduction.md`
+- DATA401 Lec01(물리 시뮬레이션 예고)

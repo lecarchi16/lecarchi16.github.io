@@ -70,7 +70,7 @@ NAND 플래시는 트랜지스터의 게이트에 전하를 가둬 데이터를 
 </figure>
 
 ## 왜 중요한가 — 아키텍처 관점
-- **HBF(High Bandwidth Flash) — LLM 메모리 장벽의 용량 축 대안.** `_Papers/maps/04_Memory.md` 계보 3("LLM 메모리 장벽: HBM 대안 지도")의 용량 축이 정확히 NAND다. SanDisk–SK하이닉스가 HBF 표준화 MOU(2025-08-06)를 맺고 OCP 워크스트림으로 글로벌 표준화를 킥오프(2026-02-25)했다 — HBM과 같은 풋프린트에 16-die NAND 스택, 목표 읽기 1.6 TB/s·스택당 512 GB(DRAM 대비 8–16배 용량), 샘플 2026 하반기·첫 상용 2027 초. LLM 추론의 KV 캐시·가중치 용량 바운드가 동력이고, TileLens(read amplification 해결)·FlashAccel(GPU 통합 풀스택)이 이 하드웨어를 겨냥한 시스템 연구의 선두다.
+- **HBF(High Bandwidth Flash) — LLM 메모리 장벽의 용량 축 대안.** LLM 메모리 장벽의 용량 축 대안이 바로 NAND다. SanDisk–SK하이닉스가 HBF 표준화 MOU(2025-08-06)를 맺고 OCP 워크스트림으로 글로벌 표준화를 킥오프(2026-02-25)했다 — HBM과 같은 풋프린트에 16-die NAND 스택, 목표 읽기 1.6 TB/s·스택당 512 GB(DRAM 대비 8–16배 용량), 샘플 2026 하반기·첫 상용 2027 초. LLM 추론의 KV 캐시·가중치 용량 바운드가 동력이고, TileLens(read amplification 해결)·FlashAccel(GPU 통합 풀스택)이 이 하드웨어를 겨냥한 시스템 연구의 선두다.
 - **컴퓨테이셔널 스토리지·near-storage.** 데이터를 프로세서로 옮기지 않고 스토리지 안·옆에서 연산하는 축 — D-NOVA(RAG 벡터 검색을 3D NAND 특성에 맞춰 인스토리지 완결, 7/21 일일 다이제스트), InstInfer(장문맥 LLM 추론의 어텐션을 인스토리지로 오프로드) 계열이 큐에 있고, DockerSSD·MegIS 같은 인스토리지 컴퓨팅 논문들도 같은 문제의식이다. PIM이 DRAM에서 하는 일을 NAND 층에서 하는 셈.
 - **오류·신뢰성이 아키텍처 문제.** NAND 셀은 P/E 사이클 마모·리텐션 손실·read disturb·셀 간 간섭으로 원래 "많이 틀리는" 매체다. 이를 ECC·FTL·전압 튜닝으로 시스템이 흡수하는 구조라, 오류 특성의 이해가 곧 SSD 아키텍처 설계의 전제다 — Cai–Mutlu의 오류 특성화·완화·복구 서베이 2편이 이 분야의 표준 입문(로컬 보유, §1차 자료).
 - **인터페이스 표준의 정치경제 표본.** ONFI vs Toggle 양 진영 병립, JEDEC 경유 상호운용(JESD230), 그리고 HBF에서 재현되는 표준화 경쟁(OCP 경유)까지 — 표준이 어떻게 만들어지고 갈라지는지 보는 실물 사례로 PCIe/CXL/UCIe 문서들과 짝을 이룬다.
@@ -182,28 +182,24 @@ ONFI 스펙 전질을 로컬 보유(§1차 자료) — 연·월은 각 스펙 �
 
 ## 현재 전선 (2026)
 - **HBF 표준화 국면.** OCP 워크스트림 진행 중 — SK하이닉스는 HBM 중심 + HBF 보완재, 삼성은 AI 메모리·스토리지 구조 재편의 축으로 접근이 갈린다. 샘플 2026 하반기 예정. 시스템 연구(TileLens → FlashAccel)가 표준화와 동시 진행되는 드문 국면.
-- **초고적층 경쟁.** Kioxia·SanDisk가 1,000단 지향 QLC 3D 플래시를 발표(멀티 스택 셀 어레이 Cu 직접 본딩, 2026 학회 — `_Papers/digests/2026-H1_학회스캔.md`). 적층 수가 곧 GB당 비용 로드맵.
+- **초고적층 경쟁.** Kioxia·SanDisk가 1,000단 지향 QLC 3D 플래시를 발표. 적층 수가 곧 GB당 비용 로드맵.
 - **인터페이스 속도의 재정의.** ONFI 6.0(4800 MT/s)까지 온 다이 인터페이스가 HBF에서는 "스택 × 광폭"으로 재편될 판 — HBM이 DDR에 했던 전환을 NAND에 반복하는 구도.
 - **near-storage의 응용 확장.** RAG 벡터 검색(D-NOVA)·장문맥 추론(InstInfer)·유전체 분석(MegIS) 등 워크로드별 인스토리지 설계가 큐에 쌓이는 중 — "스토리지 안 70%/밖 30%" 같은 병목 재진단이 논문 기여의 핵심이 되는 단계.
 
 ## 계보·논문 연결
-- 관계 지도: `_Papers/maps/04_Memory.md` **계보 3 "LLM 메모리 장벽" 용량 축(플래시로)** — HBF 표준화 ← TileLens(7/6 주) · FlashAccel(7/20 주). 같은 지도 **근저장 확장** 노드에 D-NOVA(RAG)·유전체 storage-centric.
-- 도메인 큐 `_Papers/domains/04_Memory.md`: AERO(2024, NAND 소거 동작 적응화) · MegIS(2024, 인스토리지 유전체 분석) · MCFlash(2026, 3D NAND).
-- `_Papers/maps/06_Datacenter.md`: DockerSSD(2024) — 컨테이너를 SSD 안에서 실행하는 인스토리지 컴퓨팅.
-- 연표: `_Papers/digests/2022-2026_LLM시대_연표.md` — HBF MOU(2025-08)·표준화 킥오프(2026-02) 항목. `_Papers/digests/2012-2021_DSA전환_연표.md` — 3D XPoint(DRAM–NAND 사이 계층 시도, 2022 종료)의 반면교사.
-- 관련 위키: `HBM.md`(HBF가 모방하는 적층·광폭 원형) · `DDR_LPDDR.md`(NV-LPDDR4가 차용한 LPDDR 신호 기술) · `CXL.md`(용량 계층의 경쟁 경로).
+- 관련 논문: AERO(2024, NAND 소거 동작 적응화) · MegIS(2024, 인스토리지 유전체 분석) · MCFlash(2026, 3D NAND).
 
 ## 1차 자료
 - ONFI 공식: https://onfi.org — 스펙 무료 공개(회원 게이트 없음).
 
-### 로컬 수집본
+### 표준 문서
 경로는 이 문서(`Notes/Wiki/`) 기준 상대경로.
-- **ONFI 스펙 전질 21종 보유**: `../../_ChipStandards/_whitepapers/NAND_Flash/ONFI_specs/` — onfi 1.0(2006)부터 6.0(2025)까지 본 스펙 15종 + JESD230 상호운용 표준 4개 리비전(2012–2019) + BA NAND·커넥터 부속 스펙 각 1종(그 외 기술 정오표 1건). 대표:
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/ONFI_specs/onfi_1_0_gold.pdf` — 원점(2006).
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/ONFI_specs/onfi_3_0_gold.pdf` — NV-DDR2 전환점(2011).
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/ONFI_specs/onfi_5_0_gold.pdf` — NV-LPDDR4 도입(2021).
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/ONFI_specs/ONFI_6_0_Final.pdf` — 현행 최신(2025-12).
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/ONFI_specs/jesd230d-oct-212019.pdf` — ONFI–Toggle 상호운용(JEDEC) 최신 리비전.
+- **ONFI 스펙**: onfi 1.0(2006)부터 6.0(2025)까지 본 스펙 15종 + JESD230 상호운용 표준 4개 리비전(2012–2019) + BA NAND·커넥터 부속 스펙 각 1종(그 외 기술 정오표 1건). 대표:
+  - onfi 1 0 gold — 원점(2006).
+  - onfi 3 0 gold — NV-DDR2 전환점(2011).
+  - onfi 5 0 gold — NV-LPDDR4 도입(2021).
+  - ONFI 6 0 Final — 현행 최신(2025-12).
+  - jesd230d-oct-212019 — ONFI–Toggle 상호운용(JEDEC) 최신 리비전.
 - **플래시 오류 아키텍처 — Cai–Mutlu 2편**:
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/Cai-Mutlu_Flash-SSD-Errors-Mitigation-Recovery_ProcIEEE.pdf` — 오류 특성화·완화·복구 서베이(Proc. IEEE).
-  - `../../_ChipStandards/_whitepapers/NAND_Flash/Cai-Mutlu_Errors-in-Flash-Memory-SSDs.pdf` — 같은 주제의 확장판.
+  - Cai-Mutlu Flash-SSD-Errors-Mitigation-Recovery ProcIEEE — 오류 특성화·완화·복구 서베이(Proc. IEEE).
+  - Cai-Mutlu Errors-in-Flash-Memory-SSDs — 같은 주제의 확장판.

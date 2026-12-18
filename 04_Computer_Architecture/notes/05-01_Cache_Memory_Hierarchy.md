@@ -302,25 +302,20 @@ AMAT = Hit Time + Miss Rate × Miss Penalty
 - [[05-07_PIM_NDP]] — 캐시 계층을 "거치는" 게 아니라 **메모리 안에서 연산해 계층 이동 자체를 생략**. 이 노트의 전제("연산은 캐시 밖에서, 데이터만 캐시로 옮긴다")가 깨지는 지점.
 - [[12-02_RowHammer]] — Rowhammer류는 캐시 미스로 유도한 반복 DRAM 접근을 공격 표면으로 쓴다. 이 노트의 "미스가 왜 나는가"가 그대로 공격 벡터가 된다.
 - [[09-03_CXL]] — 캐시 일관성(coherence)을 소켓 밖·랙 단위로 확장.
-- [[05-02_Cache_Coherence]] — 이 노트는 단일 코어 관점이라 다루지 않은 멀티코어 일관성(MESI 등)의 다음 장. `ACA-Lec07_Coherence.md`(COSE321 자료, ARM 실제 구현 포함)로 대조·보강됨.
+- [[05-02_Cache_Coherence]] — 이 노트는 단일 코어 관점이라 다루지 않은 멀티코어 일관성(MESI 등)의 다음 장. COSE321 강의자료(ARM 실제 구현 포함)로 대조·보강됨.
 
 ## 여기서 겹치는 과목
 - COSE222(컴퓨터구조) — 캐시 설계·성능 계산이 핵심 챕터
 - DCSS301(운영체제) — 캐싱을 페이지 교체·버퍼캐시로 일반화한 정책 레벨
-- COSE321(컴퓨터시스템설계, 기수강) — 원본 슬라이드는 `01_Lectures\Lec10_ARM_Caches.md`, 그러나
-  **실제로 참고할 건 `05_ExamPrep\2026_Spring_final\COSE321_CSD_심화정리\05_Cache.md`** — 이 노트가
-  "기초"로 뭉뚱그린 direct-mapped/set-associative/fully의 access time·hit rate·비용 트레이드오프를
-  ARM 구체 수치(1KB/64B라인 계산 예, comparator 개수, direct 1클럭 vs fully ~5클럭)로 이미 다 풀어놨다
-  — 이 노트를 다시 쓰지 말고 저기로 가서 볼 것.
+- COSE321(컴퓨터시스템설계) — ARM 캐시 강의(Lec10)가 direct-mapped/set-associative/fully의 access
+  time·hit rate·비용 트레이드오프를 ARM 구체 수치(1KB/64B라인 계산 예, comparator 개수, direct 1클럭 vs
+  fully ~5클럭)로 다룬다.
 
 ## TODO(검증 필요)
-- ~~캐시 일관성(coherence, MESI 등) 분리 여부~~ — [[05-02_Cache_Coherence]]으로 분리 완료(2026-09-09,
-  COSE321 `ACA-Lec07_Coherence.md` 대조·보강). 위 "더 깊이" 섹션에 링크 걸어둠.
 - pseudo-LRU 실제 구현(트리 기반) 예시
 
 ## 신뢰 가능한 출처와 검증 상태
 codex 초안, 캐시 크기·비트수 예시는 교육용 단순화. 2026-09-08 antigravity 반증 검증 2라운드 완료 —
 2차 라운드는 실제 Hennessy&Patterson *Computer Architecture: A Quantitative Approach* 부록 B(Review
-of Memory Hierarchy) 영한 대조 번역본(`_Books\Computer Architecture - A Quantitative Approach\
-번역_KR\부록_대조본\B_메모리계층복습.md`, 그림 B.3·B.5·B.8·B.9)을 직접 대조해 정정 — 세트 인덱스
+of Memory Hierarchy)의 그림 B.3·B.5·B.8·B.9를 직접 대조해 정정 — 세트 인덱스
 계산·Hit Time 트레이드오프·3C 모델·write buffer는 원서 근거로 확인됨.

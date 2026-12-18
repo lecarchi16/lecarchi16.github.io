@@ -124,22 +124,17 @@ UCIe는 2022년 인텔·AMD·TSMC·삼성 등이 결성한 컨소시엄이 만�
 
 ## 계보·논문 연결
 
-- `_Papers/maps/05_Interconnect.md` **계보 1(온칩 NoC ↔ 칩렛·오프칩 축)의 핵심 노드** — 읽기 순서상 UCIe(2022)는 NVSwitch(HC'18)·Li 실측(2019) 다음, CXL 4.0 백서(2026) 앞. 같은 지도의 광 축(Intel OCI 광 I/O 칩렛 HC'24, Celestial AI HC'25)은 D2D의 매체 교체 후속편.
-- `_Papers/maps/01_CPU.md` 상용 CPU 릴레이 — AMD Zen2(2019)가 칩렛 CPU의 상용 원점. UCIe는 그 방식을 표준으로 일반화한 것.
-- `_Papers/maps/02_GPU.md` — AMD MI200(HC34, 2022)이 칩렛 GPU의 대안 경로 곁가지로 등록되어 있음. MI300은 그 직계.
-- `_Papers/maps/03_NPU.md` — 도메인 큐의 CIMERA(CIM+인터커넥트, 7/20 주)처럼 연산-이동 축 논문들이 칩렛 인터커넥트를 전제 조건으로 삼는다.
 
 ## 1차 자료
 
-- UCIe 컨소시엄 스펙: https://www.uciexpress.org/specifications (다운로드에 양식 제출 필요 — `_ChipStandards\✗ 미수집 받을목록 (실브라우저).md` 참고, 로컬 스펙 PDF는 아직 미수집)
+- UCIe 컨소시엄 스펙: https://www.uciexpress.org/specifications
 - UCIe 3.0 발표(2025-08-05): https://www.businesswire.com/news/home/20250805909613/en/
 - UCIe 2.0 발표(2024-08): https://www.businesswire.com/news/home/20240806155624/en/
 - UCIe 1.1 발표(2023-08-08): https://www.businesswire.com/news/home/20230808798613/en/
 
-### 로컬 수집본 — 칩렛 실물 문서
+### 칩렛 실물 문서
 경로는 이 문서(`Notes/Wiki/`) 기준 상대경로. AMD MI300/MI350 계열이 칩렛(XCD+IOD, 3.5D 적층)의 대표 실물이다.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_CDNA3_MI300_ISA.pdf` — MI300(8 XCD + 4 IOD) 세대 ISA 문서 — §현재 전선의 실물 사례 원전.
-- `../../_ChipStandards/_whitepapers/GPU/AMD_MI350X_GPU.pdf` — MI350X GPU 문서 (CDNA4 칩렛 구성 실물).
-- `../../_ChipStandards/_whitepapers/GPU/AMD_MI350X_platform.pdf` — MI350X 플랫폼 문서 (패키지·시스템 레벨 구성).
-- `../../_ChipStandards/_whitepapers/GPU/AMD_CDNA4_whitepaper.pdf` — CDNA4 아키텍처 화이트페이퍼.
-- 수집 인덱스: `../../_ChipStandards/AMD.md` · `../../_ChipStandards/Intel.md`
+- AMD CDNA3 MI300 ISA — MI300(8 XCD + 4 IOD) 세대 ISA 문서 — §현재 전선의 실물 사례 원전.
+- AMD MI350X GPU — MI350X GPU 문서 (CDNA4 칩렛 구성 실물).
+- AMD MI350X platform — MI350X 플랫폼 문서 (패키지·시스템 레벨 구성).
+- AMD CDNA4 whitepaper — CDNA4 아키텍처 화이트페이퍼.

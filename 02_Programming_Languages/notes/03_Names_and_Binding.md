@@ -87,16 +87,12 @@ $$
 
 ## 수업 정리
 
-- [정리본/2_식별자](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/2_식별자.md)
-- [강의정리본/02_식별자](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/02_식별자.md)
-- [정리본/3_함수](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/3_함수.md)
-- [강의정리본/03_함수](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/03_함수.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 7, 8.4, 18: 식별자·스코프·이름 없는 표현](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=80)
-- [TAPL 6, 11.5: 이름 없는 항과 let](../../_Books/PL_2002_Pierce_TAPL.pdf#page=99)
-- [PLP 3.1, 3.3–3.6: 바인딩 시점과 스코프](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=145)
+- Hong & Ryu 7, 8.4, 18: 식별자·스코프·이름 없는 표현
+- TAPL 6, 11.5: 이름 없는 항과 let
+- PLP 3.1, 3.3–3.6: 바인딩 시점과 스코프
 
 ## 막힌점·다음확인
 

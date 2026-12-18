@@ -31,11 +31,11 @@ status: draft
 - **한 그룹(SAFARI/Mutlu)이 계보를 주도.** RowHammer 원 논문(2014)부터 최근 파생까지 동일 계보가 이어져, 이 축을 따라가면 문제의식의 변화(단일 행 → 열 → PIM 연산 오염)가 그대로 보인다.
 
 ## 계보·논문 연결
-- `05-06_HBM.md` — HBM3의 온다이 ECC 강화가 왜 들어갔는지의 배경이 이 축(RowHammer survey/retrospective 참고문헌).
-- `05-07_PIM_NDP.md` — PuM(센스앰프 연산기 전용) 방식이 이 노트의 위협모델과 직결. PIM 상용화 절에서 상호 참조.
-- 도메인 큐 `_Papers/domains/04_Memory.md`: RowHammer(2014, 최초 보고), BlockHammer(2021), CODA, RowhammerThreshold, ColumnKeeper, DejaVu, PuDGhost.
-- 도메인 큐 `_Papers/domains/07_Security.md`: MemoryCentricSecurity(PIM 보안 서베이).
+- [[05-06_HBM]] — HBM3의 온다이 ECC 강화가 왜 들어갔는지의 배경이 이 축(RowHammer survey/retrospective 참고문헌).
+- [[05-07_PIM_NDP]] — PuM(센스앰프 연산기 전용) 방식이 이 노트의 위협모델과 직결. PIM 상용화 절에서 상호 참조.
+- 관련 논문: RowHammer(2014, 최초 보고), BlockHammer(2021), CODA, RowhammerThreshold, ColumnKeeper, DejaVu, PuDGhost.
+- 관련 논문: MemoryCentricSecurity(PIM 보안 서베이).
 
 ## 1차 자료
-- RowHammer 최초 보고(Kim 외, 2014) — 도메인 큐 `2014_Kim_Flipping_bits_in_memory_without_accessing_them_An_experimental_study_of_DRAM.pdf`.
-- Mutlu 그룹 서베이 2종(`05-06_HBM.md` §1차 자료에 이미 수집) — `Mutlu_RowHammer-survey.pdf`, `Mutlu_RowHammer-retrospective.pdf`.
+- RowHammer 최초 보고(Kim 외, 2014) — 도메인 큐 Kim 2014, Flipping bits in memory without accessing them An experimental study of DRAM.
+- Mutlu 그룹 서베이 2종 — Mutlu RowHammer-survey, Mutlu RowHammer-retrospective.

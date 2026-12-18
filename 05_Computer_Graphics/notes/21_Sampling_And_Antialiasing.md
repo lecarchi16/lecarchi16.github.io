@@ -29,5 +29,5 @@ note: Claude 초안. 검수 필요 — 출처 원문 대조 안 됨.
 
 ## 강의 자료
 
-- DATA401 Lec11 p19–24 EWA 필터링 — `KU/Coursework/2026_Fall/DATA401_데이터시각화/02_Seminars/정리본/11_Gaussian_Splatting.md`
-- DATA401 Lec12 글자 안티앨리어싱(p17–21)·디지털 오디오 샘플링·양자화(p26–28)·대시보드 앨리어싱 연습(p43–44) — `KU/Coursework/2026_Fall/DATA401_데이터시각화/02_Seminars/정리본/12-1_Font.md`, `12-2_Audio_Data.md`
+- DATA401 Lec11 p19–24 EWA 필터링
+- DATA401 Lec12 글자 안티앨리어싱(p17–21)·디지털 오디오 샘플링·양자화(p26–28)·대시보드 앨리어싱 연습(p43–44)

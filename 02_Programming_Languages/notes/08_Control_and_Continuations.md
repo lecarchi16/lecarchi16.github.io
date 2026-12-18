@@ -181,15 +181,13 @@ $$
 
 ## 수업 정리
 
-- [정리본/6_지속](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/6_지속.md)
-- [강의정리본/06_지속](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/06_지속.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 15–17: 지속·KFAE·1차 표현](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=167)
-- [TAPL 14: 예외](../../_Books/PL_2002_Pierce_TAPL.pdf#page=195)
-- [PLP 9.4–9.7: 예외·코루틴·이벤트·비동기](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=511)
-- [PLAI Generators: 중단과 재개](../../_Books/Programming_Languages/PLAI_3rd_Krishnamurthi.pdf#page=187)
+- Hong & Ryu 15–17: 지속·KFAE·1차 표현
+- TAPL 14: 예외
+- PLP 9.4–9.7: 예외·코루틴·이벤트·비동기
+- PLAI Generators: 중단과 재개
 
 ## 막힌점·다음확인
 

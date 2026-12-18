@@ -28,4 +28,4 @@ note: Claude 초안. 검수 필요 — 출처 원문 대조 안 됨.
 
 ## 강의 자료
 
-- DATA401 Lec12 전반부 — `KU/Coursework/2026_Fall/DATA401_데이터시각화/02_Seminars/정리본/12-1_Font.md`
+- DATA401 Lec12 전반부

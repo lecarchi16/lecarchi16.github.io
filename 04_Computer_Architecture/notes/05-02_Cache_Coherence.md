@@ -116,7 +116,7 @@ MESI는 캐시 줄마다 하나씩 붙은 FSM이다. 입력은 프로세서 요�
 | M → S | 원격 BusRd snoop | 최신 데이터를 flush(공급)하고 강등 |
 | M → I | 원격 BusRdX snoop | 다른 코어가 씀, 내 사본 폐기(데이터도 넘겨줌) |
 
-(출처: `ACA-Lec07_Coherence.md`, COSE321 컴퓨터시스템설계 2026-1 강의자료 §9-10)
+(출처: COSE321 컴퓨터시스템설계 2026-1 강의자료 §9-10)
 
 ## 5. 병목 다이어그램 — False Sharing
 <figure>
@@ -160,7 +160,7 @@ AMD 등 일부 아키텍처는 MESI에 **O(Owned)** 상태를 더한 MOESI를 �
 - **Cortex-A9 MPCore + SCU(Snoop Control Unit)**: 코어 최대 4개의 L1 D$ 사이에서 MESI snooping을 수행. SCU가 local directory + bus filter 역할을 겸해 불필요한 snoop 트래픽을 줄인다. L2$는 PIPT(Physically Indexed Physically Tagged)로 L1과 coherent하게 유지된다.
 - **ARMv8 + ACE(AXI Coherency Extensions)**: AMBA 4 버스 표준의 일부로, bus 레벨에서 cache 상태 신호(snoop 요청·CMO)를 표준화해 서로 다른 IP 블록(코어·GPU·가속기)끼리도 coherent하게 묶을 수 있게 한다.
 
-(출처: `ACA-Lec07_Coherence.md`, COSE321 컴퓨터시스템설계 2026-1 강의자료 §11-13)
+(출처: COSE321 컴퓨터시스템설계 2026-1 강의자료 §11-13)
 
 ## 7. 논문에서 이 구조가 어떻게 표현되는지
 논문의 coherence 관련 그림은 보통 (a) 상태 전이도(원+화살표, 이 노트의 4절과 같은 형식)로 프로토콜 자체를 설명하거나, (b) 코어-인터커넥트 블록도로 트래픽 경로를 보여준다. "invalidation", "cache-to-cache transfer", "coherence miss" 같은 용어가 나오면 이 노트의 개념을 그 논문의 구체 설계에 대입해서 읽으면 된다.
@@ -171,6 +171,6 @@ AMD 등 일부 아키텍처는 MESI에 **O(Owned)** 상태를 더한 MOESI를 �
 - [[04-08_CPU_Microarchitecture_OoO]]
 
 ## 9. 신뢰 가능한 출처와 검증 상태
-출처: 표준 컴퓨터구조 교과서 지식(MESI 프로토콜은 CA:AQA/COD 공통 내용) + `KU/Coursework/2026_Spring/COSE321_컴퓨터시스템설계/01_Lectures/ACA-Lec07_Coherence.md`(고려대 COM515 Advanced Computer Architecture 자료 기반, ARM Cortex-A9/A8 실제 구현·ACE 표준 포함). MESI 전이표(4절)와 ARM 구현·MOESI(6절)는 이 강의자료로 대조·보강함. 실제 프로세서의 인코딩 세부는 제조사·세대마다 다를 수 있다.
+출처: 표준 컴퓨터구조 교과서 지식(MESI 프로토콜은 CA:AQA/COD 공통 내용) + COSE321 강의자료(고려대 COM515 Advanced Computer Architecture 자료 기반, ARM Cortex-A9/A8 실제 구현·ACE 표준 포함). MESI 전이표(4절)와 ARM 구현·MOESI(6절)는 이 강의자료로 대조·보강함. 실제 프로세서의 인코딩 세부는 제조사·세대마다 다를 수 있다.
 
 검증 상태: codex 초안 + 실제 강의자료 대조 완료(2026-09-09). 원 강의자료 자체의 1차 출처(ARM TRM 등)까지는 추가 대조 안 함.

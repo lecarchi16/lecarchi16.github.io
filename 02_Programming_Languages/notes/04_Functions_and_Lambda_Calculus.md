@@ -132,13 +132,11 @@ $$
 
 ## 수업 정리
 
-- [정리본/3_함수](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/3_함수.md)
-- [강의정리본/03_함수](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/03_함수.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 8–10: 함수·closure·재귀](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=87)
-- [TAPL 5, 7, 11.11: 람다 계산과 재귀](../../_Books/PL_2002_Pierce_TAPL.pdf#page=75)
+- Hong & Ryu 8–10: 함수·closure·재귀
+- TAPL 5, 7, 11.11: 람다 계산과 재귀
 
 ## 막힌점·다음확인
 

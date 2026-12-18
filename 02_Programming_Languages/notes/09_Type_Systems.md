@@ -423,15 +423,13 @@ case If(c, t, e) =>
 
 ## 수업 정리
 
-- [정리본: 7_타입시스템](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/7_타입시스템.md)
-- [강의정리본: 07_타입시스템](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/07_타입시스템.md)
 
 ## 교재 대응
 
-- [Hong & Ryu: Type Systems](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=208), [Typing Recursive Functions](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=222): 타입 검사·TFAE·재귀 함수의 타입.
-- [TAPL 8.3](../../_Books/PL_2002_Pierce_TAPL.pdf#page=119), [9.3](../../_Books/PL_2002_Pierce_TAPL.pdf#page=128): 진행·보존, canonical forms, 치환 보조정리.
-- [TAPL 12.1](../../_Books/PL_2002_Pierce_TAPL.pdf#page=173): 순수 단순 타입 계산의 정규화와 일반 재귀를 추가했을 때의 보장 범위.
-- [TAPL 11.1–11.4](../../_Books/PL_2002_Pierce_TAPL.pdf#page=141): 기초 타입, Unit, 순차 실행, 타입 명시.
+- Hong & Ryu: Type Systems, Typing Recursive Functions: 타입 검사·TFAE·재귀 함수의 타입.
+- TAPL 8.3, 9.3: 진행·보존, canonical forms, 치환 보조정리.
+- TAPL 12.1: 순수 단순 타입 계산의 정규화와 일반 재귀를 추가했을 때의 보장 범위.
+- TAPL 11.1–11.4: 기초 타입, Unit, 순차 실행, 타입 명시.
 - TAPL 1, 8, 9, 10은 타입 시스템의 배경·기본 계산·구현에 대응한다.
 - PLP 4.4–4.5, 7.1–7.2, PLAI Introduction to Types·Safety and Soundness, EOPL 7, CS4110 20–22는 지도의 보조 대응이다.
 

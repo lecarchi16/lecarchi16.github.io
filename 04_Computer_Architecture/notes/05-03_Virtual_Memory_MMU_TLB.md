@@ -72,10 +72,9 @@ OS 커널로 제어를 넘긴다([[06-01_Interrupts_Exceptions]] 메커니즘 �
 ## 여기서 겹치는 과목 (겹침 지점 1/4)
 - COSE222(컴퓨터구조) — MMU·TLB 하드웨어 설계, 다단계 페이지 테이블 구조
 - DCSS301(운영체제) — 페이지 교체 알고리즘, page fault 핸들링, 메모리 관리 정책 (OSTEP의 Virtualization 파트가 이 관점)
-- COSE321(컴퓨터시스템설계, 기수강) — 원본 슬라이드는 `01_Lectures\Lec11_ARM_MMU.md`, 그러나
-  **실제로 참고할 건 `05_ExamPrep\2026_Spring_final\COSE321_CSD_심화정리\06_MMU_TLB.md`** — MMU가
-  address translation 외에 접근권한/보안(Secure·Non-secure)·cacheability까지 3가지를 담당한다는
-  것부터 ARM 페이지 테이블 실제 포맷까지, 기출 10개년(2014~2025) 대조까지 이미 돼 있다.
+- COSE321(컴퓨터시스템설계) — ARM MMU 강의(Lec11)가 MMU가 address translation 외에
+  접근권한/보안(Secure·Non-secure)·cacheability까지 3가지를 담당한다는 것과 ARM 페이지 테이블 실제
+  포맷을 다룬다.
 
 ## 검증 완료 — RISC-V Sv32 / Sv39 PTE 비트필드
 (출처: *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture* v20211203 Ratified, Ch.4.3~4.4 —

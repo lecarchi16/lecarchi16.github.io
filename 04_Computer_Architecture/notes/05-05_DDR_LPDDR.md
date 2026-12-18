@@ -108,16 +108,12 @@ status: draft
 
 - **LPDDR6 양산 경쟁**: 삼성·SK하이닉스가 ISSCC 2026에서 LPDDR6 구현을 나란히 발표 — 표준 발표(2025-07)에서 실리콘 경쟁 단계로 진입.
 - **SOCAMM2 표준화**: JEDEC이 LPDDR6 기반 SOCAMM2(최대 512 GB급 로드맵)를 개발 중 — LPDDR의 서버 진입을 벤더 전용(1세대 SOCAMM)에서 개방 표준으로 격상하는 단계.
-- **LPDDR6-PIM 표준화**: 삼성·SK하이닉스 공동으로 JEDEC 표준 등록 추진 중(2024-12 협력 발표). JEDEC 로드맵 프리뷰에 PIM이 올라왔으나 발표 시점 미정 — 확정 스펙은 아직 없음. 삼성 LPDDR5X-PIM 발표는 `_Papers/maps/04_Memory.md`에 HC 2026 항목으로 등록돼 있음.
+- **LPDDR6-PIM 표준화**: 삼성·SK하이닉스 공동으로 JEDEC 표준 등록 추진 중(2024-12 협력 발표). JEDEC 로드맵 프리뷰에 PIM이 올라왔으나 발표 시점 미정 — 확정 스펙은 아직 없음.
 - **MRDIMM 확산**: 1세대(8800)가 Granite Rapids에서 상용화됐고 Intel이 Xeon 6 플랫폼에 2세대 MRDIMM 지원을 예고 — DDR6 전까지 서버 대역폭을 버티는 다리 역할.
 - **DDR6 준비**: JEDEC에서 차기 DDR6 논의 진행 중이나 표준 미발표 — 그 공백기를 MRDIMM(대역폭)과 LPDDR/SOCAMM(대역폭/와트)이 나눠 메우는 구도.
 
 ## 계보·논문 연결
 
-- `_Papers/maps/04_Memory.md` **본진** — 계보 1(DRAM 신뢰성: RowHammer → ColumnDisturb)은 DDR5 JESD79-5C의 보안·리프레시 강화와 직결. 계보 2(PIM 연구→상용)는 LPDDR-PIM 표준화의 학술 배경. 계보 3(LLM 메모리 장벽)의 용량 축(HBF)·계층 축(HyMCache 7/21 일일, HybridTier ASPLOS'26)·연산 이동 축(StreamDQ 7/13 주)이 전부 "HBM 대안으로서의 LPDDR/CXL/플래시" 지형 위에 있음.
-- `_Papers/maps/03_NPU.md` 계보 2(LLM 추론 서빙) — 추론의 메모리 바운드 성격이 이 문서의 수요측 근거. PIM 접점(HPIM·PIMphony)은 04_Memory와 겹치는 노드.
-- `_Papers/maps/05_Interconnect.md` — CXL 축(패키지 밖 캐시일관 메모리 확장)은 DDR/LPDDR 계층 위에 얹히는 확장층으로 상보적.
-- 관련 로컬 노트: `_ChipStandards\메모리·PIM.md` (벤더별 수집 인덱스)
 
 ## 1차 자료
 
@@ -126,18 +122,18 @@ status: draft
 - JEDEC LPDDR5/5X(JESD209-5C): https://www.jedec.org/standards-documents/docs/jesd209-5c
 - NVIDIA Grace(LPDDR5X 채택 근거): https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/
 
-### 로컬 수집본
+### 벤더·표준 문서
 경로는 이 문서(`Notes/Wiki/`) 기준 상대경로.
 - **DDR5**:
-  - `../../_ChipStandards/_whitepapers/메모리_DDR5/DDR5 Spec JESD79-5.pdf` — DDR5 표준 원문.
-  - `../../_ChipStandards/_whitepapers/메모리_DDR5/Micron_DDR5.pdf` — Micron DDR5 실물 데이터시트.
+  - DDR5 Spec JESD79-5 — DDR5 표준 원문.
+  - Micron DDR5 — Micron DDR5 실물 데이터시트.
 - **DDR4 실물 데이터시트 5종** — 스펙이 아니라 실물 타이밍 파라미터(tCL·tRCD·tRP·tRFC 등) 볼 때 이쪽:
-  - `../../_ChipStandards/_whitepapers/메모리_DDR4/Samsung_DDR4_8Gb_x8_K4A8G085WC.pdf`
-  - `../../_ChipStandards/_whitepapers/메모리_DDR4/Samsung_DDR4_8Gb_x16_K4A8G165_Rev1.5.pdf`
-  - `../../_ChipStandards/_whitepapers/메모리_DDR4/SKHynix_DDR4_8Gb_H5AN8G6NAFR_45p.pdf`
-  - `../../_ChipStandards/_whitepapers/메모리_DDR4/Micron_DDR4_8Gb.pdf`
-  - `../../_ChipStandards/_whitepapers/메모리_DDR4/Micron_DDR4_16Gb_MT40A1G16.pdf`
+  - Samsung DDR4 8Gb x8 K4A8G085WC
+  - Samsung DDR4 8Gb x16 K4A8G165 Rev1.5
+  - SKHynix DDR4 8Gb H5AN8G6NAFR 45p
+  - Micron DDR4 8Gb
+  - Micron DDR4 16Gb MT40A1G16
 - **LPDDR**:
-  - `../../_ChipStandards/_whitepapers/메모리_기타/Micron_LPDDR4.pdf`
-  - `../../_ChipStandards/_whitepapers/메모리_기타/Micron_LPDDR5_LPDDR5X.pdf` — Grace·SOCAMM 절의 실물 근거.
-- 비교용 HBM 표준: `../../_ChipStandards/_whitepapers/Memory_DRAM/JEDEC_HBM3_JESD238B.pdf`
+  - Micron LPDDR4
+  - Micron LPDDR5 LPDDR5X — Grace·SOCAMM 절의 실물 근거.
+- 비교용 HBM 표준: JEDEC HBM3 JESD238B

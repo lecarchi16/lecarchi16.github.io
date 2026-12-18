@@ -66,8 +66,8 @@ $$
 
 ## 교재 대응
 
-- [TAPL 9.4, 15.7, 24, 29–31: 고급 타입 구성](../../_Books/PL_2002_Pierce_TAPL.pdf#page=387)
-- [PLAI: Union Types and Retrofitted Types·Gradual Typing](../../_Books/Programming_Languages/PLAI_3rd_Krishnamurthi.pdf#page=156)
+- TAPL 9.4, 15.7, 24, 29–31: 고급 타입 구성
+- PLAI: Union Types and Retrofitted Types·Gradual Typing
 
 ## 막힌점·다음확인
 

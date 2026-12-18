@@ -140,13 +140,11 @@ $$
 
 ## 수업 정리
 
-- [정리본/4_가변상태와_메모리](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/4_가변상태와_메모리.md)
-- [강의정리본/04_가변상태와_메모리](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/04_가변상태와_메모리.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 11–12: 박스·가변 변수·참조 호출](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=113)
-- [TAPL 13: 참조와 store typing](../../_Books/PL_2002_Pierce_TAPL.pdf#page=177)
+- Hong & Ryu 11–12: 박스·가변 변수·참조 호출
+- TAPL 13: 참조와 store typing
 
 ## 막힌점·다음확인
 

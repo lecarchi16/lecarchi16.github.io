@@ -93,13 +93,11 @@ $$
 
 ## 수업 정리
 
-- [정리본/5_지연평가](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/5_지연평가.md)
-- [강의정리본/05_지연평가](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/05_지연평가.md)
 
 ## 교재 대응
 
-- [Hong & Ryu 14: 지연 평가와 call-by-need](../../_Books/Programming_Languages/Hong_Ryu-Introduction_to_Programming_Languages-2023-08-10.pdf#page=157)
-- [PLP 6.1–6.5, 11.5: 평가와 제어 구문](../../_Books/Programming_Languages/Scott%20Michael%2C%20Aldrich%20Jonathan%20-%20Programming%20Language%20Pragmatics%2C%205th%20Edition%20-%202025%282%29.pdf#page=270)
+- Hong & Ryu 14: 지연 평가와 call-by-need
+- PLP 6.1–6.5, 11.5: 평가와 제어 구문
 
 ## 막힌점·다음확인
 

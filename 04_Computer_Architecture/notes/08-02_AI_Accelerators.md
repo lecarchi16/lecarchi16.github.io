@@ -28,7 +28,7 @@ status: draft
   - **구조** — 프로그래머블 벡터/SIMT 유닛 위에 행렬 엔진을 얹은 절충(GPU는 SM 안에 텐서코어, Gaudi 3는 MME 8개 + TPC VLIW 벡터 DSP 64개 분업).
   - **강점** — 전용도가 낮은 대신 새 연산자·새 모델을 소프트웨어로 흡수 → 상용 백가쟁명 속에서 GPU가 버티는 이유.
 
-**공통 골격.** 세 갈래 모두 수십–수백 MB의 온칩 SRAM과 오프칩 HBM(같은 폴더 `HBM.md`) 사이에서 타일링으로 재사용을 짜내는 구조.
+**공통 골격.** 세 갈래 모두 수십–수백 MB의 온칩 SRAM과 오프칩 HBM 사이에서 타일링으로 재사용을 짜내는 구조.
 - **극단 선택지도 이 축 위** — Groq는 외부 DRAM을 아예 제거하고 온칩 SRAM만으로 가중치 상주, Cerebras는 웨이퍼 전체를 한 칩으로 만들어 44 GB를 온칩에.
 
 <figure>
@@ -117,7 +117,7 @@ status: draft
   - **두 축은 같은 문제의 양끝** — "메모리/PIM 축"과 "DSA/가속기 축"은 별개가 아니다.
   - **접점** — PIM은 연산을 메모리 쪽으로, 가속기는 데이터를 연산 곁 SRAM으로 → 두 트랙의 접점이 정확히 여기.
 - **Roofline이 공용어.** 연산강도(연산량/바이트)가 낮으면 어떤 가속기든 대역폭 바운드로 떨어진다. 가속기 스펙은 peak FLOPS가 아니라 "FLOPS 대 대역폭 비"로 읽어야 하고, 계열 지형 표의 메모리 전략 열이 사실상 그 답이다.
-- **prefill/decode 이질성이 칩 설계로 내려오는 중.** LLM 추론의 prefill은 컴퓨트 바운드, 자기회귀 decode는 대역폭·용량 바운드 — 서빙 계층의 머신 분리(Splitwise·DistServe, `_Papers/maps/03_NPU.md` 계보 2)로 시작된 분화가 칩으로 내려왔다. Ironwood는 TPU 계보 최초의 추론 우선 설계이고, Groq·Cerebras의 SRAM 상주는 decode 대역폭 문제의 하드웨어 극단 해법이며, RNGD는 저전력 추론 전용을 표방한다.
+- **prefill/decode 이질성이 칩 설계로 내려오는 중.** LLM 추론의 prefill은 컴퓨트 바운드, 자기회귀 decode는 대역폭·용량 바운드 — 서빙 계층의 머신 분리로 시작된 분화가 칩으로 내려왔다. Ironwood는 TPU 계보 최초의 추론 우선 설계이고, Groq·Cerebras의 SRAM 상주는 decode 대역폭 문제의 하드웨어 극단 해법이며, RNGD는 저전력 추론 전용을 표방한다.
 - **DSA 방법론의 시험장.**
   - **TPUv1** — 결정론적 실행이 99번째 백분위 응답시간 목표에 캐시·비순차 실행보다 유리함을 논증 → DSA 설계 원칙이 상용 규모로 검증된 첫 사례.
   - **Gemmini** — 반대편에서 가속기를 SoC 자원 경합·OS·프로그래밍 스택 전체 맥락에서 평가해야 한다는 풀스택 관점.
@@ -177,31 +177,27 @@ status: draft
 
 ## 현재 전선 (2026)
 - **추론 전용 칩 세대의 개막.** 학습용으로 설계하고 추론을 겸하던 시대에서, 추론 우선 설계가 독립하는 국면 — Ironwood(TPU 7세대, 2025 공개)가 대표, FuriosaAI RNGD는 2026-01 양산 진입. prefill/decode 이질성·에너지 효율이 설계 변수의 중심으로.
-- **학계 최전선 = LLM 추론 × 메모리 계층.** HPCA 2025 최우수논문 DynamoLLM(추론 클러스터 에너지), ISCA 2026 최우수논문 Patterns Behind Chaos(MoE 추론 데이터 이동 예측), PIM 세션에 배치된 PIMphony(장문맥 추론) — 가속기 축과 메모리 축이 프로그램 편성 수준에서 합류(`연구지형_2024-2026_Claude.md` 검증 항목).
-- **"몇 칩을 어떻게 묶나"가 계열 정체성.** TPU의 OCS 재구성 토폴로지, Gaudi·Tenstorrent의 이더넷 표준 채택, Ironwood의 9,216칩 pod — 칩 단독 스펙보다 스케일업 패브릭이 경쟁 축(같은 폴더 `스케일업_패브릭.md`).
+- **학계 최전선 = LLM 추론 × 메모리 계층.** HPCA 2025 최우수논문 DynamoLLM(추론 클러스터 에너지), ISCA 2026 최우수논문 Patterns Behind Chaos(MoE 추론 데이터 이동 예측), PIM 세션에 배치된 PIMphony(장문맥 추론) — 가속기 축과 메모리 축이 프로그램 편성 수준에서 합류.
+- **"몇 칩을 어떻게 묶나"가 계열 정체성.** TPU의 OCS 재구성 토폴로지, Gaudi·Tenstorrent의 이더넷 표준 채택, Ironwood의 9,216칩 pod — 칩 단독 스펙보다 스케일업 패브릭이 경쟁 축.
 - **조밀 가정의 균열.** MoE·희소성이 시스톨릭의 조밀 행렬곱 가정을 흔든다 — 불규칙 데이터 이동을 흡수하는 공간 데이터플로·TCP류의 반격 논거이자, SparseCore처럼 조밀 격자 곁에 희소 전용 유닛을 붙이는 절충의 배경.
-- **매핑의 도구화.** Timeloop·Accelergy·Sparseloop 같은 매핑 탐색 도구와 Gemmini류 제너레이터로 "데이터플로 선택"이 수작업 설계에서 탐색 문제로 변환되는 중(`_Papers/maps/03_NPU.md` 계보 3 공통 기반).
+- **매핑의 도구화.** Timeloop·Accelergy·Sparseloop 같은 매핑 탐색 도구와 Gemmini류 제너레이터로 "데이터플로 선택"이 수작업 설계에서 탐색 문제로 변환되는 중.
 
 ## 계보·논문 연결
-- 관계 지도: `_Papers/maps/03_NPU.md`
   - **계보 1 "DNN 전용 가속기 고전"** — Kung(1982) 시스톨릭 → DianNao(2014) → Eyeriss(2016) → TPUv1(2017) → 상용 백가쟁명. 이 문서의 계열 지형 표가 그 계보의 현재 단면.
   - **계보 2(LLM 서빙)** — "왜 중요한가"의 prefill/decode 축.
   - **계보 3(희소·양자화)** — "현재 전선"의 조밀 가정 균열과 직결.
-- 도메인 큐 `_Papers/domains/03_NPU.md`(157편): Kung 1982·DianNao·Eyeriss·TPUv1/v4i/v4·Furiosa TCP ISCA·SN40L·Groq/Dojo/Cerebras 핫칩스 발표 등 이 문서 전 계열의 원논문이 큐에 수집돼 있다.
-- 연구 레이더 `연구지형_2024-2026_Claude.md`: **동향 1(LLM 추론 가속 = 최대 화두)·동향 2(LLM × 메모리/스토리지 계층 교차점)**가 이 문서의 좌표 — AI 가속기는 그 교차점의 "연산 쪽 절반"이고, 나머지 절반이 `HBM.md`·PIM이다.
-- 핫칩스 수집: `_Papers/_HotChips/` — NPU 분류 발표 22편(WSE1–3, Groq TSP, Dojo, TPUv2v3·v4, Gaudi3, Furiosa TCP, Blackhole, MTIA, SambaNova RDU, NorthPole 등)이 상용 백가쟁명 추적의 원본.
+- 관련 논문: Kung 1982·DianNao·Eyeriss·TPUv1/v4i/v4·Furiosa TCP ISCA·SN40L·Groq/Dojo/Cerebras 핫칩스 발표 등 이 문서 전 계열의 원논문.
 
 ## 1차 자료
-### 로컬 수집본
-경로는 이 문서(`Notes/Wiki/`) 기준 상대경로.
-- `../../_ChipStandards/_whitepapers/Accelerators/Google_TPUv1_InDatacenter-ISCA2017.pdf` — TPUv1 원논문. 시스톨릭 MXU·결정론 실행 논거·92 TOPS/28 MiB 수치의 원전.
-- `../../_ChipStandards/_whitepapers/Accelerators/Google_TPUv4_Optical-Reconfigurable-ISCA2023.pdf` — TPUv4 OCS 슈퍼컴 논문. SparseCore·4,096칩·v3 대비 2.1배의 출처.
-- `../../_ChipStandards/_whitepapers/Accelerators/Google_EdgeTPU_CNN-Evaluation.pdf` — ※파일명과 달리 실제 내용은 Edge TPU 평가 논문("An Evaluation of Edge TPU Accelerators for CNNs"). 엣지 TPU 계열 참고용 — 파일명 정정 대상.
-- `../../_ChipStandards/_whitepapers/Accelerators/Intel_Gaudi3_whitepaper.pdf` — Gaudi 3 기술백서. MME/TPC 개수·HBM2e 128 GB·SRAM 96 MB·RoCE 수치의 출처.
-- `../../_ChipStandards/_whitepapers/Accelerators/Intel_Gaudi3_cluster.pdf` — Gaudi 3 클러스터 레퍼런스 설계. 이더넷 패브릭 기반 스케일아웃 구성.
-- `../../_ChipStandards/_whitepapers/Accelerators/Gemmini_DSA-Generator.pdf` — 풀스택 오픈소스 가속기 제너레이터 논문(UC Berkeley).
-- `../../_ChipStandards/_whitepapers/Accelerators/Sze_Efficient-Processing-of-DNNs-Tutorial-Survey.pdf` — 데이터플로 분류(WS/OS/NLR/RS)와 Eyeriss 상세의 교과서 격 서베이.
-- 핫칩스 상용 발표 원본(위 표의 근거): `../../_Papers/pdfs/2022_Groq_Groq_Software-defined_Scale-out.pdf` · `../../_Papers/pdfs/2024_Lie_Wafer-Scale_AI_GPU.pdf` · `../../_Papers/pdfs/2024_Vasiljevic_Blackhole_TT-Metalium_Standalone.pdf` · `../../_Papers/pdfs/2024_Paik_RNGD.pdf` · `../../_Papers/pdfs/2024_Kaplan_Intel_Gaudi_3.pdf` · `../../_Papers/pdfs/2023_Jouppi_Machine_Learning_Supercomputer.pdf`
+### 논문·벤더 문서
+- Google TPUv1 InDatacenter-ISCA2017 — TPUv1 원논문. 시스톨릭 MXU·결정론 실행 논거·92 TOPS/28 MiB 수치의 원전.
+- Google TPUv4 Optical-Reconfigurable-ISCA2023 — TPUv4 OCS 슈퍼컴 논문. SparseCore·4,096칩·v3 대비 2.1배의 출처.
+- Google EdgeTPU CNN-Evaluation — Edge TPU 평가 논문("An Evaluation of Edge TPU Accelerators for CNNs"). 엣지 TPU 계열 참고용.
+- Intel Gaudi3 whitepaper — Gaudi 3 기술백서. MME/TPC 개수·HBM2e 128 GB·SRAM 96 MB·RoCE 수치의 출처.
+- Intel Gaudi3 cluster — Gaudi 3 클러스터 레퍼런스 설계. 이더넷 패브릭 기반 스케일아웃 구성.
+- Gemmini DSA-Generator — 풀스택 오픈소스 가속기 제너레이터 논문(UC Berkeley).
+- Sze Efficient-Processing-of-DNNs-Tutorial-Survey — 데이터플로 분류(WS/OS/NLR/RS)와 Eyeriss 상세의 교과서 격 서베이.
+- 핫칩스 상용 발표 원본(위 표의 근거): Groq 2022, Groq Software-defined Scale-out · Lie 2024, Wafer-Scale AI GPU · Vasiljevic 2024, Blackhole TT-Metalium Standalone · Paik 2024, RNGD · Kaplan 2024, Intel Gaudi 3 · Jouppi 2023, Machine Learning Supercomputer
 
 ### 웹 1차 자료 (2026-07 확인)
 - Ironwood 공식 발표: https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/ — 7세대·추론 우선·9,216칩 pod 확인.

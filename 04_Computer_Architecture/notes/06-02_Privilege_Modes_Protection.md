@@ -78,8 +78,7 @@ Abort/Undef/System 7개 프로세서 모드에 TrustZone이 켜지면 **Monitor 
 "Exception Level" 대신 **"2 Worlds(Secure/Normal) + Monitor"** 구조로 설명한다. 위에서 antigravity로
 검증한 "EL0~EL3 × Secure/Non-secure" 조합 계산은 **ARMv8-A(AArch64, Arm ARM DDI 0487)** 얘기이고,
 ARMv7-A엔 애초에 "EL" 개념 자체가 없다 — 이 노트가 두 세대를 뭉뚱그려 쓴 것 자체가 정정 대상.
-COSE321 시험에 나오는 건 ARMv7-A 쪽(2 worlds + Monitor mode, SMC 핸들러 작성 유형)이므로 실제로
-참고할 개념 노트는 **`05_ExamPrep\2026_Spring_final\COSE321_CSD_심화정리\07_TrustZone.md`**다.
+COSE321에서 다루는 건 ARMv7-A 쪽(2 worlds + Monitor mode, SMC 핸들러)이다.
 
 ## 보호가 실제로 막는 것
 - 유저 프로세스가 다른 프로세스의 메모리를 읽는 것 → [[05-03_Virtual_Memory_MMU_TLB]]의 페이지 테이블 권한 비트 + 특권 모드가 그 테이블 자체를 못 건드리게 하는 것의 조합
