@@ -26,6 +26,7 @@
     <a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
     <a href="03_Compilers/index.html">Compiler &amp; Runtime</a>
     <a href="02_Programming_Languages/index.html">Programming Languages</a>
+    <a href="07_Operating_Systems/index.html">Operating Systems</a>
     <a href="04_Computer_Architecture/08-01_DSA.html">Accelerator</a>
     <a href="05_Computer_Graphics/index.html">Computer Graphics</a>
     <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
@@ -42,7 +43,7 @@ function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='d
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
 <div class="cols">
-  <aside class="side"><div class="eyebrow">분야</div><nav class="weeks"><a href="01_Theory_of_Computation/index.html">Theory of Computation</a><a href="06_Verification/index.html">Verification</a><a href="04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a><a href="03_Compilers/index.html">Compiler &amp; Runtime</a><a href="02_Programming_Languages/index.html">Programming Languages</a><a href="04_Computer_Architecture/08-01_DSA.html">Accelerator</a><a href="05_Computer_Graphics/index.html">Computer Graphics</a></nav></aside>
+  <aside class="side"><div class="eyebrow">분야</div><nav class="weeks"><a href="01_Theory_of_Computation/index.html">Theory of Computation</a><a href="06_Verification/index.html">Verification</a><a href="04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a><a href="03_Compilers/index.html">Compiler &amp; Runtime</a><a href="02_Programming_Languages/index.html">Programming Languages</a><a href="07_Operating_Systems/index.html">Operating Systems</a><a href="04_Computer_Architecture/08-01_DSA.html">Accelerator</a><a href="05_Computer_Graphics/index.html">Computer Graphics</a></nav></aside>
   <section class="rhero"><div class="eyebrow">Overview</div><h1>전체 구조</h1></section>
 <main class="home">
   
@@ -62,16 +63,21 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
     <div class="joint" aria-label="회로로 데이터패스와 제어 FSM을 만든다"><i></i><span>회로로 데이터패스와 제어 FSM을 만든다</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a></b><small>명령어를 실행하는 기계 — ISA, 파이프라인, 캐시, 메모리, 입출력</small>
       <div class="kinds"><span>CPU</span><span>캐시</span><span>메모리 (DRAM·HBM)</span><span>저장장치 (NAND·SSD)</span><span>인터커넥트 (PCIe·CXL)</span><span>OS 접점</span><span>시스템 (SoC·데이터센터)</span><span>AI 워크로드</span><span>성능·전력</span><span>보안</span><span>신흥 컴퓨팅</span></div></section>
-    <div class="branch" style="--n:2"><div class="col">
+    <div class="branch" style="--n:3"><div class="col">
     <div class="joint" aria-label="ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다"><i></i><span>ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="03_Compilers/01_Compiler_Flow.html">Compiler &amp; Runtime</a></b><small>소스를 기계어로, 모델을 GPU·NPU 커널로</small>
-      <div class="kinds"><span>범용 (GCC·LLVM)</span><span>GPU (CUDA → PTX → SASS)</span><span>ML (XLA·TVM·Triton·torch.compile)</span><span>LLM 서빙 런타임 (vLLM·SGLang)</span><span>실행 모델</span></div></section>
+      <div class="kinds"><span>범용 (GCC·LLVM)</span><span>GPU (CUDA·HIP·SYCL)</span><span>ML (XLA·TVM·Triton·torch.compile)</span><span>LLM 서빙 런타임 (vLLM·SGLang)</span><span>실행 모델</span></div></section>
     
     <div class="joint" aria-label="언어의 문법과 의미를 컴파일러가 구현한다"><i></i><span>언어의 문법과 의미를 컴파일러가 구현한다</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="02_Programming_Languages/01_Syntax_and_Syntactic_Sugar.html">Programming Languages</a></b><small>프로그램의 뜻 — 문법, 의미론, 타입</small>
       </section>
     
   
+    
+  </div><div class="col">
+    <div class="joint" aria-label="특권 모드·인터럽트·가상메모리 — ISA의 특권 부분을 OS가 쓴다"><i></i><span>특권 모드·인터럽트·가상메모리 — ISA의 특권 부분을 OS가 쓴다</span><i></i><em>▼</em></div>
+    <section class="layer"><b><a href="07_Operating_Systems/index.html">Operating Systems</a></b><small>프로그램을 실행하고 자원을 나눠주는 시스템 소프트웨어 — 프로세스, 스케줄링, 동기화, 가상메모리, 파일시스템</small>
+      <div class="kinds"><span>가상화</span><span>병행성</span><span>영속성</span></div></section>
     
   </div><div class="col">
     <div class="joint" aria-label="CPU가 맡기는 병렬 연산을 전용 하드웨어가 맡는다"><i></i><span>CPU가 맡기는 병렬 연산을 전용 하드웨어가 맡는다</span><i></i><em>▼</em></div>

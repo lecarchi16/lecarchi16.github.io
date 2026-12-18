@@ -24,7 +24,8 @@ FIELDS = [("Theory_of_Computation", "계산 이론", "01_Theory_of_Computation",
           ("Programming_Languages", "프로그래밍 언어", "02_Programming_Languages", "CS_Core/Languages/Programming_Languages"),
           ("Compilers", "컴파일러", "03_Compilers", "CS_Core/Languages/Compilers"),
           ("Computer_Graphics", "그래픽스", "05_Computer_Graphics", "CS_Domains/Graphics/Computer_Graphics"),
-          ("Verification", "검증", "06_Verification", "CS_Core/Languages/Verification")]
+          ("Verification", "검증", "06_Verification", "CS_Core/Languages/Verification"),
+          ("Operating_Systems", "운영체제", "07_Operating_Systems", "CS_Core/Systems/Operating_Systems")]
 ARCH_LABEL = "컴퓨터 아키텍처"
 ARCH_DIR = "04_Computer_Architecture"
 ARCH_FIRST = "00-01_System_Data_Movement"  # 상단 메뉴가 여는 첫 단원 — 왼쪽에 전체 목차
@@ -33,7 +34,7 @@ ARCH_NOTES = ROOT / ARCH_DIR / "notes"
 # 상대 링크를 풀 때만 쓰는 가상의 Study\CS 뿌리 — 실제 파일시스템은 보지 않는다
 VROOT = "/study"
 
-# 첫 화면: 칩에서 위로 쌓는다. 컴퓨터 구조에서 [컴파일러 → 프로그래밍 언어]와 [Accelerator → GPU·NPU]로 갈라지고,
+# 첫 화면: 칩에서 위로 쌓는다. 컴퓨터 구조에서 [컴파일러 → 프로그래밍 언어]·[OS]·[Accelerator → GPU·NPU]로 갈라지고,
 # 그래픽스는 GPU 위. 계산 이론은 층이 아니라 전체를 감싸는 바탕. (층 이름, 한 줄 설명, 대표 노트, 아래 층과 맞닿는 곳, 아래 층 번호)
 STAGES = [
     ("Digital Logic & VLSI", "트랜지스터에서 게이트·플립플롭·FSM까지 — 소자, 디지털 논리, HDL",
@@ -70,7 +71,7 @@ STAGES = [
      "회로로 데이터패스와 제어 FSM을 만든다", 0),
     ("Compiler & Runtime", "소스를 기계어로, 모델을 GPU·NPU 커널로",
      [("범용 (GCC·LLVM)", ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation"]),
-      ("GPU (CUDA → PTX → SASS)", ["07-02_GPU_Compiler"]),
+      ("GPU (CUDA·HIP·SYCL)", ["07-02_GPU_Compiler"]),
       ("ML (XLA·TVM·Triton·torch.compile)", [("11-09_Compiler_Dataflow_Dynamic_Kernels", "데이터플로·동적 커널")]),
       ("LLM 서빙 런타임 (vLLM·SGLang)", ["10-05_LLM_Serving", "10-06_PD_Disaggregation", "10-08_Looped_Model_Serving"]),
       ("실행 모델", ["18_Execution_Models"])],
@@ -99,12 +100,17 @@ STAGES = [
      ["00_Common_Foundations", "01_Testing_Theory", "03_Program_Analysis", "04_Automated_Reasoning", "05_Model_Checking",
       "06_Deductive_Verification"],
      None, None),
+    # 컴파일러와 같은 높이의 시스템 소프트웨어 — 번역이 아니라 실행·자원 관리라 프로그래밍 언어와 다른 갈래
+    ("Operating Systems", "프로그램을 실행하고 자원을 나눠주는 시스템 소프트웨어 — 프로세스, 스케줄링, 동기화, 가상메모리, 파일시스템",
+     [("가상화", []), ("병행성", []), ("영속성", [])],
+     "특권 모드·인터럽트·가상메모리 — ISA의 특권 부분을 OS가 쓴다", 1),
 ]
 THEORY = 8
 VERIFY = 9
+KID_ORDER = [2, 10, 4]
 # 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호(앞 2자리·5자리)로 나눈다
 STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 7, "01_Theory_of_Computation": 8,
-                "06_Verification": 9}
+                "06_Verification": 9, "07_Operating_Systems": 10}
 ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 5, "08": 4, "08-02": 6, "08-03": 6, "08-04": 6, "08-05": 6}
 STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
                   "11-09_Compiler_Dataflow_Dynamic_Kernels": 2, "10-05_LLM_Serving": 2, "10-06_PD_Disaggregation": 2,
@@ -112,7 +118,8 @@ STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Comp
 
 # 상단 메뉴·왼쪽 목록의 분야 = 첫 화면 그림. (속한 층 번호, 분야 개요 폴더) — 파일 위치·주소는 그대로
 NAV_LAYERS = [([8], "01_Theory_of_Computation"), ([9], "06_Verification"), ([0], None), ([1], None),
-              ([2], "03_Compilers"), ([3], "02_Programming_Languages"), ([4, 5, 6], None), ([7], "05_Computer_Graphics")]
+              ([2], "03_Compilers"), ([3], "02_Programming_Languages"), ([10], "07_Operating_Systems"), ([4, 5, 6], None),
+              ([7], "05_Computer_Graphics")]
 NAV_OF_STAGE = {st: i for i, (sts, _) in enumerate(NAV_LAYERS) for st in sts}
 
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
@@ -578,10 +585,16 @@ def stage_flow(pages):
     for i, (title, desc, stems, meet, below) in enumerate(STAGES):
         groups = stems if stems and isinstance(stems[0], tuple) and isinstance(stems[0][1], list) else [(None, stems)]
         first = next((c for _, ss in groups for c in chips(ss)), None)
-        layers.append({"title": title, "desc": desc, "meet": meet, "href": first["href"] if first else None,
+        # 아직 노트가 없는 층은 분야 개요로 연결한다
+        fdir = next((fd for sts, fd in NAV_LAYERS if i in sts and fd), None)
+        layers.append({"title": title, "desc": desc, "meet": meet,
+                       "href": first["href"] if first else (f"{fdir}/index.html" if fdir else None),
                        "kinds": [g for g, _ in groups if g]})
     for i, st in enumerate(STAGES):
-        layers[i]["kids"] = [layers[j] for j, sj in enumerate(STAGES) if sj[4] == i]
+        kids = [j for j, sj in enumerate(STAGES) if sj[4] == i]
+        # 컴퓨터 구조 위 갈래 순서: 소프트웨어(컴파일러·OS) → 하드웨어(가속기)
+        kids.sort(key=lambda j: KID_ORDER.index(j) if j in KID_ORDER else len(KID_ORDER) + j)
+        layers[i]["kids"] = [layers[j] for j in kids]
     return {"theory": layers[THEORY], "verify": layers[VERIFY], "root": layers[0]}
 
 

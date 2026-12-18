@@ -33,7 +33,85 @@ CUDA C/C++의 host 부분과 device 부분은 다른 도구 경로를 거친다.
 <figcaption class="figcap">그림 — device 코드는 먼저 가상 ISA인 PTX로 내려가고, 거기서 해당 SM 세대의 cubin(SASS)으로 미리 컴파일되거나 실행 시점에 JIT된다</figcaption>
 </figure>
 
-fat binary에는 여러 목표의 cubin과 PTX를 함께 넣을 수 있다. 실행 시 호환 cubin을 선택하거나 PTX를 JIT하여 목표 코드로 만들 수 있다. 첫 실행의 JIT 비용과 이후 실행시간을 분리한다. HIP는 이식 가능한 소스 계층이며 AMD에서는 LLVM/AMDGPU 계열로 내려간다. HIP가 항상 PTX→SASS를 거친다고 쓰면 틀린다.
+fat binary에는 여러 목표의 cubin과 PTX를 함께 넣을 수 있다. 실행 시 호환 cubin을 선택하거나 PTX를 JIT하여 목표 코드로 만들 수 있다. 첫 실행의 JIT 비용과 이후 실행시간을 분리한다.
+
+## 회사별 GPU 컴파일러 경로
+CUDA는 NVIDIA 전용이다. 회사마다 소스 언어·중간 표현·기계어가 다르고, 가장 크게 갈리는 점은 **어떤 형식으로 배포하고 마지막 변환을 누가 언제 하느냐**다.
+
+| 회사 | 소스 언어 | 컴파일러 | 배포되는 중간 표현 | 기계어 | 실행 시 |
+|---|---|---|---|---|---|
+| NVIDIA | CUDA C++ | nvcc (NVVM, LLVM 기반) | PTX (가상 ISA) | SASS (cubin) | 맞는 cubin이 없으면 드라이버가 PTX를 JIT |
+| AMD | HIP C++ (CUDA와 거의 같은 문법), OpenCL | ROCm의 clang / LLVM AMDGPU 백엔드 | 없음 — 대상 GPU(gfx 번호)마다 기계어를 미리 넣는다 | GCN·CDNA·RDNA ISA (code object) | 넣어 둔 gfx 대상이 아니면 실행할 수 없다 |
+| Intel | SYCL (oneAPI DPC++), OpenCL | DPC++ (clang 기반) | SPIR-V | Xe ISA | 드라이버 안의 IGC가 SPIR-V를 JIT, 미리 컴파일(AOT)도 가능 |
+| Apple | Metal Shading Language | Metal 컴파일러 (LLVM 기반) | AIR | Apple GPU 기계어 | 드라이버가 최종 변환 |
+| 회사 무관 | OpenCL C, Vulkan 셰이더(GLSL·HLSL) | 각 프런트엔드 | SPIR-V | 각 회사 기계어 | 각 드라이버가 변환 |
+
+<figure>
+<svg viewBox="0 0 800 236" role="img" aria-label="NVIDIA·AMD·Intel·Apple과 회사 무관 표준의 GPU 컴파일 경로 비교 — 소스, 배포되는 중간 표현, 기계어">
+<defs><marker id="gc1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<g font-size="9" letter-spacing="1" font-weight="700" fill="var(--sub)">
+  <text x="170" y="22" text-anchor="middle">소스</text>
+  <text x="350" y="22" text-anchor="middle">배포되는 중간 표현</text>
+  <text x="535" y="22" text-anchor="middle">기계어</text>
+  <text x="626" y="22">실행 시</text>
+</g>
+<g font-size="10" fill="var(--fg)">
+  <text x="16" y="54" font-weight="700">NVIDIA</text>
+  <text x="16" y="94" font-weight="700">AMD</text>
+  <text x="16" y="134" font-weight="700">Intel</text>
+  <text x="16" y="174" font-weight="700">Apple</text>
+  <text x="16" y="214" font-weight="700">회사 무관</text>
+</g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="100" y="34" width="140" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="170" y="54">CUDA C++</text>
+  <rect x="280" y="34" width="140" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="350" y="54">PTX (가상 ISA)</text>
+  <rect x="460" y="34" width="150" height="30" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="54">SASS (cubin)</text>
+  <rect x="100" y="74" width="140" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="170" y="94">HIP C++</text>
+  <rect x="280" y="74" width="140" height="30" rx="5" fill="var(--inset)" stroke="var(--line-2)" stroke-dasharray="4 3"/><text x="350" y="94" fill="var(--sub)">LLVM IR (배포 안 함)</text>
+  <rect x="460" y="74" width="150" height="30" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="94">GCN·CDNA·RDNA ISA</text>
+  <rect x="100" y="114" width="140" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="170" y="134">SYCL (DPC++)</text>
+  <rect x="280" y="114" width="140" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="350" y="134">SPIR-V</text>
+  <rect x="460" y="114" width="150" height="30" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="134">Xe ISA</text>
+  <rect x="100" y="154" width="140" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="170" y="174">Metal (MSL)</text>
+  <rect x="280" y="154" width="140" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="350" y="174">AIR</text>
+  <rect x="460" y="154" width="150" height="30" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="174">Apple GPU 기계어</text>
+  <rect x="100" y="194" width="140" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="170" y="214">OpenCL · Vulkan</text>
+  <rect x="280" y="194" width="140" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="350" y="214">SPIR-V</text>
+  <rect x="460" y="194" width="150" height="30" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="535" y="214">각 회사 기계어</text>
+</g>
+<g stroke="var(--sub)" fill="none">
+  <path d="M240 49 H276" marker-end="url(#gc1)"/><path d="M420 49 H456" marker-end="url(#gc1)"/>
+  <path d="M240 89 H276" marker-end="url(#gc1)"/><path d="M420 89 H456" marker-end="url(#gc1)"/>
+  <path d="M240 129 H276" marker-end="url(#gc1)"/><path d="M420 129 H456" marker-end="url(#gc1)"/>
+  <path d="M240 169 H276" marker-end="url(#gc1)"/><path d="M420 169 H456" marker-end="url(#gc1)"/>
+  <path d="M240 209 H276" marker-end="url(#gc1)"/><path d="M420 209 H456" marker-end="url(#gc1)"/>
+</g>
+<g font-size="9" fill="var(--sub)">
+  <text x="626" y="53">드라이버가 PTX를 JIT</text>
+  <text x="626" y="93">gfx 대상별로 미리 컴파일</text>
+  <text x="626" y="133">IGC가 JIT (AOT도 가능)</text>
+  <text x="626" y="173">드라이버가 최종 변환</text>
+  <text x="626" y="213">표준 중간 표현</text>
+</g>
+</svg>
+<figcaption class="figcap">그림 — 회사별 GPU 컴파일 경로. 색칠한 가운데 칸이 배포되는 이식 가능한 중간 표현이고, AMD는 이 칸 없이 대상 GPU별 기계어를 미리 만들어 넣는다</figcaption>
+</figure>
+
+**회사 사이를 잇는 층**
+- **HIP**: CUDA와 문법이 거의 같아서 HIPIFY 도구로 CUDA 소스를 기계적으로 옮긴다. HIP 코드는 NVIDIA에서도 CUDA 경로로 컴파일된다. HIP가 AMD에서 PTX를 거친다고 쓰면 틀린다.
+- **AMD의 대상 지정**: 기계어를 gfx 번호(예: CDNA3 = gfx942)마다 만들어야 해서, 새 GPU가 나오면 다시 컴파일해야 한다. 최근 LLVM에는 여러 세대를 한 번에 겨냥하는 generic 대상이 추가됐다.
+- **Triton**: 파이썬으로 쓴 커널을 Triton IR → TritonGPU IR(MLIR) → LLVM IR로 내린 뒤, NVIDIA는 PTX로, AMD는 AMDGCN 기계어로 만든다. PyTorch의 `torch.compile`(Inductor)이 GPU용 커널을 Triton으로 생성한다.
+
+## GPU가 아닌 AI 가속기의 컴파일러
+Tenstorrent·TPU 같은 칩은 GPU가 아니라 **AI 가속기**다. 첫 화면 기준으로 NPU 층에 속한다. SIMT 스레드를 하드웨어가 스케줄하는 GPU와 달리, 타일을 어느 코어에 두고 데이터를 언제 옮길지를 컴파일러가 명시적으로 짜는 비중이 크다.
+
+| 회사·칩 | 소프트웨어 | 특징 |
+|---|---|---|
+| Tenstorrent (Wormhole·Blackhole) | TT-Metalium(저수준), TT-MLIR(컴파일러), TT-Forge(PyTorch·JAX 연결) | Tensix 코어를 격자로 깔고, 코어마다 작은 RISC-V 코어 5개가 데이터 이동과 연산을 나눠 지휘한다. Metalium에서는 읽기·연산·쓰기 커널을 따로 짠다 |
+| Google TPU | XLA | 연산 그래프(HLO)를 받아 TPU 명령으로 내린다 |
+| AWS Trainium·Inferentia | Neuron 컴파일러 | 프레임워크 그래프를 Neuron 코어용으로 컴파일 |
+
+가속기 하드웨어 자체는 AI 가속기 노트(NPU 층)에서 다룬다.
 
 ## 컴파일러가 정하는 것과 하드웨어가 정하는 것
 
