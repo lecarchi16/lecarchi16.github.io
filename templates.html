@@ -2122,64 +2122,34 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .home .subfields a.sf:hover { color:var(--fg); text-decoration:none; border-color:var(--line-2); }
 @media (max-width:760px) { .flow li { grid-template-columns:minmax(0,1fr); } .flow .step { padding:0; }
   .flow li + li::before { display:none; } }
-.theory { border:2px solid var(--accent); border-radius:14px; background:var(--accent-soft); padding:var(--sp-3); margin-bottom:var(--sp-7); }
-.theory .thead { display:grid; grid-template-columns:230px minmax(0,1fr); margin-bottom:var(--sp-3); }
-.theory .thead .lname { padding:var(--sp-2) var(--sp-4); }
-.theory .thead .lbody { padding:var(--sp-2) var(--sp-4); min-width:0; }
-.theory .thead .lname b { display:block; font-size:var(--fs-lg); }
-.theory .thead .lname small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
-.layer { display:grid; grid-template-columns:230px minmax(0,1fr); border:1px solid var(--line-2); border-left:5px solid var(--mem);
-  border-radius:10px; background:var(--card); overflow:hidden; }
-.layer .lname { padding:var(--sp-4); background:var(--inset); border-right:1px solid var(--line); }
-.layer .lname b { display:block; font-size:var(--fs-lg); }
-.layer .lname small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
-.layer .lbody { padding:var(--sp-4); min-width:0; }
-.layer .lbody .subfields { margin:0; }
-.joint { display:grid; grid-template-columns:230px minmax(0,1fr); }
-.joint .arrow { display:flex; flex-direction:column; align-items:center; padding:2px 0; color:var(--accent); }
-.joint .arrow i { width:2px; flex:1; min-height:14px; background:var(--accent); }
-.joint .arrow em { font-style:normal; font-size:12px; line-height:1; }
-.joint .jbody { padding:var(--sp-2) var(--sp-4); border-left:2px solid var(--accent); margin:var(--sp-2) 0;
-  font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; min-width:0; }
-.joint .jbody b { color:var(--fg); }
-.branch { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--sp-4); }
-.branch .layer { grid-template-columns:minmax(0,1fr); }
-.branch .layer .lname { border-right:0; border-bottom:1px solid var(--line); }
-.branch .joint { grid-template-columns:40px minmax(0,1fr); }
-@media (max-width:760px) { .layer, .joint, .theory .thead, .branch { grid-template-columns:minmax(0,1fr); }
-  .layer .lname { border-right:0; border-bottom:1px solid var(--line); }
-  .joint .arrow { flex-direction:row; justify-content:flex-start; padding-left:var(--sp-5); height:18px; }
-  .joint .arrow i { width:2px; height:18px; flex:none; } .joint .arrow em { display:none; } }
+.theory { border:2px solid var(--accent); border-radius:14px; background:var(--accent-soft); padding:var(--sp-4); margin-bottom:var(--sp-7); }
+.thead, .layer { text-align:center; }
+.thead { margin-bottom:var(--sp-4); }
+.thead b, .layer b { display:block; font-size:var(--fs-lg); }
+.thead small, .layer small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin:2px 0 var(--sp-3); word-break:keep-all; }
+.thead .subfields, .layer .subfields { justify-content:center; margin:0; }
+.layer { border:1px solid var(--line-2); border-top:4px solid var(--mem); border-radius:10px; background:var(--card); padding:var(--sp-4); }
+.joint { display:flex; flex-direction:column; align-items:center; color:var(--accent); padding:2px 0; }
+.joint i { width:2px; height:12px; background:var(--accent); }
+.joint span { font-size:var(--fs-sm); font-weight:600; color:var(--fg); text-align:center; word-break:keep-all; padding:3px 0; }
+.joint em { font-style:normal; font-size:12px; line-height:1; }
+.branch { display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); gap:var(--sp-4); }
+@media (max-width:760px) { .branch { grid-template-columns:minmax(0,1fr); } }
 </style>
 <main class="home">
-  {% macro layer(s) %}
-    {% if s.meet %}
-    <div class="joint">
-      <div class="arrow" aria-hidden="true"><i></i><em>▼</em></div>
-      <div class="jbody"><b>{{s.meet}}</b></div>
-    </div>
-    {% endif %}
-    <section class="layer">
-      <div class="lname"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
-      <div class="lbody">
-        <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
-      </div>
-    </section>
+  {% macro node(s) %}
+    {% if s.meet %}<div class="joint" aria-label="{{s.meet}}"><i></i><span>{{s.meet}}</span><i></i><em>▼</em></div>{% endif %}
+    <section class="layer"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small>
+      <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></section>
+    {% if s.kids|length == 1 %}{{ node(s.kids[0]) }}
+    {% elif s.kids %}<div class="branch" style="--n:{{s.kids|length}}">{% for k in s.kids %}<div class="col">{{ node(k) }}</div>{% endfor %}</div>{% endif %}
   {% endmacro %}
   <div class="rh2">칩에서 위로 쌓기</div>
   {% set th = stages.theory %}
   <div class="theory">
-    <div class="thead">
-      <div class="lname"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small></div>
-      <div class="lbody">
-        <div class="subfields">{% for c in th.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
-      </div>
-    </div>
-    <div class="stack">
-      {% for s in stages.trunk %}{{ layer(s) }}{% endfor %}
-      <div class="branch">{% for col in stages.branch %}<div class="col">{% for s in col %}{{ layer(s) }}{% endfor %}</div>{% endfor %}</div>
-    </div>
+    <div class="thead"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small>
+      <div class="subfields">{% for c in th.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+    {{ node(stages.root) }}
   </div>
-
 </main>
 </body></html>

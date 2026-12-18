@@ -31,8 +31,8 @@ ARCH_NOTES = ROOT / ARCH_DIR / "notes"
 # 상대 링크를 풀 때만 쓰는 가상의 Study\CS 뿌리 — 실제 파일시스템은 보지 않는다
 VROOT = "/study"
 
-# 첫 화면: 칩에서 위로 쌓는다. 컴퓨터 구조에서 [컴파일러 → 프로그래밍 언어]와 [가속기 → 그래픽스]로 갈라진다.
-# 계산 이론은 층이 아니라 전체를 감싸는 바탕. (층 이름, 한 줄 설명, 대표 노트, 아래 층과 맞닿는 곳, 아래 층 번호)
+# 첫 화면: 칩에서 위로 쌓는다. 컴퓨터 구조에서 [컴파일러 → 프로그래밍 언어]와 [Accelerator → GPU·NPU]로 갈라지고,
+# 그래픽스는 GPU 위. 계산 이론은 층이 아니라 전체를 감싸는 바탕. (층 이름, 한 줄 설명, 대표 노트, 아래 층과 맞닿는 곳, 아래 층 번호)
 STAGES = [
     ("칩", "트랜지스터에서 게이트·플립플롭·FSM까지 — 소자, 디지털 논리, HDL",
      ["14-02_MOSFET", "14-03_CMOS_Gates", "14-06_EDA_Synthesis_PnR", "01-01_Number_Systems_Boolean_Algebra",
@@ -48,20 +48,27 @@ STAGES = [
      ["01_Syntax_and_Syntactic_Sugar", "02_Semantics", "04_Functions_and_Lambda_Calculus",
       "08_Control_and_Continuations", "09_Type_Systems", "12_Type_Inference"],
      "언어의 문법과 의미를 컴파일러가 구현한다", 2),
-    ("가속기", "한 가지 일을 크게 병렬로 — GPU, NPU 등 전용 하드웨어",
-     ["07-01_GPU_Architecture", "08-01_DSA", "08-02_AI_Accelerators", "08-06_CGRA"],
+    ("Accelerator", "한 가지 일을 크게 병렬로 하는 전용 하드웨어 — DSA, CGRA",
+     ["08-01_DSA", "08-06_CGRA", "08-07_DSA_Sparse_Matrix_Graph", "08-08_DSA_Crypto_SAT_Vision"],
      "CPU가 맡기는 병렬 연산을 전용 하드웨어가 맡는다", 1),
+    ("GPU", "수천 개 스레드를 warp로 묶어 돌리는 SIMT 프로세서",
+     ["07-01_GPU_Architecture", "07-03_GPU_Multitenancy", "07-04_GPU_Storage"],
+     "그래픽스와 범용 병렬 연산", 4),
+    ("NPU", "신경망 행렬 연산 전용 — systolic array, 희소성",
+     ["08-02_AI_Accelerators", "08-03_Accelerator_Sparsity", "08-04_Accelerator_Multitenancy",
+      "08-05_Wafer_Scale_Accelerators"],
+     "신경망 연산", 4),
     ("그래픽스", "GPU 위의 렌더링 파이프라인 — 장면을 화면 픽셀로",
      ["00_Rendering_Pipeline_Overview", "01_Shaders_And_Graphics_APIs", "03_Space_And_Transformations", "09_Rasterization"],
-     "GPU가 렌더링 파이프라인을 돌린다", 4),
+     "GPU가 렌더링 파이프라인을 돌린다", 5),
     ("계산 이론", "모든 층의 바탕 — 무엇을 계산할 수 있나: 오토마타, 형식 언어, 튜링 기계",
      ["01_Automata_And_Programming_Languages", "02_Formal_Language_Two_Roles", "03_Automata_To_Hardware_FSM"],
      None, None),
 ]
-THEORY = 6
-# 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호로 나눈다
-STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 5, "01_Theory_of_Computation": 6}
-ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 4, "08": 4}
+THEORY = 8
+# 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호(앞 2자리·5자리)로 나눈다
+STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 7, "01_Theory_of_Computation": 8}
+ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 5, "08": 4, "08-02": 6, "08-03": 6, "08-04": 6, "08-05": 6}
 STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
                   "11-09_Compiler_Dataflow_Dynamic_Kernels": 2}
 
@@ -432,7 +439,7 @@ def stage_of(p):
     if p["stem"] in STAGE_OVERRIDE:
         return STAGE_OVERRIDE[p["stem"]]
     if p["kind"] == "arch":
-        return ARCH_UNIT_STAGE.get(p["stem"][:2], 1)
+        return ARCH_UNIT_STAGE.get(p["stem"][:5], ARCH_UNIT_STAGE.get(p["stem"][:2], 1))
     return STAGE_BY_DIR[p["field"]["dir"]]
 
 
@@ -455,16 +462,14 @@ def stage_flow(pages):
                "chips": [{"href": quote(by_stem[s]["out"], safe="/.-_"), "text": short_title(by_stem[s]["title"])}
                          for s in stems if s in by_stem]}
               for i, (title, desc, stems, meet, below) in enumerate(STAGES)]
-    kids = {i: [j for j, st in enumerate(STAGES) if st[4] == i] for i in range(len(STAGES))}
-
-    def chain(i):  # 가지가 하나뿐인 동안 위로 따라간다
-        out = [i]
-        while len(kids[out[-1]]) == 1:
-            out.append(kids[out[-1]][0])
-        return out
-    trunk = chain(0)
-    return {"theory": layers[THEORY], "trunk": [layers[i] for i in trunk],
-            "branch": [[layers[j] for j in chain(k)] for k in kids[trunk[-1]]]}
+    for L in layers:  # 같은 층에서 짧은 제목이 겹치면(DSA — …) 부제로 구분한다
+        texts = [d["text"] for d in L["chips"]]
+        for c, st in zip(L["chips"], [by_stem[x] for x in STAGES[layers.index(L)][2] if x in by_stem]):
+            if texts.count(c["text"]) > 1 and " — " in st["title"]:
+                c["text"] = st["title"].split(" — ", 1)[1]
+    for i, st in enumerate(STAGES):
+        layers[i]["kids"] = [layers[j] for j, sj in enumerate(STAGES) if sj[4] == i]
+    return {"theory": layers[THEORY], "root": layers[0]}
 
 
 def field_connections(page, pages, links):
