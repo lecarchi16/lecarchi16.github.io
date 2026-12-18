@@ -2128,7 +2128,12 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .toc .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:4px; word-break:keep-all; }
 @media (max-width:760px) { .flow li { grid-template-columns:minmax(0,1fr); } .flow .step { padding:0; }
   .flow li + li::before { display:none; } }
-.stack { margin-bottom:var(--sp-7); }
+.theory { border:2px solid var(--accent); border-radius:14px; background:var(--accent-soft); padding:var(--sp-3); margin-bottom:var(--sp-7); }
+.theory .thead { display:grid; grid-template-columns:230px minmax(0,1fr); margin-bottom:var(--sp-3); }
+.theory .thead .lname { padding:var(--sp-2) var(--sp-4); }
+.theory .thead .lbody { padding:var(--sp-2) var(--sp-4); min-width:0; }
+.theory .thead .lname b { display:block; font-size:var(--fs-lg); }
+.theory .thead .lname small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
 .layer { display:grid; grid-template-columns:230px minmax(0,1fr); border:1px solid var(--line-2); border-left:5px solid var(--mem);
   border-radius:10px; background:var(--card); overflow:hidden; }
 .layer .lname { padding:var(--sp-4); background:var(--inset); border-right:1px solid var(--line); }
@@ -2136,46 +2141,61 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .layer .lname small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
 .layer .lbody { padding:var(--sp-4); min-width:0; }
 .layer .lbody .subfields { margin:0; }
-.layer .skip { margin-top:var(--sp-3); font-size:var(--fs-sm); line-height:1.7; color:var(--sub); word-break:keep-all; }
-.layer .skip b { font-weight:600; color:var(--fg); margin-right:6px; }
-.layer .skip b { display:block; }
-.layer .skip em { font-style:normal; color:var(--fg); font-size:var(--fs-2xs); font-weight:700; }
-.layer.app { border-left-color:var(--accent); margin-top:var(--sp-6); }
+.skip { margin-top:var(--sp-3); font-size:var(--fs-sm); line-height:1.7; color:var(--sub); word-break:keep-all; }
+.skip b { display:block; font-weight:600; color:var(--fg); }
+.skip em, .pairs em { font-style:normal; color:var(--fg); font-size:var(--fs-2xs); font-weight:700; }
 .joint { display:grid; grid-template-columns:230px minmax(0,1fr); }
 .joint .arrow { display:flex; flex-direction:column; align-items:center; padding:2px 0; color:var(--accent); }
 .joint .arrow i { width:2px; flex:1; min-height:14px; background:var(--accent); }
 .joint .arrow em { font-style:normal; font-size:12px; line-height:1; }
 .joint .jbody { padding:var(--sp-2) var(--sp-4); border-left:2px solid var(--accent); margin:var(--sp-2) 0;
-  font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; }
+  font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; min-width:0; }
 .joint .jbody b { color:var(--fg); }
-.joint .jbody .pairs { color:var(--sub); }
-.joint .jbody .none { color:var(--sub); }
-@media (max-width:760px) { .layer, .joint { grid-template-columns:minmax(0,1fr); }
+.joint .jbody .pairs, .joint .jbody .none { color:var(--sub); }
+.branch { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--sp-4); }
+.branch .layer { grid-template-columns:minmax(0,1fr); }
+.branch .layer .lname { border-right:0; border-bottom:1px solid var(--line); }
+.branch .joint { grid-template-columns:40px minmax(0,1fr); }
+@media (max-width:760px) { .layer, .joint, .theory .thead, .branch { grid-template-columns:minmax(0,1fr); }
   .layer .lname { border-right:0; border-bottom:1px solid var(--line); }
   .joint .arrow { flex-direction:row; justify-content:flex-start; padding-left:var(--sp-5); height:18px; }
   .joint .arrow i { width:2px; height:18px; flex:none; } .joint .arrow em { display:none; } }
 </style>
 <main class="home">
-  <div class="rh2">칩에서 위로 쌓기</div>
-  <div class="stack">
-    {% for s in stages %}
-    <section class="layer{% if s.app %} app{% endif %}">
-      <div class="lname"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
-      <div class="lbody">
-        <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
-        {% if s.skip %}<div class="skip"><b>층을 건너 이어짐</b>{% for r in s.skip %}<div>{% for n in r.left %}<a href="{{n.href}}">{{n.text}}</a>{% if not loop.last %}, {% endif %}{% endfor %} ↔ {% for n in r.right %}{% if loop.first or loop.previtem.layer != n.layer %}{% if not loop.first %} · {% endif %}<em>{{n.layer}}</em> {% else %}, {% endif %}<a href="{{n.href}}">{{n.text}}</a>{% endfor %}</div>{% endfor %}</div>{% endif %}
-      </div>
-    </section>
+  {% macro names(ns) %}{% for n in ns %}{% if n.layer and (loop.first or loop.previtem.layer != n.layer) %}{% if not loop.first %} · {% endif %}<em>{{n.layer}}</em> {% elif not loop.first %}, {% endif %}<a href="{{n.href}}">{{n.text}}</a>{% endfor %}{% endmacro %}
+  {% macro rows(rs) %}{% for r in rs %}<div>{{ names(r.left) }} ↔ {{ names(r.right) }}</div>{% endfor %}{% endmacro %}
+  {% macro layer(s) %}
     {% if s.joint %}
     <div class="joint">
       <div class="arrow" aria-hidden="true"><i></i><em>▼</em></div>
       <div class="jbody"><b>{{s.joint.meet}}</b>
-        {% if s.joint.rows %}<div class="pairs">{% for r in s.joint.rows %}<div>{% for n in r.left %}<a href="{{n.href}}">{{n.text}}</a>{% if not loop.last %}, {% endif %}{% endfor %} ↔ {% for n in r.right %}<a href="{{n.href}}">{{n.text}}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endfor %}</div>
+        {% if s.joint.rows %}<div class="pairs">{{ rows(s.joint.rows) }}</div>
         {% else %}<div class="none">아직 두 층 노트를 잇는 링크가 없다</div>{% endif %}
       </div>
     </div>
     {% endif %}
-    {% endfor %}
+    <section class="layer">
+      <div class="lname"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
+      <div class="lbody">
+        <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
+        {% if s.skip %}<div class="skip"><b>층을 건너 이어짐</b>{{ rows(s.skip) }}</div>{% endif %}
+      </div>
+    </section>
+  {% endmacro %}
+  <div class="rh2">칩에서 위로 쌓기</div>
+  {% set th = stages.theory %}
+  <div class="theory">
+    <div class="thead">
+      <div class="lname"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small></div>
+      <div class="lbody">
+        <div class="subfields">{% for c in th.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
+        {% if th.skip %}<div class="skip"><b>각 층과 이어짐</b>{{ rows(th.skip) }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="stack">
+      {% for s in stages.trunk %}{{ layer(s) }}{% endfor %}
+      <div class="branch">{% for s in stages.branch %}<div class="col">{{ layer(s) }}</div>{% endfor %}</div>
+    </div>
   </div>
 
   <section class="toc">

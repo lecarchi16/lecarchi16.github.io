@@ -30,33 +30,33 @@ ARCH_NOTES = ROOT / ARCH_DIR / "notes"
 # 상대 링크를 풀 때만 쓰는 가상의 Study\CS 뿌리 — 실제 파일시스템은 보지 않는다
 VROOT = "/study"
 
-# 첫 화면: 칩에서 시작해 위로 쌓이는 순서(칩 → 컴퓨터 구조 → 컴파일러 → 프로그래밍 언어 → 계산 이론), 그래픽스는 그 위 응용
-# (층 이름, 한 줄 설명, 대표 노트, 다음 층과 맞닿는 곳)
+# 첫 화면: 칩에서 위로 쌓는다(칩 → 컴퓨터 구조 → 컴파일러), 컴파일러에서 프로그래밍 언어와 그래픽스가 갈라진다.
+# 계산 이론은 층이 아니라 전체를 감싸는 바탕. (층 이름, 한 줄 설명, 대표 노트, 아래 층과 맞닿는 곳, 아래 층 번호)
 STAGES = [
     ("칩", "트랜지스터에서 게이트·플립플롭·FSM까지 — 소자, 디지털 논리, HDL",
      ["14-02_MOSFET", "14-03_CMOS_Gates", "14-06_EDA_Synthesis_PnR", "01-01_Number_Systems_Boolean_Algebra",
-      "01-02_Combinational_Logic", "01-03_Sequential_Logic", "01-05_HDL"],
-     "회로로 데이터패스와 제어 FSM을 만든다"),
+      "01-02_Combinational_Logic", "01-03_Sequential_Logic", "01-05_HDL"], None, None),
     ("컴퓨터 구조", "명령어를 실행하는 기계 — ISA, 파이프라인, 캐시, 메모리, GPU, 입출력",
      ["02-01_ISA", "02-02_ISA_RISC-V", "04-01_Datapath", "04-02_Pipelining", "04-03_Branch_Prediction",
       "05-01_Cache_Memory_Hierarchy", "06-01_Interrupts_Exceptions", "07-01_GPU_Architecture", "09-02_PCIe"],
-     "ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다"),
+     "회로로 데이터패스와 제어 FSM을 만든다", 0),
     ("컴파일러", "소스를 기계어로 — 렉서, 파서, 코드 생성, 실행 모델",
      ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation", "18_Execution_Models"],
-     "언어의 문법과 의미를 컴파일러가 구현한다"),
+     "ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다", 1),
     ("프로그래밍 언어", "프로그램의 뜻 — 문법, 의미론, 타입",
      ["01_Syntax_and_Syntactic_Sugar", "02_Semantics", "04_Functions_and_Lambda_Calculus",
       "08_Control_and_Continuations", "09_Type_Systems", "12_Type_Inference"],
-     "언어의 뜻을 오토마타와 람다 계산으로 세운다"),
-    ("계산 이론", "무엇을 계산할 수 있나 — 오토마타, 형식 언어, 튜링 기계",
-     ["01_Automata_And_Programming_Languages", "02_Formal_Language_Two_Roles", "03_Automata_To_Hardware_FSM"],
-     None),
-    ("그래픽스", "이 위에서 도는 응용 — 장면을 화면 픽셀로",
+     "언어의 문법과 의미를 컴파일러가 구현한다", 2),
+    ("그래픽스", "장면을 화면 픽셀로 — 렌더링 파이프라인, 셰이더, 래스터화",
      ["00_Rendering_Pipeline_Overview", "01_Shaders_And_Graphics_APIs", "03_Space_And_Transformations", "09_Rasterization"],
-     None),
+     "셰이더를 GPU 명령어로 컴파일해 GPU에서 돌린다", 2),
+    ("계산 이론", "모든 층의 바탕 — 무엇을 계산할 수 있나: 오토마타, 형식 언어, 튜링 기계",
+     ["01_Automata_And_Programming_Languages", "02_Formal_Language_Two_Roles", "03_Automata_To_Hardware_FSM"],
+     None, None),
 ]
+THEORY = 5
 # 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호로 칩/구조를 나눈다
-STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "01_Theory_of_Computation": 4, "05_Computer_Graphics": 5}
+STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 4, "01_Theory_of_Computation": 5}
 CHIP_UNITS = {"01", "14"}
 STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
                   "11-09_Compiler_Dataflow_Dynamic_Kernels": 2}
@@ -503,19 +503,24 @@ def stage_flow(pages, links):
             continue
         if stage[a] > stage[b]:
             a, b = b, a  # 칩 쪽 노트가 왼쪽
-        if stage[b] - stage[a] == 1 and STAGES[stage[a]][3]:
-            joint.setdefault(stage[a], []).append((note(a), note(b)))
+        if STAGES[stage[b]][4] == stage[a]:
+            joint.setdefault(stage[b], []).append((note(a), note(b)))
+        elif stage[b] == THEORY:  # 바탕은 틀 머리에만 적는다
+            skip.setdefault(THEORY, []).append((note(b), note(a, stage[a])))
         else:
             skip.setdefault(stage[a], []).append((note(a), note(b, stage[b])))
             skip.setdefault(stage[b], []).append((note(b), note(a, stage[a])))
-    out = []
-    for i, (title, desc, stems, meet) in enumerate(STAGES):
-        out.append({"title": title, "desc": desc, "app": i == len(STAGES) - 1,
-                    "chips": [note(by_stem[s]["out"]) for s in stems if s in by_stem],
-                    "total": sum(1 for v in stage.values() if v == i),
-                    "skip": group_pairs(skip.get(i, [])),
-                    "joint": {"meet": meet, "rows": group_pairs(joint.get(i, []))} if meet else None})
-    return out
+    layers = []
+    for i, (title, desc, stems, meet, below) in enumerate(STAGES):
+        layers.append({"title": title, "desc": desc,
+                       "chips": [note(by_stem[s]["out"]) for s in stems if s in by_stem],
+                       "total": sum(1 for v in stage.values() if v == i),
+                       "skip": group_pairs(skip.get(i, [])),
+                       "joint": {"meet": meet, "rows": group_pairs(joint.get(i, []))} if meet else None})
+    trunk = [i for i in range(len(STAGES)) if i != THEORY and not any(
+        j != i and STAGES[j][4] == STAGES[i][4] and STAGES[i][4] is not None for j in range(len(STAGES)))]
+    branch = [i for i in range(len(STAGES)) if i != THEORY and i not in trunk]
+    return {"theory": layers[THEORY], "trunk": [layers[i] for i in trunk], "branch": [layers[i] for i in branch]}
 
 
 def field_connections(page, pages, links):
