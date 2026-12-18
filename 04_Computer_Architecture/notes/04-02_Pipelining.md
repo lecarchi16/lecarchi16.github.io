@@ -214,6 +214,120 @@ related: [기초_ISA_명령어집합, 00_CPU_마이크로아키텍처, 기초_�
 <figcaption class="figcap">그림 — 제어 해저드 페널티: 예측 성공은 0, 실패는 잘못 fetch한 명령어를 무효화한 수만큼 진행이 지연된다</figcaption>
 </figure>
 
+## 해저드 예시 모음
+가정: RISC-V 5단계(IF·ID·EX·MEM·WB), 레지스터 파일은 앞 반 사이클에 쓰고 뒤 반 사이클에 읽는다. 분기는 따로 적지 않으면 EX에서 판정하고, not-taken으로 예측한다.
+
+| 경우 | 예 | 해결 | stall (forwarding 있음) | stall (forwarding 없음) |
+|---|---|---|---|---|
+| RAW 거리 1 | `add x1` → `sub ..,x1` | EX/MEM → EX | 0 | 2 |
+| RAW 거리 2 | `add x1` → 1개 → `or ..,x1` | MEM/WB → EX | 0 | 1 |
+| RAW 거리 3 | `add x1` → 2개 → `xor ..,x1` | 레지스터 파일 쓰기·읽기 반 사이클 분리 | 0 | 0 |
+| load-use | `lw x1` → `add ..,x1` | MEM/WB → EX + 1사이클 대기 | 1 | 2 |
+| load → store 데이터 | `lw x1` → `sw x1,..` | MEM/WB → MEM | 0 (이 경로가 없으면 1) | 2 |
+| 구조: 메모리 포트 하나 | `lw`의 MEM과 뒤 명령의 IF | 명령·데이터 캐시 분리 | 1 | 1 |
+| 구조: 파이프라인 없는 연산기 | `div` → `div` (L사이클 점유) | 연산기를 파이프라인화·복제 | L − 1 | L − 1 |
+| 제어: 분기 EX 판정 | `beq` taken | 예측 + 플러시 | 2 | 2 |
+| 제어: 분기 ID 판정 | `beq` taken | 비교기를 ID로 당김 | 1 | 1 |
+| 분기 ID 판정 + 바로 앞 ALU 결과 | `add x1` → `beq x1,..` | ID로 forwarding | 1 | 2 |
+| 분기 ID 판정 + 바로 앞 load | `lw x1` → `beq x1,..` | ID로 forwarding | 2 | 2 |
+
+### 데이터 해저드
+**① RAW 거리 1 — forwarding으로 0사이클**
+```
+                  1    2    3    4    5    6
+add x1,x2,x3      IF   ID   EX   MEM  WB
+sub x4,x1,x5           IF   ID   EX   MEM  WB
+```
+- add의 결과는 3사이클 끝에 EX/MEM 레지스터에 있다. sub의 EX(4사이클)가 그 값을 바로 받는다.
+- forwarding이 없으면 sub는 add가 WB하는 5사이클에 ID에서 읽어야 한다 → ID를 3사이클에서 5사이클로 미룬다 → stall 2.
+
+**② RAW 거리 2 — MEM/WB에서 가져온다**
+```
+                  1    2    3    4    5    6    7
+add x1,x2,x3      IF   ID   EX   MEM  WB
+and x6,x7,x8           IF   ID   EX   MEM  WB
+or  x9,x1,x10               IF   ID   EX   MEM  WB
+```
+- or의 EX(5사이클)에서 add 결과는 MEM/WB 레지스터에 있다 → forwarding, stall 0.
+- forwarding이 없으면 or의 ID를 5사이클로 한 칸 미룬다 → stall 1.
+
+**③ RAW 거리 3 — 레지스터 파일만으로 해결**
+- 3개 뒤 명령의 ID가 앞 명령의 WB와 같은 사이클이다. 앞 반에 쓰고 뒤 반에 읽으므로 forwarding 없이도 stall 0.
+
+**④ load-use — forwarding이 있어도 1사이클**
+```
+                  1    2    3    4    5    6    7
+lw  x1,0(x2)      IF   ID   EX   MEM  WB
+add x3,x1,x4           IF   ID   ID*  EX   MEM  WB      * 같은 ID에 한 번 더 머묾(bubble)
+```
+- 읽은 값은 4사이클(MEM) 끝에야 나온다. add의 EX가 4사이클이면 같은 사이클이라 받을 수 없다 → EX를 5사이클로 미루고 MEM/WB → EX로 받는다.
+- 감지 조건: ID/EX의 명령이 load이고, 그 목적 레지스터가 ID에 있는 명령의 rs1 또는 rs2와 같을 때.
+
+**⑤ load → store 데이터**
+```
+                  1    2    3    4    5    6
+lw  x1,0(x2)      IF   ID   EX   MEM  WB
+sw  x1,4(x3)           IF   ID   EX   MEM  WB
+```
+- sw는 저장할 값을 MEM(5사이클)에서야 쓴다. 그때 lw 결과는 MEM/WB에 있다 → MEM/WB → MEM 경로가 있으면 stall 0.
+- 교과서의 기본 hazard detection unit은 rs2까지 load-use로 검사해서 이 경우에도 1사이클 멈춘다.
+
+**⑥ 컴파일러가 순서를 바꿔 load-use 없애기**
+`a = b + e; c = b + f;` (x31 = 베이스 주소)
+```
+원래 순서 (load-use 2번 → 13사이클)      바꾼 순서 (0번 → 11사이클)
+lw  x1,0(x31)                            lw  x1,0(x31)
+lw  x2,8(x31)                            lw  x2,8(x31)
+add x3,x1,x2    ← x2 load-use            lw  x4,16(x31)
+sw  x3,24(x31)                           add x3,x1,x2
+lw  x4,16(x31)                           sw  x3,24(x31)
+add x5,x1,x4    ← x4 load-use            add x5,x1,x4
+sw  x5,32(x31)                           sw  x5,32(x31)
+```
+- 명령 7개의 이상적 사이클 = 5 + (7 − 1) = 11. 원래 순서는 stall 2번이 더해져 13.
+
+**⑦ WAR·WAW는 이 파이프라인에서 생기지 않는다**
+- 5단계 in-order에서는 읽기는 항상 ID, 쓰기는 항상 WB이고 순서대로 진행한다. 뒤 명령이 앞 명령보다 먼저 쓸 수 없다.
+- 지연이 다른 연산기(긴 FP 연산 등)를 섞거나 비순차로 실행하면 생긴다. 이때는 리네이밍으로 없앤다([[04-08_CPU_Microarchitecture_OoO]]).
+
+### 구조적 해저드
+**⑧ 메모리 포트가 하나뿐일 때**
+```
+                  1    2    3    4    5
+lw  x1,0(x2)      IF   ID   EX   MEM  WB
+I2                     IF   ID   EX   MEM
+I3                          IF   ID   EX
+I4                               --   IF        4사이클: lw의 MEM과 I4의 IF가 같은 메모리를 원함
+```
+- I4의 IF를 한 사이클 미룬다 → stall 1. 명령 캐시와 데이터 캐시를 나누면 사라진다.
+
+**⑨ 파이프라인이 없는 연산기**
+- 나눗셈기가 EX를 L사이클 동안 붙잡으면, 바로 뒤의 나눗셈은 L − 1사이클 기다린다. 예: L = 4면 stall 3.
+
+### 제어 해저드
+**⑩ 분기를 EX에서 판정 — taken이면 2사이클**
+```
+                  1    2    3    4    5    6
+beq x1,x2,L       IF   ID   EX   MEM  WB
+(다음 명령 1)          IF   ID   ✗                  잘못 가져온 명령 → 플러시
+(다음 명령 2)               IF   ✗
+L: (목표)                        IF   ID   EX
+```
+- 판정은 3사이클 끝, 목표 명령의 IF는 4사이클 → 버린 명령 2개 = 페널티 2.
+- 비교기와 목표 주소 계산을 ID로 당기면 페널티 1.
+
+**⑪ 분기를 ID에서 판정할 때 바로 앞 명령에 의존**
+- `add x1,...` 바로 뒤 `beq x1,...`: add의 결과는 EX 끝에야 나오는데 beq는 ID에서 비교해야 한다 → stall 1.
+- `lw x1,...` 바로 뒤 `beq x1,...`: 값이 MEM 끝에 나온다 → stall 2.
+
+**⑫ 점프**
+- `jal`: 목표 = PC + 즉시값이라 ID에서 안다. BTB가 없으면 순서대로 가져온 다음 명령 1개를 버린다.
+- `jalr`: 목표가 레지스터 값이라 분기처럼 EX까지 가야 안다.
+
+### 해저드를 CPI로 합치기
+- 예: load가 명령의 25%, 그중 40%가 바로 다음 명령에서 사용된다. 분기가 15%, 그중 60%가 taken이고, not-taken 예측에 페널티는 2다.
+$$CPI = 1 + \underbrace{0.25 \times 0.4 \times 1}_{\text{load-use}} + \underbrace{0.15 \times 0.6 \times 2}_{\text{분기}} = 1 + 0.10 + 0.18 = 1.28$$
+
 ## 성능 모델
 ```
 Speedup(이상적) = 파이프라인 단계 수
