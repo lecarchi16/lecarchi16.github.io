@@ -123,8 +123,9 @@ header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
 header .sub { color:var(--sub); font-size:var(--fs-sm); }
 .sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
 /* 분야 메뉴가 8개라 제목 옆에 두면 제목이 눌린다 — 항상 제목 아래 줄, 좁으면 감싼다 */
-header { grid-template-columns:minmax(0,1fr); }
-header .sitenav { grid-column:1; grid-row:4; margin-left:0; margin-top:var(--sp-2); flex-wrap:wrap; }
+header { grid-template-columns:auto minmax(0,1fr); column-gap:var(--sp-4); align-items:baseline; }
+header .sub { grid-column:2; grid-row:2; }
+header .sitenav { grid-column:1 / -1; grid-row:4; margin-left:0; margin-top:var(--sp-2); flex-wrap:wrap; }
 .sitenav a {
   font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
   border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
@@ -137,6 +138,7 @@ header .sitenav { grid-column:1; grid-row:4; margin-left:0; margin-top:var(--sp-
 /* 좁은 화면: 축 nav가 제목 옆 한 줄에 안 들어가 헤더가 가로로 밀린다 — 아래 줄로 내리고 감싼다 */
 @media (max-width:620px) {
   header { grid-template-columns:minmax(0,1fr); padding-top:var(--sp-3); }
+  header .sub { grid-column:1; grid-row:3; }
   header .sitenav { grid-column:1; grid-row:auto; margin-left:0; flex-wrap:wrap;
     justify-content:flex-start; margin-top:var(--sp-2); }
   .sitenav a { padding:5px 11px; }
