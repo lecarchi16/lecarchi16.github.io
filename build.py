@@ -1,5 +1,6 @@
 """저장소의 개념 노트 md를 공개용 정적 HTML(docs/)로 뽑는다. 저장소 밖 파일은 읽지 않는다."""
 
+import hashlib
 import html
 import json
 import os
@@ -397,7 +398,7 @@ def bad_targets(text, out_rel=None):
         if BAD_TARGET.search(t):
             bad.append(t)
         elif out_rel is not None:
-            path = unquote(t.split("#")[0])
+            path = unquote(t.split("#")[0].split("?")[0])
             if path and not (OUT / posixpath.dirname(out_rel) / path).resolve().is_file():
                 bad.append(f"없는 파일: {t}")
     return bad
@@ -415,7 +416,13 @@ def site_nav(depth, nav, cur=None):
 def public_head(title, depth, nav, cur=None):
     up = "../" * depth
     return (TPL["head"].replace("@TITLE@", html.escape(title)).replace("@BRANDHREF@", f"{up}index.html")
-            .replace("@AXISNAV@", site_nav(depth, nav, cur)).replace("@UP@", up))
+            .replace("@AXISNAV@", site_nav(depth, nav, cur)).replace("@UP@", up)
+            .replace("@CSSV@", asset_version("site.css")).replace("@JSV@", asset_version("site.js")))
+
+
+def asset_version(name):
+    """공통 CSS·JS 주소에 붙일 내용 해시 — 고치면 주소가 바뀌어 브라우저 캐시를 건너뛴다."""
+    return hashlib.sha1((ROOT / "static" / name).read_bytes()).hexdigest()[:8]
 
 
 def note_links(pages, linker):
@@ -588,6 +595,8 @@ def main():
     for child in OUT.iterdir():
         shutil.rmtree(child) if child.is_dir() else child.unlink()
     shutil.copytree(ROOT / "static" / "vendor", OUT / "static" / "vendor")
+    for name in ("site.css", "site.js"):  # 모든 페이지가 같이 쓰는 스타일·스크립트 — 여기만 고치면 전부 바뀐다
+        shutil.copy2(ROOT / "static" / name, OUT / "static" / name)
 
     app = Flask(__name__)
     groups = arch_groups(idx)

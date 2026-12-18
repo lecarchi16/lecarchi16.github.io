@@ -22,3 +22,4 @@
 - `docs/` — md에서 만든 사이트(정적 HTML). GitHub Pages가 이 폴더를 배포합니다.
 - `build.py` — md를 `docs/`의 HTML로 바꾸는 스크립트. 저장소 안 파일만 읽는다(`pip install flask pyyaml`).
 - `templates.html` — 페이지 틀(머리·아키텍처 노트·분야·분야 노트·첫 화면). `units.json` — 아키텍처 단원 순서와 이름. `static/vendor` — marked·KaTeX·mermaid.
+- `static/site.css`·`static/site.js` — 모든 페이지가 같이 쓰는 스타일과 렌더 스크립트. 모양을 고칠 땐 여기 한 곳만 고친다(주소 뒤 해시가 바뀌어 캐시도 건너뛴다).
