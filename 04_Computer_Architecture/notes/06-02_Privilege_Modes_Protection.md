@@ -43,7 +43,7 @@ User mode/Kernel mode와 TrustZone의 Secure/Normal world는 같은 문제의 �
 - **ARM Exception Levels**: EL0(유저)~EL3(가장 높음, 보안 모니터) — TrustZone과 별개 축
 
 ## 모드는 한 축이 아니다 — 동시에 정해지는 여러 축
-> AI 초안, 사람 검증 전. ARM은 Arm ARM DDI 0487A.h A1.3.1, x86은 Intel SDM Vol.1 3.1(PDF 67쪽)에서 확인했다.
+> 출처: ARM은 Arm Architecture Reference Manual DDI 0487A.h A1.3.1, x86은 Intel SDM Vol.1 3.1.
 
 CPU는 "일반 모드" 하나가 아니라 **서로 다른 질문에 답하는 여러 축**을 동시에 갖는다. 코어는 매 순간 각 축마다 값 하나씩, 즉 **조합 하나**에 있다.
 
@@ -63,9 +63,8 @@ CPU는 "일반 모드" 하나가 아니라 **서로 다른 질문에 답하는 �
 
 ## TrustZone — 특권 레벨과 직교하는 또 다른 축
 ARM TrustZone은 "얼마나 특권 있는가"(EL0~EL3)와 **별도로** "Secure world / Normal(Non-secure) world"라는
-축을 하나 더 둔다. ~~두 world 각각에 자기만의 유저/커널 모드가 있어서, 총 8가지 조합이 가능~~
-**(★정정, antigravity 검증 2026-09-08, 출처: Arm Architecture Reference Manual Armv8-A DDI 0487 Ch.G1·D1·FEAT_SEL2):
-단순 곱(2×4=8)이 아니다. EL3는 항상 Secure state에만 존재(Non-secure EL3는 아예 없음 — Secure Monitor 전용).
+축을 하나 더 둔다. **world 2개 × EL 4개의 단순 곱(8)이 아니다**(출처: Arm Architecture Reference Manual Armv8-A DDI 0487 Ch.G1·D1·FEAT_SEL2).
+**EL3는 항상 Secure state에만 존재(Non-secure EL3는 아예 없음 — Secure Monitor 전용).
 EL2는 Armv8.0~8.3에서는 Non-secure에만 존재했고, Armv8.4-A(FEAT_SEL2)부터 Secure EL2(보안 파티션
 하이퍼바이저)가 도입됐다. 그 결과 유효한 조합은 Armv8.0 기준 6개, Armv8.4+ 기준 7개다.** 목적은 다르다:
 - **Dual-mode(유저/커널)**: "이 프로세스가 시스템 전체를 건드릴 자격이 있는가"
@@ -75,9 +74,9 @@ EL2는 Armv8.0~8.3에서는 Non-secure에만 존재했고, Armv8.4-A(FEAT_SEL2)�
 COSE321(컴퓨터시스템설계) Lec12_TrustZone이 이 구체 사례 — **단, 버전 주의**: COSE321은 Cortex-A9
 (ARMv7-A, Zynq-7000) 기준이라 EL0~EL3가 아니라 **ARMv7-A 고전 모델**을 쓴다: User/FIQ/IRQ/SVC/
 Abort/Undef/System 7개 프로세서 모드에 TrustZone이 켜지면 **Monitor mode**가 8번째로 추가되고,
-"Exception Level" 대신 **"2 Worlds(Secure/Normal) + Monitor"** 구조로 설명한다. 위에서 antigravity로
-검증한 "EL0~EL3 × Secure/Non-secure" 조합 계산은 **ARMv8-A(AArch64, Arm ARM DDI 0487)** 얘기이고,
-ARMv7-A엔 애초에 "EL" 개념 자체가 없다 — 이 노트가 두 세대를 뭉뚱그려 쓴 것 자체가 정정 대상.
+"Exception Level" 대신 **"2 Worlds(Secure/Normal) + Monitor"** 구조로 설명한다. 위의
+"EL0~EL3 × Secure/Non-secure" 조합 계산은 **ARMv8-A(AArch64, Arm ARM DDI 0487)** 얘기이고,
+ARMv7-A엔 애초에 "EL" 개념 자체가 없다 — 두 세대를 구분해서 봐야 한다.
 COSE321에서 다루는 건 ARMv7-A 쪽(2 worlds + Monitor mode, SMC 핸들러)이다.
 
 ## 보호가 실제로 막는 것

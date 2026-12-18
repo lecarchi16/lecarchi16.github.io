@@ -137,7 +137,7 @@ related: [기초_ISA_명령어집합, 00_CPU_마이크로아키텍처, 기초_�
   <rect x="783" y="202" width="64" height="38" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="815" y="225">WB</text>
 </g>
 <path d="M395 102 V94" fill="none" stroke="var(--mem)" stroke-width="1.2" stroke-dasharray="3 3"/>
-<text x="395" y="286" text-anchor="middle" font-size="9.5" fill="var(--sub)">load-use: 하드웨어가 PC·IF/ID를 얼리고(I2는 ID를 1사이클 더 점유) EX에 nop을 넣는다(★antigravity 검증 반영)</text>
+<text x="395" y="286" text-anchor="middle" font-size="9.5" fill="var(--sub)">load-use: 하드웨어가 PC·IF/ID를 얼리고(I2는 ID를 1사이클 더 점유) EX에 nop을 넣는다</text>
 <text x="815" y="286" text-anchor="middle" font-size="9" fill="var(--sub)">* stall 반영</text>
 <rect x="150" y="305" width="14" height="14" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/>
 <text x="172" y="316" font-size="9.5" fill="var(--sub)">단계 점유</text>
@@ -151,7 +151,7 @@ related: [기초_ISA_명령어집합, 00_CPU_마이크로아키텍처, 기초_�
 분기(branch) 명령어의 결과(branch taken/not-taken, target)가 정해지는 시점은 설계에 따라 다르다 —
 간단한 5단계 설계는 ID 단계에서 조기 판정하기도 하고, 더 복잡한 조건이면 EX까지 가기도 한다. 어느
 쪽이든 그 판정 전까지 IF는 다음 명령어를 순차로 계속 가져와야 하는 게 문제.
-표준 발전 순서(★정정, antigravity 검증 2026-09-08 — DDCA RISC-V edition·COD 4.8 기준)는 다음과 같다:
+표준 발전 순서(DDCA RISC-V edition·COD 4.8 기준)는 다음과 같다:
 1. **Stall**: 판정될 때까지 IF를 멈춤 — 가장 단순하지만 매 분기마다 페널티.
 2. **정적 분기 예측(static prediction)**: predicted-not-taken 등 — 예측이 맞으면 페널티 없이 진행.
 3. **동적 분기 예측(dynamic prediction)**: branch history table(BHT/BTB) 등으로 실행 이력 기반 예측.
@@ -339,7 +339,7 @@ Speedup(이상적) = 파이프라인 단계 수
 ## 예외/인터럽트와 파이프라인
 **정밀 예외(precise exception)**: 예외를 일으킨 명령어(당해 명령어) 이전 것은 전부 완료된 것처럼,
 그 명령어와 이후 것은 아직 전혀 실행 안 된 것처럼 아키텍처 상태(레지스터·메모리)가 보이게 만드는 것.
-★정정(antigravity 검증, 2026-09-08): "이전 것은 완료, 이후는 전부 무효"는 **Trap과 Fault 둘 다에
+"이전 것은 완료, 이후는 전부 무효"는 **Trap과 Fault 둘 다에
 공통인 정밀 예외의 불변식**이다(Smith & Pleszkun 1988, *Computer Architecture: A Quantitative
 Approach* 3.3) — 이후 명령어가 전부 무효화되는 건 어느 쪽이든 똑같다. 둘의 진짜 차이는 **당해
 명령어 자체의 처리 방식과 복귀 주소(EPC)**다:
@@ -369,10 +369,8 @@ In-order 파이프라인이라고 이게 저절로 쉬운 것도 아니다 — �
 - Load-use 해저드가 forwarding만으로 안 풀리는 이유(타이밍 다이어그램)
 - 실제 RISC-V 5단계 데이터패스에서 forwarding 유닛 위치(EX 입력 mux)
 
-## 신뢰 가능한 출처와 검증 상태
-- 본문 근거: DDCA(Harris & Harris, RISC-V edition) Ch.7, COD 4.7–4.9에 연결된 교육용 정리.
-- 2026-09-08 antigravity 반증 검증 2라운드 완료. 2차 라운드는 실제 Hennessy&Patterson *Computer
-  Architecture: A Quantitative Approach* 부록 C(Pipelining Basic and Intermediate Concepts)의
-  그림 C.6·C.8·C.9·C.10을 직접 대조해 정정 — 사이클 수·해저드 배치는
-  여전히 교육용 단순화지만 메커니즘(forwarding 출발지·Fault/Trap 정의·stall 하드웨어 동작)은
-  원서 근거로 확인됨.
+## 출처
+- Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition* Ch.7
+- Patterson & Hennessy, *Computer Organization and Design RISC-V Edition* 4.7–4.9
+- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* 부록 C(Pipelining: Basic and Intermediate Concepts), 그림 C.6·C.8·C.9·C.10 — forwarding 출발지, Fault/Trap 정의, stall 하드웨어 동작
+- Smith & Pleszkun, "Implementing Precise Interrupts in Pipelined Processors"(1988) — 정밀 예외

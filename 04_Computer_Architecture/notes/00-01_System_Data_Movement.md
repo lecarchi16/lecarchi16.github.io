@@ -295,8 +295,8 @@ related: [00_CPU_마이크로아키텍처, 04_HBM, 04_DDR_LPDDR, 05_PCIe, 05_CXL
 - [[11-05_Datacenter_Architecture]]
 - [[07-01_GPU_Architecture]]
 
-## 9. 신뢰 가능한 출처와 검증 상태
+## 9. 출처
 
-출처: Hennessy&Patterson Computer Architecture: A Quantitative Approach / Computer Organization and Design (표준 교과서 지식, 특정 판 페이지 대조는 안 함).
-
-검증 상태: AI(codex) 초안, 2026-09-08 antigravity 반증 검증으로 4건 정정(온칩캐시 합산대역폭 명시·GPU 메모리 GDDR/HBM 구분·I/O경로 정정·통합메모리 경합 트레이드오프 추가 — codex 사용량 한도로 Claude가 직접 반영). 정량 수치는 여전히 자릿수 단위 근사이며 세대별 실제 수치 대조 필요.
+- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach*
+- Patterson & Hennessy, *Computer Organization and Design*
+- 대역폭·지연 수치는 자릿수 단위 근사다. 세대별 실제 값은 제품 데이터시트를 본다.

@@ -102,6 +102,115 @@ CUDA는 NVIDIA 전용이다. 회사마다 소스 언어·중간 표현·기계�
 - **AMD의 대상 지정**: 기계어를 gfx 번호(예: CDNA3 = gfx942)마다 만들어야 해서, 새 GPU가 나오면 다시 컴파일해야 한다. 최근 LLVM에는 여러 세대를 한 번에 겨냥하는 generic 대상이 추가됐다.
 - **Triton**: 파이썬으로 쓴 커널을 Triton IR → TritonGPU IR(MLIR) → LLVM IR로 내린 뒤, NVIDIA는 PTX로, AMD는 AMDGCN 기계어로 만든다. PyTorch의 `torch.compile`(Inductor)이 GPU용 커널을 Triton으로 생성한다.
 
+## CUDA와 Vulkan — 설치한 컴파일러에서 GPU 하드웨어까지
+Vulkan도 CUDA처럼 **컴파일러를 설치해서 쓰는 경로**다. 두 경로 모두 같은 4단계를 거친다.
+1. 빌드할 때 내가 설치한 컴파일러가 중간 표현을 만든다.
+2. 실행할 때 드라이버 안의 컴파일러가 GPU 기계어(NVIDIA는 SASS)로 바꾼다.
+3. CPU가 명령 스트림을 써서 GPU에 일을 넘긴다.
+4. GPU 하드웨어가 그리드를 블록으로 쪼개 SM에서 실행한다.
+
+1·2단계(언어·컴파일러·중간 표현)와 API 모양만 다르고, 3·4단계는 같은 하드웨어 경로다.
+
+<figure>
+<svg viewBox="0 0 800 292" role="img" aria-label="CUDA·Vulkan 프로그램이 빌드 시 컴파일러, 실행 시 드라이버 컴파일러, 명령 스트림을 거쳐 GPU 호스트 인터페이스·작업 분배기·SM으로 가는 경로">
+<defs><marker id="gc2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<rect x="16" y="16" width="364" height="264" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<rect x="440" y="16" width="344" height="264" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<g font-size="10" letter-spacing="1" font-weight="700" fill="var(--sub)">
+  <text x="28" y="36">CPU 쪽</text>
+  <text x="452" y="36">GPU 하드웨어</text>
+</g>
+<g font-size="9.5" fill="var(--sub)">
+  <text x="28" y="56">① 빌드할 때 — 설치한 컴파일러</text>
+  <text x="28" y="124">② 실행할 때 — 드라이버 안 컴파일러</text>
+  <text x="28" y="192">③ 일 넘기기 — 명령 스트림</text>
+</g>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="28" y="64" width="168" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="112" y="83">CUDA: nvcc → PTX + SASS</text>
+  <rect x="204" y="64" width="164" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="286" y="83">Vulkan: glslc → SPIR-V</text>
+  <rect x="28" y="132" width="340" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="198" y="151">PTX·SPIR-V → SASS, 레지스터 수 결정, 결과는 캐시</text>
+  <rect x="28" y="200" width="340" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="198" y="219">pushbuffer: 프로그램 주소 · 버퍼 주소 · 그리드 크기</text>
+</g>
+<text x="28" y="256" font-size="9" fill="var(--sub)">launch·vkQueueSubmit 뒤 CPU는 기다리지 않고 돌아온다</text>
+<g fill="none" stroke="var(--sub)">
+  <path d="M198 94 V128" marker-end="url(#gc2)"/>
+  <path d="M198 162 V196" marker-end="url(#gc2)"/>
+  <path d="M368 215 H404 V70 H452" marker-end="url(#gc2)"/>
+</g>
+<text x="410" y="146" font-size="9" fill="var(--sub)">PCIe</text>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="456" y="56" width="312" height="30" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="612" y="75">호스트 인터페이스 — 명령 스트림을 DMA로 읽는다</text>
+  <rect x="456" y="102" width="312" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="612" y="121">작업 분배기 — 그리드를 블록으로 쪼개 SM에 배정</text>
+  <rect x="456" y="148" width="72" height="44" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="492" y="166" font-weight="700">SM 0</text><text x="492" y="181" font-size="9">블록 → warp</text>
+  <rect x="536" y="148" width="72" height="44" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="572" y="166" font-weight="700">SM 1</text><text x="572" y="181" font-size="9">블록 → warp</text>
+  <rect x="616" y="148" width="72" height="44" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="652" y="166" font-weight="700">SM 2</text><text x="652" y="181" font-size="9">블록 → warp</text>
+  <rect x="696" y="148" width="72" height="44" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="732" y="166" font-weight="700">SM N</text><text x="732" y="181" font-size="9">블록 → warp</text>
+  <rect x="456" y="208" width="312" height="26" rx="5" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="612" y="225">L2 캐시</text>
+  <rect x="456" y="242" width="312" height="26" rx="5" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/><text x="612" y="259">VRAM — SASS 코드 · 버퍼 · 명령 스트림</text>
+</g>
+<g fill="none" stroke="var(--sub)">
+  <path d="M612 86 V98" marker-end="url(#gc2)"/>
+  <path d="M492 132 V144" marker-end="url(#gc2)"/>
+  <path d="M572 132 V144" marker-end="url(#gc2)"/>
+  <path d="M652 132 V144" marker-end="url(#gc2)"/>
+  <path d="M732 132 V144" marker-end="url(#gc2)"/>
+</g>
+</svg>
+<figcaption class="figcap">그림 — 컴파일은 두 번(빌드 때 내가 설치한 컴파일러, 실행 때 드라이버) 일어나고, 일을 넘기는 것은 메모리에 쓴 명령 스트림이다. GPU 쪽 경로는 CUDA와 Vulkan이 같다</figcaption>
+</figure>
+
+**용어 대응**
+
+| CUDA | Vulkan (compute) | NVIDIA 하드웨어 |
+|---|---|---|
+| 커널 | compute shader | SM에서 실행되는 SASS 프로그램 |
+| thread | invocation | warp 안의 레인 하나 |
+| warp (32) | subgroup | warp |
+| thread block | workgroup | 한 SM에 올라가는 단위(CTA) |
+| grid | dispatch (그룹 수 x·y·z) | 작업 분배기가 쪼개는 전체 |
+| `__shared__` 변수 | `shared` 변수 | SM 안 shared memory |
+| 전역 메모리 포인터 | storage buffer (descriptor로 연결) | VRAM |
+| stream | queue + command buffer | 명령 스트림을 받는 채널 |
+
+### ① 빌드할 때 — 설치하는 컴파일러
+- **CUDA**: CUDA Toolkit을 설치하면 `nvcc`가 생긴다.
+	- `nvcc`는 `.cu` 파일을 host 코드와 device 코드로 나눈다. host 코드는 일반 C++ 컴파일러(GCC·MSVC)로 보낸다.
+	- device 코드는 NVVM(LLVM 기반)이 PTX로 만들고, `ptxas`가 그 PTX를 대상 세대의 SASS(cubin)로 바꾼다. 둘을 fatbinary로 묶어 실행 파일 안에 넣는다.
+	- 예: `nvcc -arch=sm_89 add.cu -o add`로 빌드하고, `cuobjdump -sass add`로 들어간 SASS를 본다.
+- **Vulkan**: Vulkan SDK를 설치하면 `glslc`·`glslangValidator`·`spirv-dis`가 생긴다.
+	- 셰이더 `add.comp`(GLSL)를 `glslc add.comp -o add.spv`로 SPIR-V로 만든다. SPIR-V는 32비트 word로 된 SSA 형식의 중간 표현이고, 아직 어떤 GPU의 기계어도 아니다. `spirv-dis add.spv`로 내용을 본다.
+	- host 코드는 일반 C++ 컴파일러로 빌드하고 Vulkan 로더(`vulkan-1`)에 링크한다.
+
+### ② 실행할 때 — 드라이버 안의 컴파일러
+- **CUDA**: 프로그램이 처음 GPU를 쓸 때 fatbinary에서 지금 GPU 세대(SM 번호)에 맞는 cubin을 고른다. 맞는 것이 없으면 드라이버가 PTX를 JIT 컴파일하고 결과를 디스크 캐시에 둔다.
+- **Vulkan**: `vkCreateShaderModule`에 SPIR-V를 넘기고 `vkCreateComputePipelines`를 부르면, 드라이버가 SPIR-V를 자기 내부 표현으로 바꿔 최적화·레지스터 할당을 하고 SASS를 만든다. 결과는 `VkPipelineCache`로 저장해 다음 실행에서 다시 쓴다.
+- 두 경로 모두 이때 **스레드당 레지스터 수와 블록당 shared memory 크기**가 정해진다. 이 값이 한 SM에 동시에 올릴 수 있는 블록 수(occupancy)를 결정한다.
+- 만든 SASS 코드는 VRAM에 올라간다.
+
+### ③ 일 넘기기 — CPU가 GPU에 명령을 보내는 방법
+- **CUDA**: `add<<<grid, block>>>(args)`는 `cuLaunchKernel` 호출이 된다.
+- **Vulkan**: `vkCmdBindPipeline` · `vkCmdBindDescriptorSets` · `vkCmdDispatch(x, y, z)`를 command buffer에 기록하고 `vkQueueSubmit`으로 제출한다.
+- 드라이버는 이것을 GPU가 읽는 **명령 스트림**(NVIDIA는 pushbuffer라 부른다)으로 바꿔 메모리에 쓴다. 어떤 SASS 프로그램을 쓸지, 인자와 버퍼 주소, 그리드·블록 크기가 들어간다.
+- 그다음 명령 FIFO(GPFIFO)의 끝 위치를 갱신하고, GPU 레지스터에 "새 명령이 있다"는 값을 쓴다(doorbell). 이 레지스터 쓰기가 PCIe를 건너 GPU에 도착한다.
+- CPU는 여기서 기다리지 않고 돌아온다(비동기). 끝날 때까지 기다리려면 `cudaDeviceSynchronize` · `vkWaitForFences`를 부른다.
+
+### ④ GPU 하드웨어 안에서
+1. **호스트 인터페이스**: 명령 스트림을 DMA로 읽어 해석한다. 어느 프로그램을, 어떤 크기의 그리드로 돌릴지 여기서 안다.
+2. **작업 분배기**(NVIDIA 문서의 CUDA Work Distributor): 그리드를 블록(= workgroup) 단위로 쪼갠다. 레지스터·shared memory·warp 슬롯이 남는 SM에 블록을 하나씩 배정한다. 블록 하나는 한 SM 안에서만 실행된다.
+3. **SM**:
+	- 블록을 32스레드씩 warp로 나눈다.
+	- 레지스터 파일에서 스레드마다 ②에서 정한 개수만큼 레지스터를 떼어 주고, 블록에는 shared memory를 떼어 준다.
+	- 워프 스케줄러가 준비된 warp를 골라 VRAM에서 가져온 SASS 명령을 발행한다. SM 내부 구조는 [[07-01_GPU_Architecture]].
+4. **메모리 접근**: 버퍼 읽기·쓰기는 L1 → L2 → VRAM(GDDR·HBM) 순서로 간다. Vulkan의 storage buffer도 CUDA의 전역 포인터와 같은 경로다.
+5. **끝**: 모든 블록이 끝나면 완료 값(펜스·세마포어)을 메모리에 쓰고, 필요하면 인터럽트를 올린다. CPU의 대기 함수가 이 값을 보고 돌아온다.
+
+### CUDA와 Vulkan이 실제로 갈리는 곳
+- **라이브러리**: CUDA에는 cuBLAS·cuDNN·CUTLASS가 있다. Vulkan은 행렬곱 같은 커널을 직접 짜야 한다.
+- **텐서코어**: CUDA는 WMMA·MMA 명령으로 바로 쓴다. Vulkan은 cooperative matrix 확장(`VK_KHR_cooperative_matrix`, NVIDIA의 `VK_NV_cooperative_matrix2`)으로만 쓴다.
+- **메모리 표현**: CUDA는 포인터를 그대로 넘긴다. Vulkan은 버퍼를 descriptor로 셰이더에 연결한다(buffer device address 확장을 쓰면 포인터처럼 쓸 수 있다).
+- **회사 범위**: CUDA는 NVIDIA 전용이고, Vulkan은 같은 SPIR-V로 AMD·Intel·모바일 GPU에서도 돈다.
+- **NVIDIA 드라이버 없이**: Linux에서는 Mesa의 오픈소스 Vulkan 드라이버 NVK와 그 컴파일러 NAK가 SPIR-V에서 SASS를 직접 만든다. NVIDIA 독점 드라이버보다 기능·성능은 뒤처진다.
+
 ## GPU가 아닌 AI 가속기의 컴파일러
 Tenstorrent·TPU 같은 칩은 GPU가 아니라 **AI 가속기**다. 첫 화면 기준으로 NPU 층에 속한다. SIMT 스레드를 하드웨어가 스케줄하는 GPU와 달리, 타일을 어느 코어에 두고 데이터를 언제 옮길지를 컴파일러가 명시적으로 짜는 비중이 크다.
 
@@ -123,11 +232,25 @@ Tenstorrent·TPU 같은 칩은 GPU가 아니라 **AI 가속기**다. 첫 화면 
 
 논리 tensor index는 register·lane·warp·shared-memory 위치로 배치된다. layout을 바꾸면 register 이동, warp shuffle, shared-memory 왕복 등의 비용이 생긴다. tensor 명령이 요구하는 tile·정렬·operand 형식에도 맞춰야 한다.
 
-[Linear Layouts](/arch/papers/doc/Reading_List_By_Domain#paper-5b93373ca9f56c4b)는 layout을 $\mathbb F_2$ 위 선형 변환으로 표현해 변환 코드를 체계화하는 연구다. 모든 tensor 연산의 수치 계산을 이진 선형대수로 바꾼다는 뜻은 아니다. [GPU 계보 7](/arch/papers/02_GPU).
+[Linear Layouts](/arch/papers/doc/Reading_List_By_Domain#paper-5b93373ca9f56c4b)는 layout을 $\mathbb F_2$ 위 선형 변환으로 표현해 변환 코드를 체계화하는 연구다. 모든 tensor 연산의 수치 계산을 이진 선형대수로 바꾼다는 뜻은 아니다.
 
 ## 다른 컴파일러 노트와의 접점
 
 [[11-08_Compiler_Code_Generation]]은 IR·lowering·일반 최적화, [[11-09_Compiler_Dataflow_Dynamic_Kernels]]은 동적 shape·의존성·실행기 추상화를 다룬다. GPU compiler에서는 최종 PTX/SASS와 register·shared-memory 사용량, 정확한 target을 확인해야 한다. 소스 수준 FLOP 감소가 실제 명령·메모리 비용 감소와 같은지 검증한다.
+
+## 출처
+- NVIDIA, *CUDA C++ Programming Guide* — nvcc 컴파일 흐름, fatbinary와 PTX JIT ([NVCC 설명](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/nvcc.html))
+- NVIDIA, *Parallel Thread Execution ISA* — PTX 가상 ISA
+- NVIDIA, *CUDA Binary Utilities* — `cuobjdump`·`nvdisasm`으로 SASS 보기
+- NVIDIA, *Kepler GK110 Architecture Whitepaper*(2012) — Grid Management Unit과 CUDA Work Distributor
+- NVIDIA, [open-gpu-doc](https://github.com/NVIDIA/open-gpu-doc) — 호스트 인터페이스, GPFIFO·pushbuffer 형식
+- Khronos, *Vulkan 1.3 Specification* — Shaders, Pipelines(파이프라인 캐시), Command Buffers, Dispatching Commands, Synchronization
+- Khronos, *SPIR-V Specification*
+- LunarG Vulkan SDK, Google shaderc(`glslc`), Khronos glslang 문서
+- AMD ROCm 문서 — HIP, AMDGPU 대상(gfx) 지정
+- Intel oneAPI DPC++ 문서 — SYCL, SPIR-V, IGC
+- Mesa 문서 — NVK 드라이버와 NAK 컴파일러
+- Tenstorrent TT-Metalium·TT-MLIR 문서
 
 ## TODO(검증 필요)
 

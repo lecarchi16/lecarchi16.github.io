@@ -60,9 +60,8 @@ OS가 CPU 제어권을 계속 쥐려면(무한루프 도는 유저 프로그램�
 - COSE321(컴퓨터시스템설계) — 인터럽트 강의(Lec09, ARM Cortex-A9/GICv1 기준)에서 이 노트의
   "인터럽트/예외/트랩" 3분류가 IRQ/FIQ(HW)·SVC(SW)·Exception(비정상)으로 더 구체화된다.
 
-## 검증 완료 — RISC-V 트랩 관련 CSR·벡터 테이블
-(출처: *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture* v20211203 Ratified, Ch.3.1 —
-antigravity 조사, 2026-09-08)
+## RISC-V 트랩 관련 CSR·벡터 테이블
+(출처: *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture* v20211203 Ratified, Ch.3.1)
 - 주요 CSR: `mtvec`(벡터 베이스+모드) · `mcause`(원인 코드) · `mepc`(복귀 주소) · `mstatus`(상태 플래그) ·
   `mtval`(부가 정보, 예: 잘못된 주소) · `mie`/`mip`(인터럽트 enable/pending) · `medeleg`/`mideleg`(하위 특권레벨로 위임할 예외/인터럽트 지정)
 - `mtvec.MODE`가 **Vectored(=1)**일 때: **동기 예외는 원인과 무관하게 항상 `BASE`로 점프**하지만, **비동기 인터럽트만** $\text{BASE} + 4 \times \text{cause}$로 점프한다. 각 4바이트 슬롯에는 실제 핸들러로 점프하는 명령어(`j handler`) 하나가 놓인다 — "예외/인터럽트가 벡터 테이블 처리 방식부터 갈린다"는 것 자체가 본문의 "세 가지 이름, 한 가지 메커니즘" 설명을 살짝 다듬을 필요가 있다는 뜻(완전히 같은 처리 골격은 아니고, 벡터링 단계에서 갈래가 나뉨).

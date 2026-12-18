@@ -160,14 +160,12 @@ CPU 클럭은 매년 빨라졌지만 DRAM 접근 지연은 거의 안 줄었다 
 | Fully associative | 아무 슬롯에나 | 없음(단, compulsory·capacity 미스는 그대로 발생 — "미스가 없다"는 뜻이 아니다) | 높음(전체 비교) | 가장 김 — N-way MUX 지연 |
 | N-way set associative | 인덱스 비트로 세트 결정 → 그 세트 안 N곳 중 하나 | 중간 | 중간 | 중간 — way 수만큼 MUX 지연 |
 
-★정정(antigravity 검증, 2026-09-08): 기존 표는 "검색 비용(비교 횟수)"만 다뤘는데, direct-mapped의
-진짜 핵심 장점은 그게 아니라 **Hit Time(접근 지연) 자체가 가장 짧다는 것**이다 — 예: AMD Opteron
+direct-mapped의 핵심 장점은 비교 횟수가 적다는 것보다 **Hit Time(접근 지연) 자체가 가장 짧다는 것**이다 — 예: AMD Opteron
 데이터캐시(2-way, 64KiB, 9비트 index로 512세트 선택)처럼 실제 구현에서도 associativity가 올라갈수록
 way 선택 MUX 지연이 늘어 hit time이 길어진다(*CAQA 2.2 / COD 5.4, 그림 B.5*). associativity가 충돌
 미스를 줄이는 대가로 hit time을 늘린다는 게 이 표의 진짜 트레이드오프.
 
-★정정(antigravity 검증, 2026-09-08): "주소 % 세트수/캐시라인수"는 아래 주소 분해와 안 맞는 표현이다 —
-실제로는 나눗셈이 아니라 **주소 비트 중 정해진 구간(Index 필드)을 그대로 세트 번호로 쓰는 것**(2의 거듭제곱
+세트 번호는 "주소 % 세트 수"처럼 나눗셈으로 구하는 것이 아니라 **주소 비트 중 정해진 구간(Index 필드)을 그대로 세트 번호로 쓰는 것**이다(2의 거듭제곱
 크기라 모듈로가 곧 하위 비트 추출과 같아지긴 하지만, "% 세트수"라고 쓰면 오프셋 비트까지 나눗셈에 섞여
 들어가는 것처럼 오해하기 쉽다). 또한 fully associative도 "용량 미스만"이 아니라 **첫 접근은 항상 미스
 (compulsory)** — associativity와 무관하게 발생한다(*COD 5.4 / CAQA 2.2*).
@@ -223,7 +221,7 @@ way 선택 MUX 지연이 늘어 hit time이 길어진다(*CAQA 2.2 / COD 5.4, �
 - **Tag**: 실제로 이 라인이 원하는 그 데이터가 맞는지 확인하는 나머지 비트
 
 ## 미스 3C 모델
-★정정(antigravity 검증, 2026-09-08 — CAQA 2.2, 그림 B.8·B.9 기준): 3C는 일상어 설명이 아니라
+3C는 일상어 설명이 아니라
 **"동일 용량의 이상적인 Fully-Associative(LRU) 캐시"를 기준으로 한 상대적 정의**다.
 - **Compulsory(강제, cold miss)**: 처음 접근이라 캐시에 아예 없던 경우 — associativity와 무관하게, 그 이상적 캐시에서도 발생.
 - **Capacity(용량)**: **그 이상적(동일 용량 Fully-Associative) 캐시에서도 여전히 나는 미스** — 작업집합이 캐시 용량 자체보다 커서 어떤 배치 방식을 써도 못 피함.
@@ -265,7 +263,7 @@ way 선택 MUX 지연이 늘어 hit time이 길어진다(*CAQA 2.2 / COD 5.4, �
 <rect x="260" y="245" width="340" height="40" rx="6" fill="var(--inset)" stroke="var(--line-2)"/>
 <text x="430" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">새 메모리 블록을 캐시에 적재</text>
 </svg>
-<figcaption class="figcap">그림 — Write-back eviction: dirty면 write buffer로 즉시 밀어넣고 새 블록 읽기를 바로 시작(메모리 기록은 백그라운드), clean이면 바로 버림 — 직렬 대기가 아니다(★antigravity 검증 반영)</figcaption>
+<figcaption class="figcap">그림 — Write-back eviction: dirty면 write buffer로 즉시 밀어넣고 새 블록 읽기를 바로 시작(메모리 기록은 백그라운드), clean이면 바로 버림 — 직렬 대기가 아니다</figcaption>
 </figure>
 
 - **Write-through**: 캐시와 메모리에 동시에 씀 — 단순하지만 메모리 트래픽 많음. 매 쓰기마다 메모리 지연을
@@ -274,7 +272,7 @@ way 선택 MUX 지연이 늘어 hit time이 길어진다(*CAQA 2.2 / COD 5.4, �
 - **Write-back**: 캐시에만 쓰고 dirty bit 표시. 그 라인이 밀려날 때(eviction) **dirty bit이 켜져 있는
   경우에만** 메모리에 반영(write-back)하고, **clean이면 그냥 버린다**(메모리 트래픽 절약이 이 정책의
   핵심 이득인데 매번 쓴다고 하면 그 이득이 사라진다) — 대부분의 실제 CPU (*COD 5.3 / DDCA 8.3.4*).
-  ★정정(antigravity 검증, 2026-09-08): 실제 구현은 메모리 쓰기가 끝날 때까지 기다렸다가 새 블록을
+  실제 구현은 메모리 쓰기가 끝날 때까지 기다렸다가 새 블록을
   채우는 **직렬 처리가 아니다** — dirty 블록을 **write buffer(victim buffer)**로 즉시 밀어넣어 그
   기록은 백그라운드로 넘기고, 새 블록 읽기는 그와 병렬로(critical word first 등으로) 바로 시작한다.
 - **Write-allocate vs No-write-allocate**: write miss 시 그 라인을 캐시에 새로 채울지 여부. 보통
@@ -355,8 +353,11 @@ AMAT = Hit Time + Miss Rate × Miss Penalty
 ## TODO(검증 필요)
 - pseudo-LRU 실제 구현(트리 기반) 예시
 
-## 신뢰 가능한 출처와 검증 상태
-codex 초안, 캐시 크기·비트수 예시는 교육용 단순화. 2026-09-08 antigravity 반증 검증 2라운드 완료 —
-2차 라운드는 실제 Hennessy&Patterson *Computer Architecture: A Quantitative Approach* 부록 B(Review
-of Memory Hierarchy)의 그림 B.3·B.5·B.8·B.9를 직접 대조해 정정 — 세트 인덱스
-계산·Hit Time 트레이드오프·3C 모델·write buffer는 원서 근거로 확인됨.
+## 출처
+- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* 2.2, 부록 B(Review of Memory Hierarchy) 그림 B.3·B.5·B.8·B.9 — 세트 인덱스 계산, Hit Time 트레이드오프, 3C 모델, write buffer
+- Patterson & Hennessy, *Computer Organization and Design* 5.3–5.4
+- Harris & Harris, *Digital Design and Computer Architecture* 8.3
+- Qureshi 외, "Adaptive Insertion Policies for High Performance Caching"(ISCA 2007) — LIP·BIP·DIP
+- Jaleel 외, "High Performance Cache Replacement Using Re-Reference Interval Prediction (RRIP)"(ISCA 2010)
+- COSE321 컴퓨터시스템설계 Lec10 ARM Caches
+- 캐시 크기·비트 수 예시는 교육용으로 단순화했다.

@@ -224,9 +224,8 @@ OS 커널로 제어를 넘긴다([[06-01_Interrupts_Exceptions]] 메커니즘 �
   접근권한/보안(Secure·Non-secure)·cacheability까지 3가지를 담당한다는 것과 ARM 페이지 테이블 실제
   포맷을 다룬다.
 
-## 검증 완료 — RISC-V Sv32 / Sv39 PTE 비트필드
-(출처: *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture* v20211203 Ratified, Ch.4.3~4.4 —
-antigravity 조사, 2026-09-08)
+## RISC-V Sv32 / Sv39 PTE 비트필드
+(출처: *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture* v20211203 Ratified, Ch.4.3~4.4)
 - **Sv32(32비트 PTE, 34비트 물리주소 지원)**: `PPN[1](12비트) | PPN[0](10비트) | RSW(2) | D | A | G | U | X | W | R | V`
 - **Sv39(64비트 PTE, 56비트 물리주소 지원)**: `Reserved(10) | PPN[2](26) | PPN[1](9) | PPN[0](9) | RSW(2) | D | A | G | U | X | W | R | V`
 - 판정 규칙: `R=0, W=0, X=0`이면 이 엔트리는 리프가 아니라 **다음 레벨 페이지 테이블을 가리키는 포인터**. `R=1` 또는 `X=1`이면 그 자체가 **말단(leaf) 페이지**.

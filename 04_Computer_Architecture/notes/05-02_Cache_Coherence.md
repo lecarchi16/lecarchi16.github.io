@@ -170,7 +170,5 @@ AMD 등 일부 아키텍처는 MESI에 **O(Owned)** 상태를 더한 MOESI를 �
 - [[09-03_CXL]]
 - [[04-08_CPU_Microarchitecture_OoO]]
 
-## 9. 신뢰 가능한 출처와 검증 상태
+## 9. 출처
 출처: 표준 컴퓨터구조 교과서 지식(MESI 프로토콜은 CA:AQA/COD 공통 내용) + COSE321 강의자료(고려대 COM515 Advanced Computer Architecture 자료 기반, ARM Cortex-A9/A8 실제 구현·ACE 표준 포함). MESI 전이표(4절)와 ARM 구현·MOESI(6절)는 이 강의자료로 대조·보강함. 실제 프로세서의 인코딩 세부는 제조사·세대마다 다를 수 있다.
-
-검증 상태: codex 초안 + 실제 강의자료 대조 완료(2026-09-09). 원 강의자료 자체의 1차 출처(ARM TRM 등)까지는 추가 대조 안 함.

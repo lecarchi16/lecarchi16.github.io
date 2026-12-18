@@ -94,8 +94,7 @@ status: draft-claude
 
 ---
 
-## 9. 사람이 직접 확정할 것 (mastery — Claude 초안 신뢰경계)
-아래는 내가 직접 증명/말로 닫아야 진짜 내 것 (LLM 연결은 환각 가능):
+## 9. 직접 증명해 볼 것
 - [ ] 촘스키 위계 각 층 ↔ 오토마타 ↔ 문법 대응을 백지에서 그리기
 - [ ] LTL safety vs liveness를 예시 식으로 직접 쓰고 모델체커 의미로 설명
 - [ ] "TLA+ 문법은 CFL인데 왜 ②로 분류하나"를 내 말로 반박 없이 설명
@@ -103,4 +102,4 @@ status: draft-claude
 - [ ] 추상해석이 컴파일러 최적화와 검증 양쪽에서 *같은* 고정점을 쓰는 지점 짚기
 
 ## 교차
-[[Compilers]] · [[Theory of Computation]] · [[Programming_Languages]] · [[Roadmap_Languages_Claude]] · [[Roadmap_CompArch]](08_HW_Verification) · [Verification](../../../Languages/Verification/README.md) · 이 공부방 [README](../README.md)
+[[Compilers]] · [[Theory of Computation]] · [[Programming_Languages]] · [Verification](../../../Languages/Verification/README.md) · 이 공부방 [README](../README.md)

@@ -53,9 +53,9 @@ M(Machine, 인코딩 11) / S(Supervisor, 01) / U(User, 00) 3단계(Vol.II Privil
 - SiFive(코어 IP) · Chipyard/Rocket/BOOM(오픈소스 코어, 실제로 빌드해볼 수 있는 대상) — [[04-09_Microarchitecture_In_Real_Chips]].
 - 임베디드·가속기 제어코어·중국(라이선스 독립 전략)에서 특히 채택.
 
-## 검증 완료 (2026-10-02)
-- x0 하드와이어 0, M/A/F/D/C 확장 문자, M/S/U 특권모드 인코딩, 호출규약 레지스터 표(ra/sp/gp/tp/a0-a7/s0-s11/t0-t6) 전부
-  로컬 RISC-V ISA Manual(통합본) + riscv-elf-psabi-doc(riscv-cc.adoc) 원문 대조 완료.
+## 출처
+- x0 하드와이어 0, M/A/F/D/C 확장 문자, M/S/U 특권모드 인코딩: *The RISC-V Instruction Set Manual*(Volume I·II)
+- 호출규약 레지스터 표(ra/sp/gp/tp/a0-a7/s0-s11/t0-t6): RISC-V ELF psABI(riscv-cc.adoc)
 
 ## TODO(남은 것)
 - V 확장(벡터) 레지스터 구조·AI 저정밀 포맷과의 연결 세부 — [[10-03_Low_Precision_Formats]]에 일부 있으나 이 노트에서 교차검증 안 함.

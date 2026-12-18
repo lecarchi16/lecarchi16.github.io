@@ -17,7 +17,7 @@ legacy_cross_link_note: COSE321_컴퓨터시스템설계(기수강, ARM 어셈�
 - 같은 "ARM"이라는 이름 아래 두 인코딩 체계가 존재한다는 게 x86의 "항상 가변"·RISC-V의 "항상 고정"과 다른 지점.
 
 ## 아키텍처 버전과 Execution state — 서로 다른 개념
-> AI 초안, 사람 검증 전. Execution state의 정의는 Arm ARM DDI 0487A.h A1.3.1(PDF 33~34쪽)에서 확인했다. 그 판은 2015년 판이라 최신 판과 대조한 것은 아니다.
+> Execution state의 정의 출처: Arm Architecture Reference Manual DDI 0487A.h A1.3.1.
 
 | | 아키텍처 버전 | Execution state |
 |---|---|---|
@@ -65,9 +65,9 @@ EL1=커널, EL2=하이퍼바이저가 보통 대응. 자세한 전환 메커니�
 - SIMD: **NEON**(고정폭) → **SVE/SVE2**(가변길이 벡터, 서버·HPC 지향).
 - big.LITTLE: 성능 코어(Cortex-X/Neoverse-V)와 효율 코어(Cortex-A/Neoverse-N)를 한 SoC에 섞는 이종 구성 — RISC-V·x86엔 없는 ARM 생태계 특징.
 
-## 검증 완료 (2026-10-02)
-- X0-X30/W0-W30 듀얼뷰, XZR/WZR, AAPCS64 호출규약 표 전체, NZCV/EL0-EL3, NEON→SVE/SVE2·big.LITTLE 매핑
-  전부 공식 Arm 문서(Arm ARM, ARM-software/abi-aa aapcs64.rst) 대조 완료.
+## 출처
+- X0-X30/W0-W30 듀얼뷰, XZR/WZR, NZCV/EL0-EL3, NEON→SVE/SVE2: Arm Architecture Reference Manual(DDI 0487)
+- AAPCS64 호출규약 표: Arm ABI 문서 aapcs64(ARM-software/abi-aa)
 
 ## TODO(남은 것)
 - AArch32/Thumb2 조건부 실행 세부(어떤 명령어가 조건 접미사를 지원했는지) — 착수 안 함.

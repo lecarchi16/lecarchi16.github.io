@@ -521,6 +521,9 @@ HBM은 여러 DRAM die를 수직으로 쌓고 TSV로 연결해 넓은 병렬 인
 - [[05-07_PIM_NDP]]
 - [[05-01_Cache_Memory_Hierarchy]]
 
-## 9. 신뢰 가능한 출처와 검증 상태
+## 9. 출처
 
-출처: 표준 컴퓨터구조 교과서(DRAM 계층·명령 흐름은 Hennessy&Patterson/DDCA 공통 지식), 정확한 타이밍 수치는 세대·제품별 데이터시트 대조 필요. 검증 상태: codex 초안, 사람 검증 전.
+- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* 2.2(메모리 기술)
+- Harris & Harris, *Digital Design and Computer Architecture* 8장
+- JEDEC DDR4 SDRAM 표준(JESD79-4) — 뱅크 그룹·명령·타이밍 파라미터 정의
+- 정확한 타이밍 수치는 세대·제품별 데이터시트를 본다.

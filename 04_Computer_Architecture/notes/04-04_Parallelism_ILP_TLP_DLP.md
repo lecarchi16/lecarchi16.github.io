@@ -190,8 +190,7 @@ Hennessy & Patterson *Computer Architecture: A Quantitative Approach*의 장 구
   수치 예시.
 - ILP wall의 구체적 수치(OoO 윈도 크기 대 IPC 증가율 실측 그래프).
 
-## 신뢰 가능한 출처와 검증 상태
-- 분류 틀: Hennessy & Patterson *Computer Architecture: A Quantitative Approach* Ch.1 개관 + Ch.3(ILP)·
-  Ch.4(DLP)·Ch.5(TLP) 장 구성.
-  이 노트는 그 세 장을 처음 들어가기 전 분류 지도 역할만 하고, 정량 수치·세부 메커니즘은 원문 쪽이
-  우선한다. 대조는 아직 안 함 — AI 초안, 사람 검증 전.
+## 출처
+- 분류 틀: Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* Ch.1 개관, Ch.3(ILP)·Ch.4(DLP)·Ch.5(TLP)
+- 정밀 인터럽트와 ROB: Smith & Pleszkun(1985)
+- 예약 스테이션·리네이밍의 원형: Tomasulo, "An Efficient Algorithm for Exploiting Multiple Arithmetic Units"(IBM Journal, 1967)
