@@ -4,8 +4,8 @@ title: 메모리 프리페치 · 압축
 type: concept
 domain: [memory]
 status: draft
-related: ["05-01_Cache_Memory_Hierarchy"]
-source: ["04_Memory.md 계보4", "Study/CS/Computer_Architecture/_Papers/maps/04_Memory.md", "Study/CS/Computer_Architecture/_Papers/pdfs/2007_Srinath_Feedback_Directed_Prefetching.pdf", "Study/CS/Computer_Architecture/_Papers/pdfs/2024_Ainsworth_Triangel.pdf", "Study/CS/Computer_Architecture/_Papers/pdfs/2012_Pekhimenko_Base-delta-immediate_compression.pdf"]
+related: ["05-01_Cache_Memory_Hierarchy", "04-03_Branch_Prediction", "01-03_Sequential_Logic"]
+source: ["04_Memory.md 계보4", "Study/CS/Computer_Architecture/_Papers/pdfs/1995_Chen_Effective_Hardware-Based_Data.pdf (III.B Reference Prediction Table)", "Study/CS/Computer_Architecture/_Papers/maps/04_Memory.md", "Study/CS/Computer_Architecture/_Papers/pdfs/2007_Srinath_Feedback_Directed_Prefetching.pdf", "Study/CS/Computer_Architecture/_Papers/pdfs/2024_Ainsworth_Triangel.pdf", "Study/CS/Computer_Architecture/_Papers/pdfs/2012_Pekhimenko_Base-delta-immediate_compression.pdf"]
 ---
 
 # 메모리 프리페치 · 압축
@@ -41,6 +41,68 @@ demand miss가 발생하기 전에 필요한 line을 가져오면 메모리 지�
 </figure>
 
 예를 들어 64바이트 간격의 반복 접근은 stride 예측에 맞지만 pointer chasing은 다음 주소가 현재 load의 결과에 달려 단순 stride로 풀기 어렵다. degree는 얼마나 많이, distance는 얼마나 앞서 요청할지의 서로 다른 정책이다.
+
+### stride 예측기는 항목마다 FSM을 둔다
+
+고전적인 stride 예측기(Chen·Baer의 reference prediction table)는 load 명령의 PC로 찾는 표다. 항목마다 직전 주소(prev), 간격(stride), 그리고 4상태 FSM의 상태를 저장한다. 같은 load가 다시 실행될 때 실제 주소가 `prev + stride`와 같으면 "맞음", 다르면 "틀림"이 이 FSM의 입력이다.
+
+<figure style="overflow-x:auto">
+<svg style="min-width:600px" viewBox="0 0 700 310" role="img" aria-label="stride 예측 표 항목의 4상태 FSM. initial, transient, steady, no-pred 네 상태가 예측이 맞았는지 틀렸는지에 따라 전이한다">
+<defs><marker id="rptA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker><marker id="rptB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sub)"/></marker></defs>
+<circle cx="110" cy="130" r="36" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="110" y="127" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">initial</text>
+<text x="110" y="144" text-anchor="middle" font-size="10" fill="var(--sub)">처음</text>
+<circle cx="330" cy="55" r="36" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="330" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">transient</text>
+<text x="330" y="69" text-anchor="middle" font-size="10" fill="var(--sub)">간격 바뀜</text>
+<circle cx="550" cy="130" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<text x="550" y="127" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">steady</text>
+<text x="550" y="144" text-anchor="middle" font-size="10" fill="var(--sub)">안정</text>
+<circle cx="330" cy="215" r="36" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="330" y="212" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">no-pred</text>
+<text x="330" y="229" text-anchor="middle" font-size="10" fill="var(--sub)">예측 안 함</text>
+<path d="M146,122 H512" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#rptA)"/>
+<text x="230" y="116" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">맞음</text>
+<path d="M514,140 H148" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
+<text x="230" y="156" text-anchor="middle" font-size="12" fill="var(--sub)">틀림</text>
+<path d="M134,103 Q190,55 292,52" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
+<text x="196" y="66" text-anchor="middle" font-size="12" fill="var(--sub)">틀림</text>
+<path d="M368,52 Q470,55 526,103" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#rptA)"/>
+<text x="466" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">맞음</text>
+<path d="M318,91 V177" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
+<text x="310" y="172" text-anchor="end" font-size="12" fill="var(--sub)">틀림</text>
+<path d="M342,179 V93" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#rptA)"/>
+<text x="350" y="172" font-size="12" font-weight="600" fill="var(--fg)">맞음</text>
+<path d="M584,118 C632,96 632,164 584,142" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#rptA)"/>
+<text x="640" y="134" font-size="12" font-weight="600" fill="var(--fg)">맞음</text>
+<path d="M318,249 C296,298 364,298 342,249" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#rptB)"/>
+<text x="372" y="292" font-size="12" fill="var(--sub)">틀림</text>
+<text x="16" y="302" font-size="11" fill="var(--sub)">강조 테두리 = prefetch를 내는 상태</text>
+</svg>
+<figcaption class="figcap">그림 — stride 예측 표 항목의 4상태 FSM. no-pred만 prefetch를 멈춘다. steady에서 한 번 틀려도 initial로 물러날 뿐 prefetch는 계속한다.</figcaption>
+</figure>
+
+| 현재 상태 | 맞음 → | 틀림 → | 틀렸을 때 stride |
+|---|---|---|---|
+| initial | steady | transient | 새 간격으로 바꿈 |
+| transient | steady | no-pred | 새 간격으로 바꿈 |
+| steady | steady | initial | **그대로 둠** |
+| no-pred | transient | no-pred | 새 간격으로 바꿈 |
+
+- 처음 보는 load는 `stride = 0`, 상태 initial로 표에 들어간다. 어느 경우든 `prev`는 이번 주소로 바꾼다.
+- 갱신 뒤 상태가 no-pred가 아니면 `prev + stride`를 prefetch한다.
+- steady에서 틀렸을 때 stride를 그대로 두는 것이 핵심이다. 한 번 튄 접근 때문에 잘 배운 간격을 버리지 않는다. 2비트 포화 카운터의 "강한 상태"와 같은 이력 효과다([[04-03_Branch_Prediction]]).
+
+**예**: 같은 load가 주소 1000, 1008, 1016, 1024 순으로 접근할 때
+
+| 접근 | 예측(`prev + stride`) | 판정 | 갱신 뒤 상태 · stride | prefetch |
+|---|---|---|---|---|
+| 1000 | (항목 없음) | – | initial · 0 | – |
+| 1008 | 1000 | 틀림 | transient · 8 | 1016 |
+| 1016 | 1016 | 맞음 | steady · 8 | 1024 |
+| 1024 | 1024 | 맞음 | steady · 8 | 1032 |
+
+- FSM 일반은 [[01-03_Sequential_Logic]].
 
 ## 정확도·coverage·timeliness
 

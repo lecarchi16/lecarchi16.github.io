@@ -100,6 +100,85 @@ $$
 
 (COSE212 Lec17)
 
+## 08.9 KFAE 기계를 손으로 돌리기
+
+### 상태와 규칙
+
+기계 상태는 $\langle\kappa\ \|\ s\rangle$이다. $\kappa$는 앞으로 할 일의 목록, $s$는 이미 구한 값의 스택이다. 빈 지속은 $\square$, 빈 스택은 $\blacksquare$, 스택 맨 위는 왼쪽이다.
+
+$$
+\begin{array}{rcl}
+\langle(\sigma\vdash n)::\kappa\ \|\ s\rangle & \to & \langle\kappa\ \|\ n::s\rangle\\
+\langle(\sigma\vdash e_1+e_2)::\kappa\ \|\ s\rangle & \to & \langle(\sigma\vdash e_1)::(\sigma\vdash e_2)::(+)::\kappa\ \|\ s\rangle\\
+\langle(+)::\kappa\ \|\ n_2::n_1::s\rangle & \to & \langle\kappa\ \|\ (n_1+n_2)::s\rangle\\
+\langle(\sigma\vdash x)::\kappa\ \|\ s\rangle & \to & \langle\kappa\ \|\ \sigma(x)::s\rangle\\
+\langle(\sigma\vdash\lambda x.e)::\kappa\ \|\ s\rangle & \to & \langle\kappa\ \|\ \langle\lambda x.e,\sigma\rangle::s\rangle\\
+\langle(\sigma\vdash e_1(e_2))::\kappa\ \|\ s\rangle & \to & \langle(\sigma\vdash e_1)::(\sigma\vdash e_2)::(@)::\kappa\ \|\ s\rangle\\
+\langle(@)::\kappa\ \|\ v_2::\langle\lambda x.e,\sigma\rangle::s\rangle & \to & \langle(\sigma[x\mapsto v_2]\vdash e)::\kappa\ \|\ s\rangle\\
+\langle(@)::\kappa\ \|\ v_2::\langle\kappa'\ \|\ s'\rangle::s\rangle & \to & \langle\kappa'\ \|\ v_2::s'\rangle\\
+\langle(\sigma\vdash\text{vcc }x;\,e)::\kappa\ \|\ s\rangle & \to & \langle(\sigma[x\mapsto\langle\kappa\ \|\ s\rangle]\vdash e)::\kappa\ \|\ s\rangle
+\end{array}
+$$
+
+- 곱셈은 덧셈과 같은 모양이고 작업 이름만 $(\times)$다.
+- `val x = e1; e2`는 $(\lambda x.e_2)(e_1)$로 바꾼 뒤 돌린다. 그래서 `val`이 있으면 $(@)$ 단계가 생긴다.
+- 덧셈 작업은 스택에서 $n_2$(나중 값)를 먼저 꺼낸다. 왼쪽 피연산자가 스택 아래에 있다.
+- 핵심 규칙은 두 개다.
+	- **vcc**: 지금의 $\kappa$와 $s$를 통째로 값으로 만들어 $x$에 묶는다. 현재 상태는 그대로 두고 본문만 계속한다.
+	- **지속 호출**: 함수 자리 값이 지속이면 지금의 $\kappa$와 $s$를 버리고, 저장해 둔 $\kappa'$와 $s'$로 바꾼 뒤 인자를 그 스택에 얹는다.
+
+### 예: `{ vcc k; 1 + k(2) } + 10`
+
+$\kappa_0 = (\varnothing\vdash 10)::(+)::\square$, $\sigma = [k\mapsto\langle\kappa_0\ \|\ \blacksquare\rangle]$로 두면:
+
+$$
+\begin{array}{rll}
+ & \langle(\varnothing\vdash\{\text{vcc }k;\,1+k(2)\}+10)::\square\ \|\ \blacksquare\rangle & \\
+\to & \langle(\varnothing\vdash\text{vcc }k;\,1+k(2))::\kappa_0\ \|\ \blacksquare\rangle & \text{덧셈을 쪼갬}\\
+\to & \langle(\sigma\vdash 1+k(2))::\kappa_0\ \|\ \blacksquare\rangle & \text{vcc: }k\text{에 }\langle\kappa_0\ \|\ \blacksquare\rangle\\
+\to & \langle(\sigma\vdash 1)::(\sigma\vdash k(2))::(+)::\kappa_0\ \|\ \blacksquare\rangle & \\
+\to & \langle(\sigma\vdash k(2))::(+)::\kappa_0\ \|\ 1::\blacksquare\rangle & \\
+\to & \langle(\sigma\vdash k)::(\sigma\vdash 2)::(@)::(+)::\kappa_0\ \|\ 1::\blacksquare\rangle & \\
+\to & \langle(\sigma\vdash 2)::(@)::(+)::\kappa_0\ \|\ \langle\kappa_0\ \|\ \blacksquare\rangle::1::\blacksquare\rangle & k\text{의 값을 얹음}\\
+\to & \langle(@)::(+)::\kappa_0\ \|\ 2::\langle\kappa_0\ \|\ \blacksquare\rangle::1::\blacksquare\rangle & \\
+\to & \langle\kappa_0\ \|\ 2::\blacksquare\rangle & \text{지속 호출: }(+)\text{와 }1\text{을 버림}\\
+= & \langle(\varnothing\vdash 10)::(+)::\square\ \|\ 2::\blacksquare\rangle & \\
+\to & \langle(+)::\square\ \|\ 10::2::\blacksquare\rangle & \\
+\to & \langle\square\ \|\ 12::\blacksquare\rangle &
+\end{array}
+$$
+
+- 결과는 12다. `1 +`는 지속을 호출하는 순간 남은 작업 $(+)$와 스택의 1이 함께 버려져서 결과에 들어가지 않는다.
+- 이 기계도 "상태 → 다음 상태" 규칙으로 도는 전이 시스템이다. 다만 $\kappa$와 $s$가 얼마든지 길어질 수 있어 상태가 무한하다. 상태가 유한한 FSM보다 센 이유가 이것이다([[03_Automata_To_Hardware_FSM]]).
+- 빈칸 문제에서 같은 지속이 여러 번 나오면 $\kappa_0$처럼 이름을 붙여 둔다. 지속 값 $\langle\kappa\ \|\ s\rangle$의 $\kappa$는 vcc를 만난 순간의 "vcc 식 뒤에 남은 일"이다.
+
+### 결과만 구할 때: 지속을 문장으로 적기
+
+트레이스를 다 쓰지 않고 결과만 구할 때는 지속을 "빈칸 $\square$에 값이 들어가면 할 일"로 적는다.
+
+1. `vcc k; e`를 만나면 $k$ = "이 vcc 식 전체 자리에 값을 넣고 나머지를 계속한다"로 적는다.
+2. 본문 `e`가 $k$를 부르지 않고 끝나면 그 값이 vcc 식의 값이다.
+3. `k(v)`를 만나면 지금 하던 일을 전부 버리고, vcc 식 자리에 `v`를 넣고 그 지점부터 다시 계속한다.
+4. 함수 호출 `f(a)`는 함수 부분, 인자 순서로 먼저 계산한다. 인자 안에서 다른 지속을 부르면 호출 자체가 일어나지 않을 수 있다.
+
+**예 1**: `2 * { vcc k; 10 + { vcc j; k(j(5)) } }`
+
+- $k$ = `2 * □`, $j$ = `2 * (10 + □)`
+- `k(j(5))`를 계산하려면 인자 `j(5)`를 먼저 구해야 한다. `j(5)`가 곧바로 $j$로 뛰어 `2 * (10 + 5)` = 30이 된다.
+- $k$는 끝내 불리지 않는다. 결과 **30**.
+
+**예 2**: `val f = { vcc c; x => c(y => x * 10) }; f(3)`
+
+- $c$ = `val f = □; f(3)`
+- 본문은 함수를 정상으로 돌려준다. 그래서 `f` = `x => c(y => x * 10)`
+- `f(3)`은 `c(y => 3 * 10)`이 되어 $c$로 돌아간다. 이번에는 `f` = `y => 3 * 10`이고, 다시 `f(3)` = 30.
+- vcc 본문이 이미 끝난 뒤에도 저장한 지속으로 돌아가 같은 자리를 다시 실행할 수 있다. 결과 **30**.
+
+**예 3**: `val g = n => { vcc r; 100 + r(n * 2) }; g(4) + 1`
+
+- `g(4)`를 부르면 그 안의 vcc가 $r$ = "g(4)의 결과 자리 □에 값을 넣고 `□ + 1`을 계속"을 잡는다.
+- `r(8)`이 `100 +`를 버리고 곧바로 `8 + 1`로 간다. 함수 본문에서 지속을 잡아 두고 부르면 `return`이 된다. 결과 **9**.
+
 ## 수업 정리
 
 - [정리본/6_지속](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/6_지속.md)

@@ -113,6 +113,46 @@ NAND 플래시는 트랜지스터의 게이트에 전하를 가둬 데이터를 
 <figcaption class="figcap">그림 — 기존 SSD 경로(컨트롤러·PCIe 경유)와 HBF(HBM 자리에 NAND 스택 직결)의 두 레인</figcaption>
 </figure>
 
+## 페이지 하나의 FSM — FTL이 관리하는 것
+
+덮어쓰기가 안 되고 지우기는 블록 단위라서, 페이지 하나는 다음 세 상태를 돈다. FTL은 페이지마다 이 상태를 기록하고 논리 주소가 지금 어느 Valid 페이지에 있는지 표로 들고 있다.
+
+<figure style="overflow-x:auto">
+<svg style="min-width:600px" viewBox="0 0 700 230" role="img" aria-label="NAND 페이지의 3상태 FSM. Free에서 쓰기로 Valid, 같은 논리 주소를 새로 쓰면 Invalid, 블록 erase로 다시 Free가 된다">
+<defs><marker id="nandA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker></defs>
+<circle cx="110" cy="90" r="36" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="110" y="87" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Free</text>
+<text x="110" y="104" text-anchor="middle" font-size="10" fill="var(--sub)">지워진 빈 페이지</text>
+<circle cx="350" cy="90" r="36" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<text x="350" y="87" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Valid</text>
+<text x="350" y="104" text-anchor="middle" font-size="10" fill="var(--sub)">최신 데이터</text>
+<circle cx="590" cy="90" r="36" fill="var(--card)" stroke="var(--mem)" stroke-width="2"/>
+<text x="590" y="87" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Invalid</text>
+<text x="590" y="104" text-anchor="middle" font-size="10" fill="var(--sub)">옛 데이터</text>
+<path d="M146,90 H312" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#nandA)"/>
+<text x="229" y="80" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">program (쓰기)</text>
+<path d="M386,90 H552" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#nandA)"/>
+<text x="469" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">같은 논리 주소를 새로 씀</text>
+<text x="469" y="110" text-anchor="middle" font-size="11" fill="var(--sub)">또는 TRIM(삭제 통보)</text>
+<path d="M578,124 Q350,240 122,124" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#nandA)"/>
+<text x="350" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">블록 erase — 블록 안의 모든 페이지가 한꺼번에</text>
+</svg>
+<figcaption class="figcap">그림 — 페이지는 Free → Valid → Invalid만 한 방향으로 가고, Free로 돌아오는 길은 블록 전체를 지우는 것 하나뿐이다.</figcaption>
+</figure>
+
+| 현재 상태 | 사건 | 다음 상태 | 비고 |
+|---|---|---|---|
+| Free | 쓰기 | Valid | FTL 표가 논리 주소 → 이 페이지를 가리킨다 |
+| Valid | 같은 논리 주소를 새로 씀 | Invalid | 새 데이터는 다른 Free 페이지에 쓴다(out-of-place) |
+| Valid | TRIM | Invalid | 파일시스템이 "더는 안 쓴다"고 알려 준다 |
+| Invalid | 블록 erase | Free | 블록 안 페이지 전부가 같이 바뀐다 |
+| Valid | 블록 erase | (허용 안 됨) | 먼저 다른 블록으로 옮겨야 한다 |
+
+- **garbage collection은 마지막 행 때문에 생긴다.** Free 페이지가 모자라면 FTL은 Invalid가 많은 블록을 고르고, 그 안에 남은 Valid 페이지를 다른 블록의 Free 페이지로 복사한다. 이 복사로 옛 자리는 Invalid가 되어 블록 전체가 Invalid만 남고, 그제서야 erase할 수 있다.
+- **쓰기 증폭(write amplification)**: 호스트는 한 번 썼는데 GC 복사 때문에 플래시에는 더 많이 써진다. 고른 블록에 Valid 페이지가 많을수록 복사량이 커진다.
+- TRIM은 Valid를 일찍 Invalid로 바꿔 GC가 옮길 페이지를 줄인다.
+- FSM 일반은 [[01-03_Sequential_Logic]].
+
 ## 세대·버전
 ONFI 스펙 전질을 로컬 보유(§1차 자료) — 연·월은 각 스펙 표지 기준, 속도는 최고 인터페이스 속도.
 

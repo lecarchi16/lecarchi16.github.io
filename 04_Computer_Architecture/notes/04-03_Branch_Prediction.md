@@ -4,7 +4,7 @@ title: 분기 예측 — 2비트 카운터, 2단계(gshare), 하이브리드, �
 type: concept
 domain: [fundamentals]
 status: draft
-related: ["04-02_Pipelining", "04-08_CPU_Microarchitecture_OoO", "04-01_Datapath"]
+related: ["04-02_Pipelining", "04-08_CPU_Microarchitecture_OoO", "04-01_Datapath", "01-03_Sequential_Logic", "03_Automata_To_Hardware_FSM"]
 source: ["Mutlu DDCA S2026 L15B·L17 해설(Study/CS/Computer_Architecture/_Courses/ComputerArchitecture/ETH_Mutlu_Arch/ETH_DDCA_S2026/해설_KR/)", "Zen 2~5 Software Optimization Guide(_ChipStandards/_whitepapers/CPU_ISA/)", "Hot Chips 슬라이드(_Papers/_HotChips/)", "Intel 최적화 매뉴얼 rev050"]
 ---
 
@@ -43,9 +43,118 @@ fetch 단계는 PC로 **방향 예측 표와 BTB를 동시에** 읽는다. BTB�
 
 - 상태 4개: `11` strongly taken, `10` weakly taken, `01` weakly not taken, `00` strongly not taken. **예측은 최상위 비트 하나**가 정한다(1이면 taken).
 - 갱신: 실제가 taken이면 +1(11에서 멈춤), not taken이면 -1(00에서 멈춤). 포화라서 11에서 +1해도 00으로 돌아가지 않는다.
-- 효과: N번 루프 정확도가 (N-2)/N에서 (N-1)/N으로 좋아진다. 루프를 빠져나갈 때 한 번 틀리지만 다음 재진입 때는 맞힌다.
-- 한계: `TNTNTN...`처럼 완벽하게 예측 가능한 주기 2 패턴이 **50%**에 머문다. 카운터는 "얼마나 자주 taken인가"만 기억하고 "어떤 순서로"는 기억하지 못한다. 순서를 기억하려면 이력이 필요하다.
-- 구현: 2비트 up/down 카운터에 경계 조건 논리를 붙인 것이다. 이 vault의 [[01-03_Sequential_Logic]]의 FSM 그대로다.
+
+<figure style="overflow-x:auto">
+<svg style="min-width:600px" viewBox="0 0 720 345" role="img" aria-label="1비트 예측기와 2비트 포화 카운터의 상태 전이도. 1비트는 상태 두 개를 결과대로 오가고, 2비트는 상태 네 개를 T면 오른쪽, N이면 왼쪽으로 한 칸씩 움직이며 양 끝에서 멈춘다">
+<defs><marker id="bpA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker></defs>
+<text x="16" y="22" font-size="13" font-weight="700" fill="var(--fg)">1비트 (last-time) — 상태 = 지난번 결과</text>
+<circle cx="250" cy="92" r="30" fill="var(--card)" stroke="var(--mem)" stroke-width="2"/>
+<text x="250" y="89" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">0</text>
+<text x="250" y="107" text-anchor="middle" font-size="11" fill="var(--sub)">N 예측</text>
+<circle cx="470" cy="92" r="30" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="470" y="89" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">1</text>
+<text x="470" y="107" text-anchor="middle" font-size="11" fill="var(--sub)">T 예측</text>
+<path d="M276,76 Q360,40 444,76" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="360" y="54" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">T</text>
+<path d="M444,108 Q360,144 276,108" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="360" y="144" text-anchor="middle" font-size="14" fill="var(--sub)">N</text>
+<path d="M223,82 C184,62 184,122 223,102" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="176" y="97" text-anchor="middle" font-size="14" fill="var(--sub)">N</text>
+<path d="M497,82 C536,62 536,122 497,102" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="546" y="97" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">T</text>
+<line x1="16" y1="168" x2="704" y2="168" stroke="var(--line-2)" stroke-dasharray="4 4"/>
+<text x="16" y="194" font-size="13" font-weight="700" fill="var(--fg)">2비트 포화 카운터 — T면 +1, N이면 −1, 양 끝에서 멈춤</text>
+<circle cx="120" cy="262" r="32" fill="var(--card)" stroke="var(--mem)" stroke-width="2"/>
+<text x="120" y="259" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">00</text>
+<text x="120" y="278" text-anchor="middle" font-size="11" fill="var(--sub)">강한 N</text>
+<circle cx="280" cy="262" r="32" fill="var(--card)" stroke="var(--mem)" stroke-width="2"/>
+<text x="280" y="259" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">01</text>
+<text x="280" y="278" text-anchor="middle" font-size="11" fill="var(--sub)">약한 N</text>
+<circle cx="440" cy="262" r="32" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="440" y="259" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">10</text>
+<text x="440" y="278" text-anchor="middle" font-size="11" fill="var(--sub)">약한 T</text>
+<circle cx="600" cy="262" r="32" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="600" y="259" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">11</text>
+<text x="600" y="278" text-anchor="middle" font-size="11" fill="var(--sub)">강한 T</text>
+<path d="M146,244 Q200,212 254,244" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="200" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">T</text>
+<path d="M306,244 Q360,212 414,244" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="360" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">T</text>
+<path d="M466,244 Q520,212 574,244" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="520" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">T</text>
+<path d="M254,280 Q200,312 146,280" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="200" y="314" text-anchor="middle" font-size="14" fill="var(--sub)">N</text>
+<path d="M414,280 Q360,312 306,280" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="360" y="314" text-anchor="middle" font-size="14" fill="var(--sub)">N</text>
+<path d="M574,280 Q520,312 466,280" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="520" y="314" text-anchor="middle" font-size="14" fill="var(--sub)">N</text>
+<path d="M91,252 C50,232 50,292 91,272" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="42" y="267" text-anchor="middle" font-size="14" fill="var(--sub)">N</text>
+<path d="M629,252 C670,232 670,292 629,272" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#bpA)"/>
+<text x="678" y="267" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">T</text>
+<line x1="360" y1="236" x2="360" y2="290" stroke="var(--line-2)" stroke-dasharray="3 3"/>
+<text x="360" y="338" text-anchor="middle" font-size="11" fill="var(--sub)">점선 왼쪽 = N 예측(최상위 비트 0) · 오른쪽 = T 예측(최상위 비트 1)</text>
+</svg>
+<figcaption class="figcap">그림 — 1비트는 결과 하나에 예측이 바로 뒤집힌다. 2비트는 강한 상태(00, 11)에서 한 번 틀리면 약한 상태로만 물러나고, 연속 두 번 틀려야 예측이 바뀐다.</figcaption>
+</figure>
+
+- 두 예측기 모두 출력(예측)이 상태만으로 정해지므로 **Moore FSM**이다([[01-03_Sequential_Logic]]). 2비트 카운터를 계산이론 쪽에서 보면 [[03_Automata_To_Hardware_FSM]].
+
+**상태 전이표와 식**: 상태 $c_1 c_0$, 실제 결과 $t$(taken = 1).
+
+| $c_1 c_0$ | $t=0$ (N) | $t=1$ (T) | 예측 $c_1$ |
+|---|---|---|---|
+| 00 | 00 | 01 | N |
+| 01 | 00 | 10 | N |
+| 10 | 01 | 11 | T |
+| 11 | 10 | 11 | T |
+
+$$c_1' = \mathrm{MAJ}(c_1,\ c_0,\ t) = c_1 c_0 + c_1 t + c_0 t$$
+$$c_0' = \mathrm{MAJ}(c_1,\ \overline{c_0},\ t) = c_1 \overline{c_0} + c_1 t + \overline{c_0}\, t$$
+$$\text{예측} = c_1$$
+
+- MAJ는 세 입력 중 둘 이상이 1이면 1을 내는 다수결 함수다. 다음 상태 두 비트가 모두 다수결 게이트 하나로 끝난다. 위 식을 표의 8칸에 넣으면 모두 일치한다.
+- 실제 BHT에서는 분기가 해결된 cycle에만 갱신하므로, 위 식의 결과를 `update` 신호로 고른다(update = 0이면 $c' = c$). 플립플롭의 enable 입력이 이 역할을 한다.
+- 1비트 예측기는 더 짧다. $S' = t$, 예측 $= S$. 플립플롭 하나가 지난 결과를 들고 있을 뿐이다.
+
+**루프 분기로 돌려 보기**: 4번 도는 루프의 끝 분기는 `T T T N`을 반복한다. 루프를 한 번 이상 돈 뒤의 정상 상태에서 시작한다.
+
+| 실제 결과 | T | T | T | N | T | T | T | N |
+|---|---|---|---|---|---|---|---|---|
+| 1비트 상태 → 예측 | 0 → N ✗ | 1 → T ✓ | 1 → T ✓ | 1 → T ✗ | 0 → N ✗ | 1 → T ✓ | 1 → T ✓ | 1 → T ✗ |
+| 2비트 상태 → 예측 | 10 → T ✓ | 11 → T ✓ | 11 → T ✓ | 11 → T ✗ | 10 → T ✓ | 11 → T ✓ | 11 → T ✓ | 11 → T ✗ |
+
+- 1비트는 루프를 나갈 때(N) 한 번, 다시 들어올 때(N 뒤의 첫 T) 한 번, 반복마다 두 번 틀린다. 정확도 (N-2)/N = 2/4.
+- 2비트는 나갈 때 11 → 10으로 물러날 뿐 예측은 여전히 T라서 재진입 때 맞힌다. 반복마다 한 번만 틀린다. 정확도 (N-1)/N = 3/4.
+- 한계: `TNTNTN...`처럼 완벽하게 예측 가능한 주기 2 패턴을 못 맞힌다. 강한 상태에서 시작하면 강한 쪽과 약한 쪽을 오가며 **50%**, 약한 상태에서 어긋난 위상으로 시작하면(예: `10`에서 N부터) `10`↔`01`을 오가며 매번 틀려 **0%**다. 카운터는 "얼마나 자주 taken인가"만 기억하고 "어떤 순서로"는 기억하지 못한다. 순서를 기억하려면 이력이 필요하다.
+- 구현: 2비트 up/down 카운터에 경계 조건 논리를 붙인 것이다.
+
+```systemverilog
+module counter2 (
+    input  logic clk, reset,
+    input  logic update,                 // 분기가 해결된 cycle에 1
+    input  logic taken,                  // 실제 결과
+    output logic predict                 // 1 = taken 예측
+);
+    logic [1:0] c;
+
+    always_ff @(posedge clk)
+        if (reset)
+            c <= 2'b01;                  // 약한 N에서 시작
+        else if (update) begin
+            if (taken && c != 2'b11)     // 11에서 멈춤 (포화)
+                c <= c + 2'd1;
+            else if (!taken && c != 2'b00)   // 00에서 멈춤
+                c <= c - 2'd1;
+        end
+
+    assign predict = c[1];               // 최상위 비트가 예측
+endmodule
+```
+
+- `TTTN`을 세 번, 이어서 `NTNT`를 넣으면 예측이 `N T T T / T T T T / T T T T / T N T N`으로 나온다. 첫 반복은 약한 N(`01`)에서 시작해 한 번 더 틀리고, 그 뒤로는 반복마다 N에서만 틀린다. 마지막 `NTNT`는 `10`에서 시작해 네 번 다 틀린다(Icarus Verilog 12, Vivado xsim 2021.1로 확인).
+- `c != 2'b11` 조건을 빼면 11에서 +1이 00으로 넘어가 "강한 T"가 "강한 N"으로 뒤집힌다. 위 입력으로 시뮬레이션하면 예측 16개 중 7개가 달라진다.
+- 실제 BHT는 이 카운터를 배열로 두고 PC 아래 비트로 하나를 골라 읽고 갱신한다.
 
 ### 2단계 전역 이력 예측 (L17 슬라이드 43~44)
 

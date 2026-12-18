@@ -6,8 +6,6 @@
 
 소스 프로그램을 단계별로 IR·기계어로 번역 — 언어 의미론을 실제 코드로 구현하고 의미를 보존한다.
 
-- 선수 과목: 프로그래밍언어, 계산이론
-
 정적 분석·추상해석·컴파일러 정확성의 검증 쪽 개념은 [Verification 03 Program Analysis](/cs/domain/Languages/Verification/03_Program_Analysis)과 [Verification 07 Formal Specification and Refinement](/cs/domain/Languages/Verification/07_Formal_Specification_and_Refinement)에서 다룬다.
 
 ## 단원 구조

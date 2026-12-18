@@ -4,7 +4,7 @@ title: DRAM 내부 구조와 명령 흐름 (기초)
 type: mechanism
 domain: [fundamentals]
 status: draft
-source: ['표준 교과서 지식 — 타이밍 수치는 자릿수 예시, 세대별 검증 필요']
+source: ['표준 교과서 지식 — 타이밍 수치는 자릿수 예시, 세대별 검증 필요', 'Study/CS/Computer_Architecture/_ChipStandards/_whitepapers/메모리_DDR4/Micron_DDR4_8Gb.pdf (Figure 14 Simplified State Diagram, p.36)']
 related: [04_DDR_LPDDR, 04_HBM, 04_PIM, 기초_캐시_메모리계층]
 last_verified: '2026-09-09'
 ---
@@ -207,6 +207,81 @@ ACTIVATE는 row decoder가 선택한 행 전체를 bitline과 sense amplifier에
 Row-buffer hit에서는 bank가 이미 요청 row를 열고 있으므로 column 명령이 바로 그 row를 재사용한다. 반대로 여기서 말하는 row-buffer miss는 이미 다른 row가 열린 **row conflict** 사례로, 기존 row를 PRECHARGE한 뒤 새 row를 ACTIVATE하고 나서야 column 접근을 시작한다.
 
 이 차이는 명령 스케줄러의 기준이 된다. 컨트롤러는 서로 다른 bank의 요청을 겹치고 같은 row 요청을 묶어 충돌을 줄이려 한다. PIM 설계도 bank 내부 연산을 어디에서 시작하고 끝낼지 정할 때 row buffer의 열린 상태와 ACTIVATE·PRECHARGE에 드는 전력을 함께 다뤄야 한다. 따라서 row-buffer hit/conflict 구분은 DRAM 스케줄링과 PIM 설계의 핵심 동기다.
+
+### 뱅크를 FSM으로 보기
+
+뱅크 하나는 "어떤 행이 열려 있나"를 상태로 갖는 FSM이다. 입력은 메모리 컨트롤러가 보내는 명령이고, 몇몇 전이는 명령 없이 정해진 시간이 지나면 저절로 일어난다.
+
+<figure style="overflow-x:auto">
+<svg style="min-width:600px" viewBox="0 0 720 330" role="img" aria-label="DRAM 뱅크의 단순화한 상태 전이도. Idle에서 ACT로 Activating, tRCD 뒤 Active, 읽기·쓰기를 거쳐 PRE로 Precharging, tRP 뒤 Idle로 돌아온다. Idle에서 REF로 Refreshing, SRE로 Self refresh에 들어간다">
+<defs><marker id="dramA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker><marker id="dramB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sub)"/></marker></defs>
+<circle cx="210" cy="170" r="38" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="210" y="167" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Idle</text>
+<text x="210" y="184" text-anchor="middle" font-size="10" fill="var(--sub)">행 닫힘</text>
+<circle cx="360" cy="70" r="38" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="360" y="67" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">Activating</text>
+<text x="360" y="84" text-anchor="middle" font-size="10" fill="var(--sub)">행 여는 중</text>
+<circle cx="510" cy="170" r="38" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<text x="510" y="167" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Active</text>
+<text x="510" y="184" text-anchor="middle" font-size="10" fill="var(--sub)">행 열림</text>
+<circle cx="650" cy="170" r="38" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="650" y="167" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">Read·Write</text>
+<text x="650" y="184" text-anchor="middle" font-size="10" fill="var(--sub)">버스트 전송</text>
+<circle cx="360" cy="270" r="38" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="360" y="267" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">Precharging</text>
+<text x="360" y="284" text-anchor="middle" font-size="10" fill="var(--sub)">행 닫는 중</text>
+<circle cx="70" cy="70" r="38" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="70" y="67" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">Self refresh</text>
+<text x="70" y="84" text-anchor="middle" font-size="10" fill="var(--sub)">스스로 갱신</text>
+<circle cx="70" cy="270" r="38" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="70" y="267" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">Refreshing</text>
+<text x="70" y="284" text-anchor="middle" font-size="10" fill="var(--sub)">한 번 갱신</text>
+<path d="M236,142 Q270,85 320,72" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="258" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">ACT</text>
+<path d="M398,72 Q450,85 484,140" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#dramB)"/>
+<text x="464" y="96" text-anchor="middle" font-size="12" fill="var(--sub)">tRCD</text>
+<path d="M484,198 Q450,255 400,268" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="464" y="252" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">PRE</text>
+<path d="M322,268 Q270,255 236,200" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#dramB)"/>
+<text x="256" y="252" text-anchor="middle" font-size="12" fill="var(--sub)">tRP</text>
+<path d="M540,148 Q580,124 616,148" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="580" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">RD·WR</text>
+<path d="M618,192 Q580,216 544,192" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#dramB)"/>
+<text x="580" y="224" text-anchor="middle" font-size="10" fill="var(--sub)">버스트 끝</text>
+<path d="M646,208 Q630,300 400,280" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="580" y="300" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">RDA·WRA (자동 precharge)</text>
+<path d="M176,186 Q120,200 96,240" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="118" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">REF</text>
+<path d="M108,272 Q180,270 200,210" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#dramB)"/>
+<text x="172" y="262" text-anchor="middle" font-size="12" fill="var(--sub)">tRFC</text>
+<path d="M176,154 Q120,140 96,100" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="116" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">SRE</text>
+<path d="M108,68 Q180,70 200,130" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#dramA)"/>
+<text x="172" y="80" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">SRX</text>
+<text x="16" y="324" font-size="11" fill="var(--sub)">실선 = 컨트롤러 명령 · 점선 = 정해진 시간이 지나면 저절로</text>
+</svg>
+<figcaption class="figcap">그림 — 뱅크 하나의 단순화한 상태 전이도. 행을 열고(ACT), 쓰고 읽고(RD·WR), 닫는(PRE) 고리가 중심이다. 여러 뱅크의 상호작용과 전원 차단(power-down)은 생략했다.</figcaption>
+</figure>
+
+| 현재 상태 | 명령 | 다음 상태 | 기다리는 시간 |
+|---|---|---|---|
+| Idle | ACT (행 주소) | Activating → Active | tRCD |
+| Active | RD / WR | Read·Write → Active | 데이터까지 tCL |
+| Active | RDA / WRA | Read·Write → Precharging | 버스트 뒤 자동 precharge |
+| Active | PRE | Precharging → Idle | tRP |
+| Idle | REF | Refreshing → Idle | tRFC |
+| Idle | SRE / SRX | Self refresh ↔ Idle | 나올 때 복귀 시간 |
+| Idle / Active | PDE / PDX | Precharge / Active power-down ↔ 원래 상태 | 나올 때 복귀 시간 |
+
+**컨트롤러는 뱅크마다 이 FSM을 들고 있다**
+
+- 컨트롤러는 뱅크마다 현재 상태와 열린 행 번호를 기억한다. 요청이 오면 그 뱅크의 상태로 보낼 명령 순서를 정한다.
+	- **row hit** (Active, 같은 행): RD 하나. tCL 뒤 데이터
+	- **닫힌 행** (Idle): ACT → tRCD → RD
+	- **row conflict** (Active, 다른 행): PRE → tRP → ACT → tRCD → RD
+- 5절의 row hit·conflict 지연 차이는 이 FSM에서 거쳐야 하는 상태 수의 차이다.
+- **open-page 정책**은 RD/WR 뒤 Active에 머물러 다음 row hit를 노린다. **closed-page 정책**은 RDA/WRA로 바로 Precharging에 들어가 다음 요청이 항상 "닫힌 행" 경로를 타게 한다.
+- FSM 일반(Moore·Mealy, 상태 인코딩)은 [[01-03_Sequential_Logic]].
 
 ## 6. 주요 변형과 비교
 

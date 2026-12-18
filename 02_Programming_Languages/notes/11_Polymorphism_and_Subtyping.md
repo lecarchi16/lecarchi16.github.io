@@ -104,6 +104,113 @@ $$
 - 반사성은 항등 함수, 추이성은 변환의 합성으로 옮긴다. 함수 타입은 입력을 반대 방향으로 바꾼 뒤 결과를 정방향으로 바꾸고, 레코드는 필요한 필드를 구성한다. (TAPL 15.6)
 - 포함 규칙이 사용된 위치에 변환을 삽입하므로 번역의 입력은 식만이 아니라 typing 유도다. 같은 식에 대한 여러 유도의 번역이 같은 관찰 결과를 내는지 묻는 문제가 coherence다. (TAPL 15.6)
 
+## 11.10 손으로 풀기
+
+### 타입 치환과 이름 충돌
+
+타입 적용 규칙의 $\tau'[\alpha\leftarrow\tau]$는 $\tau'$ 안의 **자유로운** $\alpha$만 $\tau$로 바꾼다.
+
+$$
+\begin{array}{rcl}
+\alpha[\alpha\leftarrow\tau] & = & \tau\\
+\beta[\alpha\leftarrow\tau] & = & \beta\quad(\beta\neq\alpha)\\
+(\tau_1\to\tau_2)[\alpha\leftarrow\tau] & = & \tau_1[\alpha\leftarrow\tau]\to\tau_2[\alpha\leftarrow\tau]\\
+(\forall\alpha.\tau_1)[\alpha\leftarrow\tau] & = & \forall\alpha.\tau_1\quad(\text{안쪽 }\alpha\text{는 다른 변수})\\
+(\forall\beta.\tau_1)[\alpha\leftarrow\tau] & = & \forall\beta'.\big(\tau_1[\beta\leftarrow\beta']\big)[\alpha\leftarrow\tau]\quad(\beta'\text{는 새 이름})
+\end{array}
+$$
+
+- 마지막 줄이 핵심이다. 넣을 타입 $\tau$ 안에 $\beta$가 들어 있으면, 그대로 넣었을 때 그 $\beta$가 안쪽 $\forall\beta$에 **잡혀서** 다른 변수가 된다. 그래서 먼저 묶인 이름을 새 이름으로 바꾼다.
+- **예**: `val k = forall[A] forall[B] (x: A) => (y: B) => x; forall[B] k[B]`
+	- `k`의 타입은 $\forall A.\forall B.(A\to B\to A)$다.
+	- `k[B]`는 $(\forall B.(A\to B\to A))[A\leftarrow B]$를 계산한다.
+	- 이름을 바꾸지 않으면 $\forall B.(B\to B\to B)$가 된다. 두 인자의 타입이 같아야 한다는, 원래 함수에 없던 제약이 생겼다.
+	- 올바른 결과는 안쪽 B를 B′로 바꾼 $\forall B'.(B\to B'\to B)$다. PTFAE 구현은 이 식의 타입을 `[B][T0](B => T0 => B)`로 출력한다. `T0`이 새로 붙인 이름이다.
+- 치환이 틀리면 타입 검사기가 실제 값과 다른 타입을 주장하게 된다. 그런 틈은 [09.8](09_Type_Systems.md)의 방법으로 반례를 만들어 확인한다.
+
+### 서브타입이 있을 때 한 식의 타입을 모두 구하기
+
+포함 규칙 $\tau$-Sub 때문에 STFAE의 식은 타입이 여러 개다.
+
+1. 먼저 가장 작은 타입(구조 그대로의 타입)을 구한다.
+2. 그 타입의 상위 타입을 모두 센다.
+	- 레코드: 필드를 빼도 되고(너비), 남은 필드마다 그 필드 타입의 상위 타입을 골라도 된다(깊이).
+	- 함수: 매개변수 자리는 **하위** 타입, 결과 자리는 상위 타입을 고른다.
+	- 어느 경우든 $\top$을 하나 더한다.
+3. 어느 자리든 고를 수 있는 타입이 무한하면 전체도 무한하다. 예를 들어 매개변수가 레코드면 필드를 아무리 더한 레코드도 하위 타입이라 무한하다.
+4. `exit`처럼 $\bot$ 타입인 식은 $\bot$이 모든 타입의 하위 타입이라 모든 타입을 가진다.
+
+**예 1**: `{a = 1, b = {}}`의 가장 작은 타입은 $\{a:\text{num},\ b:\{\}\}$다.
+
+- $a$는 $\text{num}$ 또는 $\top$, $b$는 $\{\}$ 또는 $\top$이다. $\{\}$의 상위 타입은 $\{\}$와 $\top$뿐이다.
+- 두 필드 유지 4개, $a$만 2개, $b$만 2개, 빈 레코드 $\{\}$ 1개, 그리고 $\top$. 모두 **10개**다.
+- 반대로 $\{a:\bot\}$이나 $\{b:\{c:\text{num}\}\}$는 상위 타입이 아니다. 필드 타입을 더 좁게 바꿀 수는 없다.
+
+**예 2**: `(x: Number) => {}`의 가장 작은 타입은 $\text{num}\to\{\}$다.
+
+- 매개변수 자리에는 $\text{num}$의 하위 타입인 $\text{num}$과 $\bot$, 결과 자리에는 $\{\}$의 상위 타입인 $\{\}$와 $\top$이 온다.
+- 2×2 = 4개에 $\top$을 더해 **5개**다. $\top\to\{\}$는 아니다. 이 함수는 숫자만 받으므로 아무 값이나 받는다고 할 수 없다.
+
+두 예의 목록은 STFAE 타입 검사기에 `val v: 타입 = 식; 0`으로 하나씩 넣어서 통과 여부를 확인할 수 있다.
+
+### 서브타입 규칙을 알고리즘으로
+
+규칙 목록(반사, 추이, $\bot$, $\top$, 함수, 레코드 너비·깊이·순서)을 그대로 코드로 옮기면 추이 규칙 때문에 중간 타입을 추측해야 한다. 그래서 추이 규칙은 따로 두지 않고, 레코드 경우 하나에 너비·깊이·순서를 한 번에 넣는다.
+
+```scala
+def isSubType(l: Type, r: Type): Boolean = (l, r) match
+  case _ if l == r => true                      // 반사
+  case (BotT, _)   => true                      // ⊥ <: τ
+  case (_, TopT)   => true                      // τ <: ⊤
+  case (ArrowT(lp, lr), ArrowT(rp, rr)) =>
+    isSubType(rp, lp) && isSubType(lr, rr)      // 매개변수는 방향이 거꾸로
+  case (RecordT(lfs), RecordT(rfs)) =>
+    rfs.forall((f, t) => lfs.get(f).exists(isSubType(_, t)))
+    // 오른쪽 필드마다 왼쪽에 같은 이름이 있고 깊이 관계가 성립 → 너비·깊이·순서
+  case _ => false
+```
+
+- 이런 코드가 맞는지 볼 때는 규칙마다 담당 `case`를 하나씩 짝지어 본다. 짝이 없는 규칙이 있으면 그 규칙만으로 성립하는 관계에서 `false`가 나온다.
+- 레코드 경우는 특히 세 규칙을 한 줄이 맡는다. 필드 집합이 같기를 요구하면 너비가, 필드 타입을 `==`로 비교하면 깊이가 빠진다.
+
+### 변성(variance): 언제 공변인가
+
+타입 매개변수 $\alpha$가 들어 있는 타입 $\tau$에서, 모든 $\tau_1\mathrel{\lt:}\tau_2$에 대해
+
+- $\tau[\alpha\leftarrow\tau_1]\mathrel{\lt:}\tau[\alpha\leftarrow\tau_2]$이면 **공변(covariant)**
+- $\tau[\alpha\leftarrow\tau_1]\mathrel{:>}\tau[\alpha\leftarrow\tau_2]$이면 **반공변(contravariant)**
+
+이다. 화살표 왼쪽에 들어갈 때마다 방향이 뒤집히므로, 각 변수가 양(+)의 자리와 음(−)의 자리 중 어디에 나오는지 센다.
+
+$$
+\begin{array}{rcl}
+\text{occ}^+(\alpha)=\{\alpha\} & & \text{occ}^-(\alpha)=\varnothing\\
+\text{occ}^+(\tau_1\to\tau_2)=\text{occ}^-(\tau_1)\cup\text{occ}^+(\tau_2) & & \text{occ}^-(\tau_1\to\tau_2)=\text{occ}^+(\tau_1)\cup\text{occ}^-(\tau_2)\\
+\text{occ}^\pm(\{x_i:\tau_i\})=\bigcup_i\text{occ}^\pm(\tau_i) & & \text{그 밖의 타입은 }\varnothing
+\end{array}
+$$
+
+- $\alpha\notin\text{occ}^-(\tau)$이면 공변이고, $\alpha\notin\text{occ}^+(\tau)$이면 반공변이다.
+- $\alpha$가 어디에도 없으면 두 조건을 다 만족해 둘 다(both)이고, 양쪽 자리에 다 나오면 일반적으로 어느 쪽도 아니다(neither).
+
+| $\tau$ | $\text{occ}^+$ | $\text{occ}^-$ | $\alpha$에 대해 |
+|---|---|---|---|
+| $(\alpha\to\text{num})\to\alpha$ | $\{\alpha\}$ | $\varnothing$ | 공변 |
+| $\{f:\alpha\to\alpha\}$ | $\{\alpha\}$ | $\{\alpha\}$ | 어느 쪽도 아님 |
+| $(\text{num}\to\beta)\to\gamma$ | $\{\gamma\}$ | $\{\beta\}$ | 둘 다($\alpha$가 없음) |
+
+- 첫 줄: $\alpha\to\text{num}$이 화살표 왼쪽에 있어 그 안의 $\alpha$는 두 번 뒤집혀 다시 양의 자리가 된다.
+
+**공변이 아닌데 공변으로 취급하면**: $\alpha\to\text{num}$은 $\alpha$가 음의 자리에만 있어 반공변이다. 이것을 공변으로 보고 $(\tau'\to\text{num})\mathrel{\lt:}(\tau''\to\text{num})$ (단 $\tau'\mathrel{\lt:}\tau''$)을 허용하면 다음 식이 통과한다.
+
+```scala
+((g: {} => Number) => g({}))((r: {a: Number}) => r.a)
+```
+
+- $\{a:\text{num}\}\mathrel{\lt:}\{\}$이므로 잘못된 규칙에서는 $(\{a:\text{num}\}\to\text{num})\mathrel{\lt:}(\{\}\to\text{num})$이 되어 인자로 넘길 수 있다.
+- 실행하면 `g({})`가 `{}.a`를 찾다가 "no such field" 오류를 낸다.
+- 원래 STFAE는 매개변수 자리를 반공변으로 비교하므로 이 식을 거부한다. 자료형의 타입 매개변수를 공변으로 선언하는 언어(MiniScala 등)가 그 매개변수를 양의 자리에만 쓰도록 제한하는 이유가 이것이다.
+
 ## 수업 정리
 
 - [강의정리본/09_다형성](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/09_다형성.md)

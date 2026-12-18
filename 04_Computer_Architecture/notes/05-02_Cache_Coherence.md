@@ -64,6 +64,8 @@ coherence protocol은 다른 복사본을 **invalidate(무효화)**하거나 최
 </figure>
 
 ## 4. 단계별 동작 다이어그램 — MESI 상태 전이
+
+MESI는 캐시 줄마다 하나씩 붙은 FSM이다. 입력은 프로세서 요청(read, write)과 버스에서 엿본 다른 코어의 요청이고, 출력은 버스 동작(무효화, 쓰기 되돌림)이다. 출력을 화살표에 `입력/동작`으로 적으므로 Mealy 표기다. 상태와 이벤트 조합이 많아 프로토콜 명세는 보통 그림보다 표로 적는다. FSM 자체의 구성과 Moore·Mealy 구분은 [[01-03_Sequential_Logic]].
 <figure>
 <svg viewBox="0 0 700 460" role="img" aria-label="MESI 프로토콜 4개 상태와 전이">
 <defs><marker id="coh2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker><marker id="coh6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--cmp)"/></marker><marker id="coh7" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--accent)"/></marker></defs>

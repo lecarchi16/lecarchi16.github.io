@@ -88,6 +88,56 @@ $$
 
 (TAPL 20.2, 21.1–21.2)
 
+## 10.7 ATFAE 타입 규칙을 전제별로 읽기
+
+### enum과 match의 규칙
+
+$$
+\dfrac{
+\begin{gathered}
+\Gamma'=\Gamma[t=x_1(\tau_{1,1},\ldots,\tau_{1,m_1})+\cdots+x_n(\tau_{n,1},\ldots,\tau_{n,m_n})]\\
+\text{①}\ t\notin\operatorname{dom}(\Gamma)\qquad
+\text{②}\ \forall i,j.\ \Gamma'\vdash\tau_{i,j}\\
+\Gamma'[x_1:(\tau_{1,1},\ldots,\tau_{1,m_1})\to t,\ \ldots,\ x_n:(\tau_{n,1},\ldots,\tau_{n,m_n})\to t]\vdash e:\tau\qquad
+\text{③}\ \Gamma\vdash\tau
+\end{gathered}
+}{\Gamma\vdash\text{enum }t\ \{\text{case }x_1(\ldots);\ \ldots;\ \text{case }x_n(\ldots)\};\ e:\tau}
+$$
+
+$$
+\dfrac{
+\Gamma\vdash e:t\qquad
+\text{④}\ \Gamma(t)=x_1(\tau_{1,1},\ldots)+\cdots+x_n(\tau_{n,1},\ldots)\qquad
+\text{⑤}\ \forall i.\ \Gamma[x_{i,1}:\tau_{i,1},\ldots,x_{i,m_i}:\tau_{i,m_i}]\vdash e_i:\tau
+}{\Gamma\vdash e\ \text{match}\ \{\text{case }x_1(x_{1,1},\ldots)\Rightarrow e_1;\ \ldots;\ \text{case }x_n(x_{n,1},\ldots)\Rightarrow e_n\}:\tau}
+$$
+
+### 전제마다 하는 일과 어기는 예
+
+| 전제 | 하는 일 | 어기는 식 |
+|---|---|---|
+| ① $t\notin\operatorname{dom}(\Gamma)$ | 같은 타입 이름을 두 번 정의하지 못하게 한다 | `enum T { case A() }; enum T { case B() }; 0` |
+| ② $\Gamma'\vdash\tau_{i,j}$ | 생성자 필드에 쓴 타입이 모두 정의된 타입인지 본다 | `enum T { case A(U) }; 0` (U가 없다) |
+| ③ $\Gamma\vdash\tau$ | 전체 결과 타입이 enum **바깥**에서도 유효한지 본다 | `enum T { case A() }; A()` (결과 타입 T가 밖으로 샌다) |
+| ④ $\Gamma(t)=\ldots$ | match의 case 목록이 그 타입의 생성자 목록과 맞는지 본다 | `enum T { case A() case B() }; A() match { case A() => 1 }` (B가 빠졌다) |
+| ⑤ 모든 분기가 같은 $\tau$ | 분기 결과 타입을 하나로 맞춘다 | `enum T { case A() case B() }; A() match { case A() => 1 case B() => false }` |
+
+- 표의 다섯 식은 모두 ATFAE 타입 검사기가 거부한다. 고치려면 각 행의 원인만 없애면 된다. 예를 들어 ③은 `A() match { case A() => 1 }`처럼 결과를 숫자로 바꾸면 통과하고 값은 1이다.
+- ③이 필요한 이유: `T`는 enum 식 안에서만 정의된 이름이다. 결과 타입에 `T`가 남으면 바깥 환경에서는 무슨 타입인지 알 수 없다.
+
+### ②가 $\Gamma$가 아니라 $\Gamma'$인 이유: 재귀 타입
+
+$\Gamma'$에는 지금 정의 중인 $t$ 자신이 이미 들어 있다. 그래서 필드에 $t$를 다시 쓸 수 있다.
+
+```scala
+enum Nat { case Z() case S(Nat) }
+S(S(Z())) match { case Z() => 0 case S(n) => 1 }   // 1: Number
+```
+
+- `case S(Nat)`의 필드 타입 `Nat`을 검사할 때 $\Gamma'\vdash\text{Nat}$이 성립한다.
+- ②를 $\Gamma\vdash\tau_{i,j}$로 바꾸면 `Nat`은 아직 바깥 $\Gamma$에 없으므로 이 정의가 거부된다. 재귀 자료형(리스트, 트리, 자연수)을 하나도 만들 수 없게 된다.
+- 반대로 ③은 일부러 바깥 $\Gamma$를 쓴다. 안쪽에서는 자기 이름이 필요하고, 결과는 밖에서 읽혀야 하기 때문이다.
+
 ## 수업 정리
 
 - [강의정리본/08_대수적자료형](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/08_대수적자료형.md)

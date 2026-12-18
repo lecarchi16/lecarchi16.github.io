@@ -1,0 +1,490 @@
+[
+ {
+  "label": "개요",
+  "topics": [
+   {
+    "stem": "00-01_System_Data_Movement",
+    "name": "전체 시스템과 데이터 이동"
+   },
+   {
+    "stem": "00-02_CPU_Stack",
+    "name": "CPU 한 장 — 층별 구조와 역사"
+   }
+  ]
+ },
+ {
+  "label": "디지털 논리",
+  "topics": [
+   {
+    "stem": "01-01_Number_Systems_Boolean_Algebra",
+    "name": "수 체계 · 불 대수"
+   },
+   {
+    "stem": "01-02_Combinational_Logic",
+    "name": "조합 논리 회로"
+   },
+   {
+    "stem": "01-03_Sequential_Logic",
+    "name": "순차 논리 회로"
+   },
+   {
+    "stem": "01-04_Digital_Building_Blocks",
+    "name": "디지털 빌딩 블록"
+   },
+   {
+    "stem": "01-05_HDL",
+    "name": "HDL · 하드웨어 기술 언어"
+   }
+  ]
+ },
+ {
+  "label": "ISA·프로그램",
+  "topics": [
+   {
+    "stem": "02-01_ISA",
+    "name": "ISA · 명령어 집합"
+   },
+   {
+    "stem": "02-02_ISA_RISC-V",
+    "name": "ISA — RISC-V"
+   },
+   {
+    "stem": "02-03_ISA_ARM",
+    "name": "ISA — ARM"
+   },
+   {
+    "stem": "02-04_ISA_x86",
+    "name": "ISA — x86"
+   },
+   {
+    "stem": "02-05_Computer_Arithmetic",
+    "name": "컴퓨터 산술 — 정수·부동소수점"
+   },
+   {
+    "stem": "02-06_Assembler_Linker_Loader",
+    "name": "프로그램 변환 — 어셈블러·링커·로더"
+   },
+   {
+    "stem": "02-07_Memory_Ordering",
+    "name": "메모리 순서 · ISA 계약"
+   }
+  ]
+ },
+ {
+  "label": "성능 평가",
+  "topics": [
+   {
+    "stem": "03-01_Performance_Amdahls_Law",
+    "name": "성능 측정 · Amdahl's law"
+   },
+   {
+    "stem": "03-02_Roofline_Model",
+    "name": "Roofline 모델"
+   },
+   {
+    "stem": "03-03_Simulation_Methodology",
+    "name": "성능 측정 · 시뮬레이션 방법론"
+   }
+  ]
+ },
+ {
+  "label": "프로세서",
+  "topics": [
+   {
+    "stem": "04-01_Datapath",
+    "name": "프로세서 구현 — 데이터패스"
+   },
+   {
+    "stem": "04-02_Pipelining",
+    "name": "파이프라이닝"
+   },
+   {
+    "stem": "04-03_Branch_Prediction",
+    "name": "분기 예측"
+   },
+   {
+    "stem": "04-04_Parallelism_ILP_TLP_DLP",
+    "name": "병렬성 — ILP · TLP · DLP"
+   },
+   {
+    "stem": "04-05_Flynn_Taxonomy",
+    "name": "Flynn의 분류"
+   },
+   {
+    "stem": "04-06_VLIW_EPIC",
+    "name": "VLIW · EPIC"
+   },
+   {
+    "stem": "04-07_Synchronization_Atomics",
+    "name": "동기화 — 원자 연산"
+   },
+   {
+    "stem": "04-08_CPU_Microarchitecture_OoO",
+    "name": "CPU 마이크로아키텍처"
+   },
+   {
+    "stem": "04-09_Microarchitecture_In_Real_Chips",
+    "name": "마이크로아키텍처 실측·구현"
+   },
+   {
+    "stem": "04-10_Asymmetric_Heterogeneous_Cores",
+    "name": "비대칭 이종 코어 · 병목 가속"
+   }
+  ]
+ },
+ {
+  "label": "메모리 계층",
+  "topics": [
+   {
+    "stem": "05-01_Cache_Memory_Hierarchy",
+    "name": "캐시 · 메모리 계층"
+   },
+   {
+    "stem": "05-02_Cache_Coherence",
+    "name": "캐시 일관성(MESI)"
+   },
+   {
+    "stem": "05-03_Virtual_Memory_MMU_TLB",
+    "name": "가상메모리 · MMU · TLB"
+   },
+   {
+    "stem": "05-04_DRAM_Organization",
+    "name": "DRAM 구조 · 명령 흐름"
+   },
+   {
+    "stem": "05-05_DDR_LPDDR",
+    "name": "DDR / LPDDR"
+   },
+   {
+    "stem": "05-06_HBM",
+    "name": "HBM"
+   },
+   {
+    "stem": "05-07_PIM_NDP",
+    "name": "PIM / NDP"
+   },
+   {
+    "stem": "05-08_Prefetching_Compression",
+    "name": "프리페치 · 압축"
+   },
+   {
+    "stem": "05-09_Persistent_Memory",
+    "name": "영속 메모리"
+   },
+   {
+    "stem": "05-10_NAND_Flash",
+    "name": "NAND Flash"
+   },
+   {
+    "stem": "05-11_HBF",
+    "name": "HBF"
+   },
+   {
+    "stem": "05-12_Storage_Systems_RAID",
+    "name": "저장장치 · 스토리지 시스템"
+   },
+   {
+    "stem": "05-13_SSD_File_Systems",
+    "name": "SSD 배치 · 파일시스템"
+   }
+  ]
+ },
+ {
+  "label": "OS 접점",
+  "topics": [
+   {
+    "stem": "06-01_Interrupts_Exceptions",
+    "name": "인터럽트 · 예외"
+   },
+   {
+    "stem": "06-02_Privilege_Modes_Protection",
+    "name": "특권 모드 · 보호"
+   },
+   {
+    "stem": "06-03_Virtualization_Hypervisor",
+    "name": "가상화 · 하이퍼바이저"
+   }
+  ]
+ },
+ {
+  "label": "GPU",
+  "topics": [
+   {
+    "stem": "07-01_GPU_Architecture",
+    "name": "GPU 아키텍처"
+   },
+   {
+    "stem": "07-02_GPU_Compiler",
+    "name": "GPU 컴파일러"
+   },
+   {
+    "stem": "07-03_GPU_Multitenancy",
+    "name": "GPU 멀티테넌시"
+   },
+   {
+    "stem": "07-04_GPU_Storage",
+    "name": "GPU × 저장장치"
+   }
+  ]
+ },
+ {
+  "label": "가속기·DSA",
+  "topics": [
+   {
+    "stem": "08-01_DSA",
+    "name": "DSA · 도메인 특화"
+   },
+   {
+    "stem": "08-02_AI_Accelerators",
+    "name": "DSA — AI 가속기 / NPU"
+   },
+   {
+    "stem": "08-03_Accelerator_Sparsity",
+    "name": "DSA — 가속기 희소성(Sparsity)"
+   },
+   {
+    "stem": "08-04_Accelerator_Multitenancy",
+    "name": "DSA — AI 가속기 멀티테넌시"
+   },
+   {
+    "stem": "08-05_Wafer_Scale_Accelerators",
+    "name": "DSA — 웨이퍼스케일 가속기"
+   },
+   {
+    "stem": "08-06_CGRA",
+    "name": "CGRA · 재구성 어레이"
+   },
+   {
+    "stem": "08-07_DSA_Sparse_Matrix_Graph",
+    "name": "DSA — 희소 행렬·그래프"
+   },
+   {
+    "stem": "08-08_DSA_Crypto_SAT_Vision",
+    "name": "DSA — 암호·SAT·비전 전용기"
+   }
+  ]
+ },
+ {
+  "label": "인터커넥트",
+  "topics": [
+   {
+    "stem": "09-01_Interconnection_Networks",
+    "name": "인터커넥션 네트워크 · 토폴로지"
+   },
+   {
+    "stem": "09-02_PCIe",
+    "name": "PCIe"
+   },
+   {
+    "stem": "09-03_CXL",
+    "name": "CXL"
+   },
+   {
+    "stem": "09-04_UCIe_Chiplets",
+    "name": "UCIe · 칩렛"
+   },
+   {
+    "stem": "09-05_CoWoS_2.5D_Packaging",
+    "name": "CoWoS · 2.5D 패키징"
+   },
+   {
+    "stem": "09-06_Scale_Up_Fabric",
+    "name": "스케일업 패브릭"
+   },
+   {
+    "stem": "09-07_GPU_Collectives_Symmetric_Memory",
+    "name": "GPU collective · 대칭 메모리"
+   },
+   {
+    "stem": "09-08_Photonic_Interconnect",
+    "name": "광학 · Photonic 인터커넥트"
+   }
+  ]
+ },
+ {
+  "label": "AI 워크로드·서빙",
+  "topics": [
+   {
+    "stem": "10-01_Transformer",
+    "name": "트랜스포머"
+   },
+   {
+    "stem": "10-02_Training_vs_Inference",
+    "name": "학습과 추론"
+   },
+   {
+    "stem": "10-03_Low_Precision_Formats",
+    "name": "저정밀 수치 포맷"
+   },
+   {
+    "stem": "10-04_FP4_KV_Cache",
+    "name": "FP4 KV 캐시"
+   },
+   {
+    "stem": "10-05_LLM_Serving",
+    "name": "LLM 서빙"
+   },
+   {
+    "stem": "10-06_PD_Disaggregation",
+    "name": "PD 분리 · AI 추론 인프라"
+   },
+   {
+    "stem": "10-07_Sparse_Attention_Indexer",
+    "name": "희소 어텐션 indexer 계층 배치"
+   },
+   {
+    "stem": "10-08_Looped_Model_Serving",
+    "name": "Looped 모델 서빙"
+   },
+   {
+    "stem": "10-09_Edge_On_Device_Inference",
+    "name": "엣지 — 온디바이스 추론"
+   },
+   {
+    "stem": "10-10_Edge_Hardware_LLM",
+    "name": "엣지 — 하드웨어 기판·LLM 확장"
+   }
+  ]
+ },
+ {
+  "label": "시스템·플랫폼",
+  "topics": [
+   {
+    "stem": "11-01_SoC_Real_Time_Heterogeneous",
+    "name": "SoC — 실시간 이종 아키텍처"
+   },
+   {
+    "stem": "11-02_Embedded_Systems",
+    "name": "임베디드 시스템"
+   },
+   {
+    "stem": "11-03_FPGA",
+    "name": "FPGA · 재구성 컴퓨팅"
+   },
+   {
+    "stem": "11-04_FPGA_Datacenter",
+    "name": "FPGA — 데이터센터 실측"
+   },
+   {
+    "stem": "11-05_Datacenter_Architecture",
+    "name": "데이터센터 아키텍처"
+   },
+   {
+    "stem": "11-06_Datacenter_Offload",
+    "name": "데이터센터 — 연산 오프로드"
+   },
+   {
+    "stem": "11-07_Datacenter_LLM_Cluster",
+    "name": "데이터센터 — LLM 클러스터"
+   },
+   {
+    "stem": "11-08_Compiler_Code_Generation",
+    "name": "컴파일러 · 코드생성"
+   },
+   {
+    "stem": "11-09_Compiler_Dataflow_Dynamic_Kernels",
+    "name": "컴파일러 — 데이터플로·동적 커널"
+   }
+  ]
+ },
+ {
+  "label": "보안",
+  "topics": [
+   {
+    "stem": "12-01_Hardware_Security",
+    "name": "하드웨어 보안"
+   },
+   {
+    "stem": "12-02_RowHammer",
+    "name": "DRAM 교란·보안"
+   },
+   {
+    "stem": "12-03_GPU_Security",
+    "name": "GPU 보안"
+   },
+   {
+    "stem": "12-04_FHE",
+    "name": "FHE · 완전동형암호"
+   }
+  ]
+ },
+ {
+  "label": "전력·열",
+  "topics": [
+   {
+    "stem": "13-01_Power_Modeling",
+    "name": "전력 모델 · 측정"
+   },
+   {
+    "stem": "13-02_Power_DVFS_Thermal",
+    "name": "전력 한계 · DVFS · 열 제어"
+   },
+   {
+    "stem": "13-03_Edge_Sensor_Energy",
+    "name": "엣지 — 센서 시스템 에너지"
+   },
+   {
+    "stem": "13-04_Carbon_Footprint",
+    "name": "제조·운영 탄소"
+   }
+  ]
+ },
+ {
+  "label": "구현·제조",
+  "topics": [
+   {
+    "stem": "14-01_Design_To_Product",
+    "name": "설계 → 제품 지도"
+   },
+   {
+    "stem": "14-02_MOSFET",
+    "name": "MOSFET 트랜지스터"
+   },
+   {
+    "stem": "14-03_CMOS_Gates",
+    "name": "CMOS 게이트 회로"
+   },
+   {
+    "stem": "14-04_Layout_Masks",
+    "name": "레이아웃 · 마스크"
+   },
+   {
+    "stem": "14-05_Wafer_Fabrication",
+    "name": "웨이퍼 제조 공정"
+   },
+   {
+    "stem": "14-06_EDA_Synthesis_PnR",
+    "name": "EDA · 합성 · P&R"
+   },
+   {
+    "stem": "14-07_CPU_vs_SoC",
+    "name": "CPU vs SoC"
+   },
+   {
+    "stem": "14-08_Automotive_Semiconductors",
+    "name": "차량용 반도체"
+   }
+  ]
+ },
+ {
+  "label": "신흥 컴퓨팅",
+  "topics": [
+   {
+    "stem": "15-01_Non_Von_Neumann",
+    "name": "비폰노이만 구조"
+   },
+   {
+    "stem": "15-02_Ising_Annealing",
+    "name": "Ising · Annealing"
+   },
+   {
+    "stem": "15-03_Quantum_AI_For_Design",
+    "name": "양자 · AI-for-설계"
+   },
+   {
+    "stem": "15-04_LLM_Agent_Microarchitecture",
+    "name": "LLM 에이전트 마이크로아키텍처 개선"
+   }
+  ]
+ }
+]

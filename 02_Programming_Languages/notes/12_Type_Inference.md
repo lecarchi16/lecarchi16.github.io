@@ -79,6 +79,63 @@ $$
 - 이름이 있는 변수와 해의 사전 대신, 타입 변수 자체가 `Option[Type]`의 가변 칸을 가지게 할 수 있다. `None`은 미정, $\text{Some}(\tau)$는 연결된 타입이며 변수 객체의 공유가 같은 변수라는 사실을 유지한다. (Hong·Ryu 24.5.2)
 - 구현 표현이 달라져도 이미 정해진 타입을 해소하고 발생 검사를 거쳐 연결해야 한다. Let 일반화는 현재 연결 상태와 환경의 자유 변수를 함께 반영한다.
 
+## 12.8 단일화를 손으로 돌리기
+
+### 세 함수
+
+$$
+\operatorname{resolve}(\tau,\psi)=
+\begin{cases}
+\operatorname{resolve}(\tau',\psi) & \tau=\alpha,\ \psi(\alpha)=\tau'\\
+\operatorname{resolve}(\tau_p,\psi)\to\operatorname{resolve}(\tau_r,\psi) & \tau=\tau_p\to\tau_r\\
+\tau & \text{그 밖}
+\end{cases}
+\qquad
+\operatorname{occur}(\alpha,\tau)=
+\begin{cases}
+\text{true} & \tau=\alpha\\
+\operatorname{occur}(\alpha,\tau_p)\lor\operatorname{occur}(\alpha,\tau_r) & \tau=\tau_p\to\tau_r\\
+\text{false} & \text{그 밖}
+\end{cases}
+$$
+
+$\operatorname{unify}(\tau_1,\tau_2,\psi)$는 먼저 $\tau_1'=\operatorname{resolve}(\tau_1,\psi)$, $\tau_2'=\operatorname{resolve}(\tau_2,\psi)$를 구한 뒤 위에서부터 맞는 경우를 쓴다.
+
+| $\tau_1'$, $\tau_2'$의 모양 | 결과 |
+|---|---|
+| 둘 다 $\text{num}$, 또는 둘 다 $\text{bool}$ | $\psi$ 그대로 |
+| 둘 다 화살표 $\tau_{1,p}\to\tau_{1,r}$, $\tau_{2,p}\to\tau_{2,r}$ | 매개변수끼리 먼저, 그 해로 결과끼리: $\operatorname{unify}(\tau_{1,r},\tau_{2,r},\operatorname{unify}(\tau_{1,p},\tau_{2,p},\psi))$ |
+| 같은 변수 $\alpha=\alpha$ | $\psi$ 그대로 |
+| $\tau_1'=\alpha$이고 $\neg\operatorname{occur}(\alpha,\tau_2')$ | $\psi[\alpha\mapsto\tau_2']$ |
+| $\tau_2'=\alpha$이고 $\neg\operatorname{occur}(\alpha,\tau_1')$ | $\psi[\alpha\mapsto\tau_1']$ |
+| 그 밖 | 실패 (타입 오류) |
+
+- 표를 읽을 때는 항상 resolve한 뒤의 모양을 본다. $\psi$에서 이미 정해진 변수는 그 타입으로 바뀐 다음에 비교한다.
+- 적용 $e_f(e_a)$의 규칙은 $\operatorname{unify}(\tau_a\to\alpha_r,\ \tau_f,\ \psi_a[\alpha_r\mapsto\bullet])$다. "인자 타입 → 새 결과 변수"를 왼쪽, 함수 부분 타입을 오른쪽에 둔다.
+
+### 예: `g => g(2) + 1`
+
+새 변수는 $\alpha$, $\beta$ 순서로 만든다.
+
+| 단계 | 하는 일 | 해 $\psi$ |
+|---|---|---|
+| 1 | 함수 `g =>`: 매개변수 $g:\alpha$, $\alpha\mapsto\bullet$ | $\alpha\mapsto\bullet$ |
+| 2 | `g(2)`: 함수 부분 $g:\alpha$, 인자 $2:\text{num}$, 새 결과 변수 $\beta\mapsto\bullet$ | $\alpha\mapsto\bullet,\ \beta\mapsto\bullet$ |
+| 3 | $\operatorname{unify}(\text{num}\to\beta,\ \alpha)$: 오른쪽이 변수 $\alpha$이고 $\text{num}\to\beta$ 안에 $\alpha$가 없다 | $\alpha\mapsto\text{num}\to\beta,\ \beta\mapsto\bullet$ |
+| 4 | `+`의 왼쪽: $\operatorname{unify}(\beta,\ \text{num})$: 왼쪽이 미정 변수 $\beta$ | $\alpha\mapsto\text{num}\to\beta,\ \beta\mapsto\text{num}$ |
+| 5 | `+`의 오른쪽: $\operatorname{unify}(\text{num},\ \text{num})$ | 그대로 |
+
+- `g(2)`를 검사한 직후의 타입은 $\beta$이고, 이때 $g$를 resolve하면 $\text{num}\to\beta$다.
+- 전체 식의 타입은 $\alpha\to\text{num}$이다. 마지막 해로 resolve하면 $\alpha\to\text{num}$은 $(\text{num}\to\beta)\to\text{num}$을 거쳐 $(\text{num}\to\text{num})\to\text{num}$이 된다.
+- 해 표에서 $\alpha$의 칸에는 $\text{num}\to\beta$가 그대로 남는다. 해에는 연결만 저장하고, 끝까지 풀어 쓰는 일은 resolve가 한다.
+- TIFAE 구현도 같은 해(변수 번호 0, 1)와 같은 최종 타입 `(Number => Number) => Number`를 낸다.
+
+### 발생 검사에 걸리는 예: `x => x(x)`
+
+- $x:\alpha$. `x(x)`에서 함수 부분도 인자도 $\alpha$이고, 새 결과 변수는 $\beta$다.
+- $\operatorname{unify}(\alpha\to\beta,\ \alpha)$: 오른쪽이 변수 $\alpha$인데 $\operatorname{occur}(\alpha,\ \alpha\to\beta)$가 참이다. $\alpha=\alpha\to\beta$를 만족하는 유한한 타입은 없다.
+- 다른 경우에도 맞지 않으므로 단일화가 실패하고 식은 타입 오류다.
+
 ## 수업 정리
 
 - [강의정리본/10_타입추론](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/강의정리본/10_타입추론.md)

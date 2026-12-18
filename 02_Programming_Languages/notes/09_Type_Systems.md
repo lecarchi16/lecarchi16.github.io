@@ -345,6 +345,82 @@ $$
 
 (TAPL 11.4)
 
+## 09.8 손으로 풀기
+
+### 타입 유도 트리 채우기
+
+**순서**
+
+1. 맨 아래 결론의 가장 바깥 구문이 쓸 규칙을 정한다. `val`이면 $\tau$-Val, 적용이면 $\tau$-App이다.
+2. 그 규칙의 전제마다 환경이 어떻게 바뀌는지 먼저 적는다. 바뀐 환경에 $\Gamma_0$, $\Gamma_1$처럼 이름을 붙인다.
+3. 전제를 하나씩 위로 올라가며 같은 일을 반복한다. 잎은 $\tau$-Num이나 $\tau$-Id다.
+4. 빈칸 타입은 위쪽에서 확정된 값을 끌어온다. 함수의 타입은 본문 타입을 구해야 정해진다.
+
+**예**: $\varnothing\vdash\text{val }g=\lambda(y{:}\text{num}).y+1;\ g(2)<5:\text{bool}$
+
+$\Gamma_0=[y:\text{num}]$, $\Gamma_1=[g:\text{num}\to\text{num}]$로 두고 두 부분 트리를 만든다.
+
+$$
+D_1=\dfrac{\dfrac{\dfrac{y\in\operatorname{dom}(\Gamma_0)}{\Gamma_0\vdash y:\text{num}}\qquad\dfrac{}{\Gamma_0\vdash 1:\text{num}}}{\Gamma_0\vdash y+1:\text{num}}}{\varnothing\vdash\lambda(y{:}\text{num}).y+1:\text{num}\to\text{num}}
+$$
+
+$$
+D_2=\dfrac{\dfrac{\dfrac{g\in\operatorname{dom}(\Gamma_1)}{\Gamma_1\vdash g:\text{num}\to\text{num}}\qquad\dfrac{}{\Gamma_1\vdash 2:\text{num}}}{\Gamma_1\vdash g(2):\text{num}}\qquad\dfrac{}{\Gamma_1\vdash 5:\text{num}}}{\Gamma_1\vdash g(2)<5:\text{bool}}
+$$
+
+$$
+\dfrac{D_1\qquad D_2}{\varnothing\vdash\text{val }g=\lambda(y{:}\text{num}).y+1;\ g(2)<5:\text{bool}}\quad(\tau\text{-Val})
+$$
+
+- $D_1$의 결론 타입 $\text{num}\to\text{num}$이 그대로 $\Gamma_1$에서 $g$의 타입이 된다. $\tau$-Val이 초기 식의 타입으로 환경을 넓히기 때문이다.
+- 실행하면 `true`, 타입은 Boolean이다. 유도한 타입과 같다.
+
+### 규칙을 바꾸면 여전히 sound한가
+
+**판단 순서**
+
+1. 원래 규칙과 비교해 전제가 **강해졌는지, 약해졌는지** 본다.
+2. 강해지기만 했다면(전제를 더하거나 타입을 더 좁게 요구하면), 통과하는 프로그램이 원래 통과하던 것의 일부가 된다. 원래 체계가 sound하므로 **여전히 sound하다.** 대신 거부하는 안전한 프로그램이 늘어 덜 complete해진다.
+3. 약해졌다면 그 틈으로 "타입은 $\tau$라고 주장하지만 실제 값은 다른 종류인" 식을 만든다.
+4. 그 식을 $\tau$를 기대하는 연산에 넣고 실행해 실행 시간 타입 오류를 보인다. 이 식이 반례다.
+
+**예**: 조건문 규칙에서 두 분기 타입이 같아야 한다는 조건을 빼고, 결과 타입을 then 분기의 타입으로 정했다고 하자.
+
+$$
+\dfrac{\Gamma\vdash e_0:\text{bool}\qquad\Gamma\vdash e_1:\tau_1\qquad\Gamma\vdash e_2:\tau_2}
+{\Gamma\vdash\text{if }(e_0)\ e_1\ \text{else }e_2:\tau_1}
+$$
+
+- 약해진 곳: else 분기가 무엇이든 then 분기 타입을 결과 타입이라고 주장한다.
+- 반례: `(if (false) 1 else true) + 1`
+	- 바뀐 규칙: if 식이 $\text{num}$이라 덧셈 규칙을 통과한다.
+	- 실행: 조건이 false라 else로 가서 `true + 1`이 되고, 실행 시간 오류가 난다.
+	- 원래 규칙: 두 분기가 $\text{num}$과 $\text{bool}$이라 거부한다.
+- 반대로 "결과 타입은 반드시 $\text{num}$"이라는 전제를 더하는 개정은 통과하는 프로그램만 줄이므로 sound하다.
+
+### 타입 검사기 코드를 규칙으로 읽기
+
+타입 검사기의 한 `case`가 규칙 하나다. 코드의 각 줄을 다음처럼 옮긴다.
+
+| 코드 | 규칙에서 |
+|---|---|
+| `typeCheck(e, env)` 호출 하나 | 전제 하나 $env\vdash e:\tau$ |
+| `env + (x -> ty)` | 넓힌 환경 $\Gamma[x:\tau]$ |
+| `mustSame(a, b)` | 두 자리에 같은 메타변수를 쓴다 |
+| `if (...) error(...)` | 옆 조건 ($x\notin\operatorname{dom}(\Gamma)$ 등) |
+| 반환값 | 결론의 타입 |
+
+```scala
+case If(c, t, e) =>
+  mustSame(typeCheck(c, tenv), BoolT)
+  val thenTy = typeCheck(t, tenv)
+  mustSame(typeCheck(e, tenv), thenTy)
+  thenTy
+```
+
+- 전제 셋: $\Gamma\vdash e_0:\text{bool}$, $\Gamma\vdash e_1:\tau$, $\Gamma\vdash e_2:\tau$. 마지막 `mustSame`이 두 분기에 같은 $\tau$를 쓰게 한다. 결론 타입은 `thenTy`, 즉 $\tau$다. 원래 $\tau$-If 그대로다.
+- 이 `case`에서 마지막 `mustSame` 한 줄만 지우고 `typeCheck(e, tenv)`만 남기면 바로 위의 unsound한 규칙이 된다. 코드에서 검사 한 줄이 빠진 것과 규칙에서 전제가 약해진 것은 같은 일이다.
+
 ## 수업 정리
 
 - [정리본: 7_타입시스템](../../../../../../KU/Coursework/2026_Fall/COSE212_프로그래밍언어/02_Seminars/정리본/7_타입시스템.md)

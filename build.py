@@ -1,36 +1,57 @@
-"""CS Atlas의 기본 공부 페이지를 공개용 정적 HTML(docs/)로 뽑는다. Atlas 코드는 읽기만 한다."""
+"""저장소의 개념 노트 md를 공개용 정적 HTML(docs/)로 뽑는다. 저장소 밖 파일은 읽지 않는다."""
 
 import html
-import os
 import json
+import os
 import posixpath
 import re
 import shutil
-import sys
 from pathlib import Path
 from urllib.parse import quote, unquote
 
+import yaml
 from flask import Flask, render_template_string
 
 ROOT = Path(__file__).resolve().parent
-ATLAS = ROOT.parents[1] / "_Apps" / "CS_Atlas"
 OUT = ROOT / "docs"
-sys.path.insert(0, str(ATLAS))
-
-import core  # noqa: E402
-from ui import HEAD, _head  # noqa: E402
-import arch_app  # noqa: E402
-import cs_app  # noqa: E402
 
 SITE_BRAND = "컴퓨터 시스템"
 SITE_SUB = "컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스"
-# (Atlas 분야 fslug, 화면 이름, 저장소·사이트 폴더) — 공개할 분야만. 번호 = 튜링 기계에서 하드웨어로 내려가는 흐름
-FIELDS = [("Theory_of_Computation", "계산 이론", "01_Theory_of_Computation"),
-          ("Programming_Languages", "프로그래밍 언어", "02_Programming_Languages"),
-          ("Compilers", "컴파일러", "03_Compilers"),
-          ("Computer_Graphics", "그래픽스", "05_Computer_Graphics")]
+# (분야 이름, 화면 이름, 저장소·사이트 폴더, Study\CS 안의 원래 자리) — 공개할 분야만.
+# 번호 = 튜링 기계에서 하드웨어로 내려가는 흐름. md의 상대 링크는 원래 자리 기준으로 쓰여 있다.
+FIELDS = [("Theory_of_Computation", "계산 이론", "01_Theory_of_Computation", "CS_Core/Theory_Math/Theory_of_Computation"),
+          ("Programming_Languages", "프로그래밍 언어", "02_Programming_Languages", "CS_Core/Languages/Programming_Languages"),
+          ("Compilers", "컴파일러", "03_Compilers", "CS_Core/Languages/Compilers"),
+          ("Computer_Graphics", "그래픽스", "05_Computer_Graphics", "CS_Domains/Graphics/Computer_Graphics")]
 ARCH_LABEL = "컴퓨터 아키텍처"
 ARCH_DIR = "04_Computer_Architecture"
+ARCH_STUDY = "Computer_Architecture/Notes"
+ARCH_NOTES = ROOT / ARCH_DIR / "notes"
+# 상대 링크를 풀 때만 쓰는 가상의 Study\CS 뿌리 — 실제 파일시스템은 보지 않는다
+VROOT = "/study"
+
+# 첫 화면 흐름: 프로그램 하나가 계산 모델에서 회로까지 내려가는 단계. 단계 사이 연결은 노트의 실제 링크로만 센다
+STAGES = [
+    ("계산이란", "오토마타, 튜링 기계, 계산할 수 없는 문제",
+     ["01_Automata_And_Programming_Languages", "03_Automata_To_Hardware_FSM", "02_Formal_Language_Two_Roles"]),
+    ("프로그램의 뜻", "문법, 의미론, 함수, 지속, 타입",
+     ["01_Syntax_and_Syntactic_Sugar", "02_Semantics", "04_Functions_and_Lambda_Calculus",
+      "08_Control_and_Continuations", "09_Type_Systems", "12_Type_Inference"]),
+    ("번역", "렉서·파서에서 코드 생성까지",
+     ["01_Compiler_Flow", "02_Build_Toolchain", "11-08_Compiler_Code_Generation", "07-02_GPU_Compiler"]),
+    ("기계어로 실행", "ISA, 어셈블러·링커·로더, 실행 모델, 운영체제와의 경계",
+     ["02-01_ISA", "02-02_ISA_RISC-V", "02-06_Assembler_Linker_Loader", "18_Execution_Models", "06-01_Interrupts_Exceptions"]),
+    ("회로", "논리 회로, FSM, 데이터패스, 파이프라인, 메모리",
+     ["01-02_Combinational_Logic", "01-03_Sequential_Logic", "04-01_Datapath", "04-02_Pipelining",
+      "04-03_Branch_Prediction", "05-01_Cache_Memory_Hierarchy"]),
+    ("응용 — 그래픽스", "렌더링 파이프라인과 그것을 돌리는 GPU",
+     ["00_Rendering_Pipeline_Overview", "01_Shaders_And_Graphics_APIs", "09_Rasterization", "07-01_GPU_Architecture"]),
+]
+# 위 목록 밖의 노트가 어느 단계에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호로 나눈다
+STAGE_BY_DIR = {"01_Theory_of_Computation": 0, "02_Programming_Languages": 1, "03_Compilers": 2, "05_Computer_Graphics": 5}
+STAGE_BY_ARCH_UNIT = {"02": 3, "06": 3, "07": 4}
+STAGE_OVERRIDE = {"18_Execution_Models": 3, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
+                  "11-09_Compiler_Dataflow_Dynamic_Kernels": 2, "07-01_GPU_Architecture": 5}
 
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
 BAD_TARGET = re.compile(r"^/|\.pdf\b|^[A-Za-z]:[\\/]|localhost|127\.0\.0\.1|\.md\b", re.I)
@@ -45,41 +66,167 @@ _ALT_RE = re.compile(r'alt="([^"]*)"')
 _ATTR_RE = re.compile(r'(?:href|src)="([^"]*)"')
 _WIKI_RE = re.compile(r"\[\[([^\[\]|]+?)(?:\|([^\[\]]+?))?\]\]")
 _CODE_RE = re.compile(r"(```[\s\S]*?```|`[^`\n]*`)")
+_FRONTMATTER_RE = re.compile(r"^---\n([\s\S]*?)\n---\n?")
+
+
+def load_templates():
+    text = (ROOT / "templates.html").read_text(encoding="utf-8")
+    parts = re.split(r"^<!--@@ (\w+) @@-->\n", text, flags=re.M)
+    return {parts[i]: parts[i + 1][:-1] for i in range(1, len(parts), 2)}
+
+
+TPL = load_templates()
+
+
+def strip_frontmatter(text):
+    return re.sub(r"^---[\s\S]*?---\n", "", text)
+
+
+def strip_orientation_quote(md):
+    """제목 바로 뒤의 vault 안내 인용문단은 공개 화면에 보이지 않게 뺀다."""
+    return re.sub(r"(^#[^\n]*\n)\n*(?:>[^\n]*\n)+\n*", r"\1\n", md, count=1, flags=re.M)
+
+
+def parse_frontmatter(text):
+    m = _FRONTMATTER_RE.match(text)
+    if not m:
+        return {}, text
+    try:
+        data = yaml.safe_load(m.group(1)) or {}
+    except Exception:
+        data = {}
+    return (data if isinstance(data, dict) else {}), text[m.end():]
+
+
+def as_list(v):
+    return [] if v is None else [str(x) for x in v] if isinstance(v, list) else [str(v)]
 
 
 def h1_title(path, fallback):
-    m = re.search(r"^#\s+(.+)$", core.strip_frontmatter(path.read_text(encoding="utf-8")), re.M)
+    m = re.search(r"^#\s+(.+)$", strip_frontmatter(path.read_text(encoding="utf-8")), re.M)
     return m.group(1).strip() if m else fallback
 
 
-def collect_pages():
-    """공개 페이지 목록: {src, out, title, ...}. 링크 해석의 기준표이기도 하다."""
+def by_name(paths):
+    return sorted(paths, key=lambda p: p.name.lower())
+
+
+def arch_index():
+    """아키텍처 노트 {stem: {title, aliases}}. 제목 = frontmatter title → 첫 제목 → 파일명."""
+    idx = {}
+    for p in by_name(ARCH_NOTES.glob("*.md")):
+        fm, body = parse_frontmatter(p.read_text(encoding="utf-8"))
+        title = fm.get("title")
+        if not title:
+            m = re.search(r"^#\s+(.+)$", body, re.M)
+            title = m.group(1).strip() if m else p.stem
+        idx[p.stem] = {"title": str(title), "aliases": as_list(fm.get("aliases"))}
+    return idx
+
+
+def arch_groups(idx):
+    """단원 순서는 units.json, 거기 없는 노트는 '기타'로 덧붙인다."""
+    units = json.loads((ROOT / "units.json").read_text(encoding="utf-8"))
+    known, groups = set(), []
+    for g in units:
+        topics = [t for t in g["topics"] if t["stem"] in idx]
+        known.update(t["stem"] for t in topics)
+        if topics:
+            groups.append({"label": g["label"], "topics": topics})
+    extra = sorted(s for s in idx if s not in known)
+    if extra:
+        groups.append({"label": "기타", "topics": [{"stem": s, "name": idx[s]["title"]} for s in extra]})
+    return groups
+
+
+def resolve_arch_stem(target, idx):
+    """[[HBM]]처럼 번호를 뗀 이름·별칭도 겹치지 않을 때만 받아 준다."""
+    if target in idx:
+        return target
+    buckets = {}
+    for s, meta in idx.items():
+        for key in [re.sub(r"^\d+(?:-\d+)?_", "", s)] + meta["aliases"]:
+            buckets.setdefault(key, []).append(s)
+    hit = buckets.get(target, [])
+    return hit[0] if len(hit) == 1 else None
+
+
+def field_notes(notes_dir):
+    """분야 노트 목록(평평하게). 'NN-k' 하위절은 부모 번호로 묶고, 번호 없는 노트는 따로 낸다."""
+    notes, aux = [], []
+    for n in by_name(notes_dir.glob("*.md")):
+        m = re.search(r"^title:\s*(.+)$", n.read_text(encoding="utf-8")[:600], re.M)
+        num_m = re.match(r"^(\d+(?:-\d+)?)_", n.stem)
+        title_raw = m.group(1).strip() if m else n.stem
+        if not num_m:
+            aux.append({"stem": n.stem, "title": title_raw, "path": n})
+            continue
+        num = num_m.group(1)
+        if re.match(r"^\d+-0$", num):  # "06-0"은 하위절이 아니라 그 묶음의 부모
+            num = num[:-2]
+        sub_m = re.match(r"^(\d+)-\d+$", num)
+        parent_m = re.match(r"^(.+?) — (.+)$", title_raw) if sub_m else None
+        notes.append({"stem": n.stem, "num": num, "path": n,
+                      "title": parent_m.group(2).strip() if parent_m else title_raw,
+                      "group_label": parent_m.group(1).strip() if parent_m else None,
+                      "group_num": sub_m.group(1) if sub_m else None})
+    buckets = {}
+    for n in notes:
+        if n["group_num"]:
+            buckets.setdefault(n["group_num"], {"root": None, "children": []})["children"].append(n)
+    for n in notes:
+        if not n["group_num"] and n["num"] in buckets:
+            buckets[n["num"]]["root"] = n
+    flat, emitted = [], set()
+    for n in notes:
+        key = n["group_num"] or (n["num"] if n["num"] in buckets else None)
+        if not key:
+            flat.append(n)
+            continue
+        if key in emitted:
+            continue
+        emitted.add(key)
+        b = buckets[key]
+        if len(b["children"]) >= 2:
+            if b["root"]:
+                flat.append(dict(b["root"], num=key))
+            flat.extend(b["children"])
+        else:
+            if b["root"]:
+                flat.append(b["root"])
+            for c in b["children"]:
+                flat.append(dict(c, title=f'{c["group_label"]} — {c["title"]}') if c["group_label"] else c)
+    return flat, aux
+
+
+def collect_pages(idx):
+    """공개 페이지 목록: {src, vsrc, out, title, ...}. 링크 해석의 기준표이기도 하다."""
     pages = []
-    for stem, meta in core.notes_index().items():
-        pages.append({"kind": "arch", "src": core.NOTES_ROOT / f"{stem}.md",
+    for stem, meta in idx.items():
+        pages.append({"kind": "arch", "src": ARCH_NOTES / f"{stem}.md", "vsrc": f"{ARCH_STUDY}/{stem}.md",
                       "out": f"{ARCH_DIR}/{stem}.html", "stem": stem, "title": meta["title"]})
-    groups, lookup = cs_app.cs_study_data()
     fields = []
-    for fslug, label, outdir in FIELDS:
-        dom, item = next(((g, it) for g in groups for it in g["items"] if it.get("fslug") == fslug), (None, None))
-        if not item:
-            raise SystemExit(f"Atlas에서 분야 {fslug}를 못 찾음")
+    for fslug, label, outdir, study in FIELDS:
+        readme = ROOT / outdir / "README.md"
+        if not readme.is_file():
+            raise SystemExit(f"분야 {fslug}의 README가 없음: {readme}")
+        flat, aux = field_notes(ROOT / outdir / "notes")
         notes = []
-        for n in core.flat_field_notes(item.get("notes", [])):
+        for n in flat:
             title = str(n["title"]).strip('"')
-            if title == n["stem"]:  # frontmatter title이 없으면 Atlas는 파일명을 준다 — 본문 첫 제목을 쓴다
-                title = h1_title(lookup[n["slug"]], title)
-            notes.append({"stem": n["stem"], "slug": n["slug"], "num": n.get("num"), "title": title})
-        for n in item.get("aux_notes", []):
-            notes.append({"stem": n["stem"], "slug": n["slug"], "num": None,
-                          "title": h1_title(lookup[n["slug"]], n["title"])})
-        field = {"fslug": fslug, "label": label, "dir": outdir, "dom": dom, "item": item, "notes": notes}
+            if title == n["stem"]:  # frontmatter title이 없으면 본문 첫 제목을 쓴다
+                title = h1_title(n["path"], title)
+            notes.append({"stem": n["stem"], "num": n.get("num"), "title": title, "path": n["path"]})
+        for n in aux:
+            notes.append({"stem": n["stem"], "num": None, "title": h1_title(n["path"], n["title"]), "path": n["path"]})
+        field = {"fslug": fslug, "label": label, "dir": outdir, "dslug": study.split("/")[1], "notes": notes}
         fields.append(field)
-        pages.append({"kind": "field", "src": lookup[item["slug"]], "out": f"{outdir}/index.html",
+        pages.append({"kind": "field", "src": readme, "vsrc": f"{study}/README.md", "out": f"{outdir}/index.html",
                       "stem": "README", "title": label, "field": field})
         for n in notes:
-            pages.append({"kind": "fnote", "src": lookup[n["slug"]], "out": f"{outdir}/{n['stem']}.html",
-                          "stem": n["stem"], "title": n["title"], "field": field, "note": n})
+            pages.append({"kind": "fnote", "src": n["path"], "vsrc": f"{study}/notes/{n['path'].name}",
+                          "out": f"{outdir}/{n['stem']}.html", "stem": n["stem"], "title": n["title"],
+                          "field": field, "note": {k: n[k] for k in ("stem", "num", "title")}})
     return pages, fields
 
 
@@ -88,19 +235,25 @@ def rel_href(page, target_out, anchor=""):
     return quote(rel, safe="/.-_") + anchor
 
 
+def vkey(path):
+    return posixpath.normpath(path.replace("\\", "/")).lower()
+
+
 class Linker:
-    def __init__(self, pages):
-        self.by_src = {p["src"].resolve(): p for p in pages}
+    def __init__(self, pages, idx):
+        self.idx = idx
+        self.by_vsrc = {vkey(f"{VROOT}/{p['vsrc']}"): p for p in pages}
         self.by_stem = {}
         for p in pages:
             if p["stem"] != "README":
                 self.by_stem.setdefault(p["stem"], p)
+        # 노트 안에 남은 Atlas 주소도 공개 페이지로 잇는다
         self.by_route = {f"/arch/notes/{p['stem']}": p for p in pages if p["kind"] == "arch"}
         for p in pages:
             if p["kind"] == "field":
-                self.by_route[f"/cs/domain/{p['field']['dom']['dslug']}/{p['field']['fslug']}"] = p
+                self.by_route[f"/cs/domain/{p['field']['dslug']}/{p['field']['fslug']}"] = p
             elif p["kind"] == "fnote":
-                self.by_route[f"/cs/domain/{p['field']['dom']['dslug']}/{p['field']['fslug']}/{p['stem']}"] = p
+                self.by_route[f"/cs/domain/{p['field']['dslug']}/{p['field']['fslug']}/{p['stem']}"] = p
 
     def resolve(self, page, target):
         """링크 대상 → 공개 페이지(있으면), 앵커."""
@@ -112,20 +265,15 @@ class Linker:
             return self.by_route.get(re.sub(r"/+$", "", path)), anchor
         if re.match(r"^[a-z]+:", path, re.I):
             return None, anchor
-        try:
-            f = Path(os.path.normpath(page["src"].parent / path)).resolve()
-        except Exception:
-            return None, anchor
-        if f.is_dir():
-            f = f / "README.md"
-        return self.by_src.get(f), anchor
+        f = vkey(posixpath.join(VROOT, posixpath.dirname(page["vsrc"]), path))
+        return self.by_vsrc.get(f) or self.by_vsrc.get(f"{f}/readme.md"), anchor
 
     def wiki(self, page, m):
         target, alias = m.group(1).strip(), m.group(2)
         stem = re.sub(r"\.md$", "", target.split("#")[0], flags=re.I).split("/")[-1]
         hit = self.by_stem.get(stem)
         if page["kind"] == "arch" and not hit:
-            resolved = core._resolve_note_target(stem)
+            resolved = resolve_arch_stem(stem, self.idx)
             hit = self.by_stem.get(resolved) if resolved else None
         label = (alias or (hit["title"] if hit else stem)).strip()
         return f"[{label}]({rel_href(page, hit['out'])})" if hit else label
@@ -157,9 +305,9 @@ def strip_meta_quote(text):
 
 def publicize_md(page, linker):
     """frontmatter·안내 인용 제거, 공개 페이지 간 링크는 상대경로로, 그 밖은 글자만, 로컬 그림은 설명만."""
-    text = core.strip_frontmatter(page["src"].read_text(encoding="utf-8"))
+    text = strip_frontmatter(page["src"].read_text(encoding="utf-8"))
     if page["kind"] != "arch":
-        text = core.strip_orientation_quote(text)
+        text = strip_orientation_quote(text)
     else:
         text = strip_meta_quote(text)
 
@@ -229,100 +377,8 @@ def site_nav(depth, fields):
 
 def public_head(title, depth, fields):
     up = "../" * depth
-    page = (HEAD.replace("@TITLE@", html.escape(title)).replace("@SUB@", SITE_SUB)
-                .replace("@BRAND@", SITE_BRAND).replace("@BRANDHREF@", f"{up}index.html")
-                .replace("@BREADCRUMB@", "").replace("@TOPNAV@", "")
-                .replace("@AXISNAV@", site_nav(depth, fields)))
-    # Atlas 상단 띠(사이트명+전체 이동)는 공개 사이트에선 제목과 겹치기만 한다
-    page, n = re.subn(r'\s*<div class="topbar">[\s\S]*?</div>\n', "\n", page, count=1)
-    if not n:
-        raise SystemExit("Atlas HEAD의 topbar 구성이 바뀌었다 — build.py를 맞춰야 한다")
-    return page.replace('"/static/', f'"{up}static/')
-
-
-def strip_atlas_head(page, atlas_head, name):
-    if not page.startswith(atlas_head):
-        raise SystemExit(f"Atlas {name} 머리 구성이 바뀌었다 — build.py를 맞춰야 한다")
-    return page[len(atlas_head):]
-
-
-def arch_body():
-    body = strip_atlas_head(arch_app.PAGE_ARCHNOTES,
-                            _head("CS Atlas — 개념 노트", "컴퓨터 아키텍처 주제별 개념 노트 · 논문·강의 연결", "", "on"),
-                            "PAGE_ARCHNOTES")
-    body = body.replace('<div class="linkgroup"><div><a href="/arch"><b>← 컴퓨터 아키텍처</b></a></div></div>',
-                        '<div class="linkgroup"><div><a href="../index.html"><b>← 처음으로</b></a></div></div>')
-    return body.replace('href="/arch/notes/{{t.stem}}"', 'href="{{t.stem|urlencode}}.html"')
-
-
-def field_body(page_tpl, name):
-    body = strip_atlas_head(page_tpl, _head("CS Atlas — 분야" if name == "PAGE_FIELD" else "CS Atlas — 분야 노트",
-                                            "분야별 학습 자료", axis="field"), name)
-    body = body.replace('<a href="/cs/domain/{{dom.dslug}}#learning"><b>← {{dom.name}}</b></a>',
-                        '<a href="../index.html"><b>← 처음으로</b></a>')
-    body = re.sub(r'<div class="eyebrow">\{\{dom\.name\}\} 세부</div>\s*<nav class="weeks">[\s\S]*?</nav>',
-                  "", body, count=1)
-    body = re.sub(r'<div class="eyebrow">수집 논문</div>\s*<div class="linkgroup">.*?</div></div>',
-                  "", body, count=1)
-    body = body.replace('href="/cs/domain/{{dom.dslug}}/{{cur.fslug}}/{{n.stem}}"', 'href="{{n.stem|urlencode}}.html"')
-    body = body.replace('href="/cs/domain/{{dom.dslug}}/{{cur.fslug}}/{{c.stem}}"', 'href="{{c.stem|urlencode}}.html"')
-    if "/cs/" in body:
-        raise SystemExit(f"{name} 안에 바꾸지 못한 /cs/ 링크가 남았다")
-    return body
-
-
-INDEX_BODY = """
-<style>
-.home { margin-top:var(--sp-5); max-width:1040px; }
-.flow { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-5); }
-.flow li { position:relative; display:grid; grid-template-columns:56px minmax(0,1fr); gap:var(--sp-3); }
-.flow li + li::before { content:"↓"; position:absolute; left:20px; top:calc(-1 * var(--sp-5) - 2px);
-  color:var(--sub); font-size:var(--fs-sm); line-height:var(--sp-5); }
-.flow .step { font-size:var(--fs-xl); font-weight:800; color:var(--sub); padding-top:var(--sp-3); }
-.flow .focus { border-color:var(--accent); }
-.home .rbox h4 a { color:inherit; }
-.home .subfields { margin-top:var(--sp-3); }
-.home .subfields a.sf:hover { color:var(--fg); text-decoration:none; border-color:var(--line-2); }
-.toc { margin-top:var(--sp-7); }
-.toc details { border-top:1px solid var(--line); padding:var(--sp-3) 0; }
-.toc summary { cursor:pointer; font-weight:700; }
-.toc summary span { color:var(--sub); font-weight:400; margin-left:6px; }
-.toc .grp { margin-top:var(--sp-3); }
-.toc .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:4px; word-break:keep-all; }
-@media (max-width:760px) { .flow li { grid-template-columns:minmax(0,1fr); } .flow .step { padding:0; }
-  .flow li + li::before { display:none; } }
-</style>
-<main class="home">
-  <ol class="flow">
-    {% for s in sections %}
-    <li id="{{s.dir}}">
-      <div class="step">{{s.dir[:2]}}</div>
-      <div class="rbox libcard{% if s.focus %} focus{% endif %}">
-        <h4><a href="{{s.start}}">{{s.label}}</a> <span class="rchip">{{s.n}}편</span></h4>
-        <div class="subfields">
-          {% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}
-          {% if s.more %}<span class="sf">외 {{s.more}}편</span>{% endif %}
-        </div>
-      </div>
-    </li>
-    {% endfor %}
-  </ol>
-
-  <section class="toc">
-    <div class="rh2">전체 노트</div>
-    {% for s in sections %}
-    <details>
-      <summary>{{s.label}}<span>{{s.n}}편</span></summary>
-      {% for g in s.toc %}
-      <div class="grp">{% if g.label %}<div class="eyebrow">{{g.label}}</div>{% endif %}
-        <div class="links">{% for l in g.links %}<a href="{{l.href}}">{{l.text}}</a>{% endfor %}</div>
-      </div>
-      {% endfor %}
-    </details>
-    {% endfor %}
-  </section>
-</main>
-</body></html>"""
+    return (TPL["head"].replace("@TITLE@", html.escape(title)).replace("@BRANDHREF@", f"{up}index.html")
+            .replace("@AXISNAV@", site_nav(depth, fields)).replace("@UP@", up))
 
 
 def home_sections(groups, fields):
@@ -345,46 +401,155 @@ def home_sections(groups, fields):
         out.append({"dir": f["dir"], "label": f["label"], "focus": False, "n": len(f["notes"]),
                     "start": f"{f['dir']}/index.html",
                     "chips": [{"href": f"{f['dir']}/index.html", "text": "개요"}] + [
-                        {"href": l["href"], "text": n["title"]} for l, n in zip(links[:8], f["notes"][:8])],
+                        {"href": l["href"], "text": short_title(n["title"])} for l, n in zip(links[:8], f["notes"][:8])],
                     "more": max(0, len(f["notes"]) - 8),
                     "toc": [{"label": None, "links": [{"href": f"{f['dir']}/index.html", "text": "분야 개요"}] + links}]})
     out.append(arch)
     return sorted(out, key=lambda s: s["dir"])
 
 
+def note_links(pages, linker):
+    """노트 → 노트 링크(위키링크·md 링크) 집합. 코드블록 안은 보지 않는다."""
+    out = {}
+    for p in pages:
+        if p["kind"] == "field":
+            continue
+        text = strip_frontmatter(p["src"].read_text(encoding="utf-8"))
+        text = "".join(s for i, s in enumerate(_CODE_RE.split(text)) if i % 2 == 0)
+        hits = set()
+        for m in _WIKI_RE.finditer(text):
+            stem = re.sub(r"\.md$", "", m.group(1).strip().split("#")[0], flags=re.I).split("/")[-1]
+            hit = linker.by_stem.get(stem)
+            if not hit and p["kind"] == "arch":
+                resolved = resolve_arch_stem(stem, linker.idx)
+                hit = linker.by_stem.get(resolved) if resolved else None
+            if hit:
+                hits.add(hit["out"])
+        for m in _MD_LINK_RE.finditer(text):
+            hit, _ = linker.resolve(p, m.group(3))
+            if hit and hit["kind"] != "field":
+                hits.add(hit["out"])
+        hits.discard(p["out"])
+        out[p["out"]] = hits
+    return out
+
+
+def short_title(t):
+    """첫 화면 칩용 — 줄표·괄호 뒤 부제를 뗀다(좁은 화면에서 칩이 넘치지 않게)."""
+    return t.split(" — ")[0].split(" (")[0].strip()
+
+
+def page_field(p):
+    return ARCH_DIR if p["kind"] == "arch" else p["field"]["dir"]
+
+
+def stage_of(p):
+    if p["stem"] in STAGE_OVERRIDE:
+        return STAGE_OVERRIDE[p["stem"]]
+    if p["kind"] == "arch":
+        return STAGE_BY_ARCH_UNIT.get(p["stem"][:2], 4)
+    return STAGE_BY_DIR[p["field"]["dir"]]
+
+
+def linked_pairs(links, by_out):
+    """방향을 무시한 노트 쌍 — 한쪽만 링크해도 이어진 것으로 본다."""
+    pairs = set()
+    for a, tos in links.items():
+        for b in tos:
+            if b in by_out:
+                pairs.add(tuple(sorted((a, b))))
+    return pairs
+
+
+def stage_flow(pages, links):
+    """첫 화면 단계 카드: 단계마다 대표 노트, 다른 단계와 실제로 이어진 노트 쌍 수, 다음 단계와의 연결."""
+    by_out = {p["out"]: p for p in pages if p["kind"] != "field"}
+    by_stem = {p["stem"]: p for p in by_out.values()}
+    stage = {o: stage_of(p) for o, p in by_out.items()}
+    count = {}
+    examples = {}
+    for a, b in linked_pairs(links, by_out):
+        sa, sb = stage[a], stage[b]
+        if sa == sb:
+            continue
+        key = tuple(sorted((sa, sb)))
+        count[key] = count.get(key, 0) + 1
+        examples.setdefault(key, []).append(f"{short_title(by_out[a]['title'])} ↔ {short_title(by_out[b]['title'])}")
+    out = []
+    for i, (title, desc, stems) in enumerate(STAGES):
+        chips = [{"href": quote(by_stem[s]["out"], safe="/.-_"), "text": short_title(by_stem[s]["title"])}
+                 for s in stems if s in by_stem]
+        others = [{"stage": STAGES[j][0], "n": count[tuple(sorted((i, j)))],
+                   "ex": "; ".join(sorted(examples[tuple(sorted((i, j)))])[:3])}
+                  for j in range(len(STAGES)) if j != i and tuple(sorted((i, j))) in count]
+        nxt = None
+        if i + 1 < len(STAGES):
+            key = (i, i + 1)
+            nxt = {"n": count.get(key, 0), "ex": "; ".join(sorted(examples.get(key, []))[:2])}
+        out.append({"n": i + 1, "title": title, "desc": desc, "chips": chips, "others": others, "next": nxt,
+                    "total": sum(1 for s in stage.values() if s == i)})
+    return out
+
+
+def field_connections(page, pages, links):
+    """분야 개요 끝에 붙일 '이어지는 곳' md — 이 분야 노트와 다른 분야 노트 사이의 실제 링크만."""
+    field = page["field"]["dir"]
+    by_out = {p["out"]: p for p in pages if p["kind"] != "field"}
+    label = {f: p["field"]["label"] for p in pages if p["kind"] == "field" for f in [p["field"]["dir"]]}
+    label[ARCH_DIR] = ARCH_LABEL
+    groups = {}
+    for a, b in linked_pairs(links, by_out):
+        fa, fb = page_field(by_out[a]), page_field(by_out[b])
+        if fa == fb or field not in (fa, fb):
+            continue
+        mine, other = (a, b) if fa == field else (b, a)
+        groups.setdefault(page_field(by_out[other]), []).append((by_out[mine], by_out[other]))
+    if not groups:
+        return "\n\n## 이어지는 곳\n\n- 다른 분야 노트와 이어진 링크가 아직 없다.\n"
+    lines = ["", "", "## 이어지는 곳", ""]
+    for f in sorted(groups):
+        lines.append(f"**{label.get(f, f)}**")
+        lines.append("")
+        for mine, other in sorted(groups[f], key=lambda t: (t[0]["stem"], t[1]["stem"])):
+            lines.append(f"- [{mine['title']}]({rel_href(page, mine['out'])}) ↔ "
+                         f"[{other['title']}]({rel_href(page, other['out'])})")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def main():
-    pages, fields = collect_pages()
-    linker = Linker(pages)
+    idx = arch_index()
+    pages, fields = collect_pages(idx)
+    linker = Linker(pages, idx)
     # docs 자체는 남기고 안만 비운다 — 탐색기·셸이 폴더를 열어 두면 rmdir이 실패한다
     OUT.mkdir(exist_ok=True)
     for child in OUT.iterdir():
         shutil.rmtree(child) if child.is_dir() else child.unlink()
-    shutil.copytree(ATLAS / "static" / "vendor", OUT / "static" / "vendor")
+    shutil.copytree(ROOT / "static" / "vendor", OUT / "static" / "vendor")
 
     app = Flask(__name__)
-    # Atlas 내부 분류명은 공개 화면에 맞게 바꾼다
-    groups = [dict(g, label="기타" if g["label"].startswith("기타(") else g["label"])
-              for g in core.notes_groups()]
-    tpl_arch = arch_body()
-    tpl_field = field_body(cs_app.PAGE_FIELD, "PAGE_FIELD")
-    tpl_fnote = field_body(cs_app.PAGE_FIELD_NOTE, "PAGE_FIELD_NOTE")
+    groups = arch_groups(idx)
+    links = note_links(pages, linker)
     bad, mentions, written = {}, {k: {} for k in TEXT_MENTIONS}, []
     with app.app_context():
         for p in pages:
             md = publicize_md(p, linker)
+            if p["kind"] == "field":
+                md += field_connections(p, pages, links)
             depth = p["out"].count("/")
             head = public_head(f"{p['title']} — {SITE_BRAND}", depth, fields)
             if p["kind"] == "arch":
-                html_out = render_template_string(head + tpl_arch, groups=groups, cur=p["stem"], md=md)
+                html_out = render_template_string(head + TPL["arch"], groups=groups, cur=p["stem"], md=md)
             else:
                 f = p["field"]
                 cur = {"fslug": f["fslug"], "title": f["label"],
-                       "notes": [dict(n, kind="leaf") for n in f["notes"]]}
+                       "notes": [{"stem": n["stem"], "num": n["num"], "title": n["title"], "kind": "leaf"}
+                                 for n in f["notes"]]}
                 dom = {"name": f["label"], "dslug": ""}
                 if p["kind"] == "field":
-                    html_out = render_template_string(head + tpl_field, dom=dom, cur=cur, md=md)
+                    html_out = render_template_string(head + TPL["field"], dom=dom, cur=cur, md=md)
                 else:
-                    html_out = render_template_string(head + tpl_fnote, dom=dom, cur=cur, note=p["note"],
+                    html_out = render_template_string(head + TPL["fnote"], dom=dom, cur=cur, note=p["note"],
                                                       notestem=p["stem"], md=md)
             written.append((p["out"], md, html_out))
             for name, pat in TEXT_MENTIONS.items():
@@ -394,8 +559,8 @@ def main():
             dest = OUT / p["out"]
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
-        index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + INDEX_BODY,
-                                            sections=home_sections(groups, fields))
+        index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + TPL["index"],
+                                            sections=home_sections(groups, fields), stages=stage_flow(pages, links))
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 

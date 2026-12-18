@@ -85,7 +85,7 @@ a:hover { color:var(--accent-ink); text-decoration:underline; text-underline-off
 /* ============ HEADER ============ */
 header {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; row-gap:2px;
-  padding:0 0 var(--sp-3); border-bottom:1px solid var(--line-2);
+  padding:var(--sp-6) 0 var(--sp-4); border-bottom:1px solid var(--line-2);
   position:sticky; top:0; z-index:20; background:var(--bg);
 }
 /* 전체 이동은 축 nav와 같은 줄에 두지 않는다 — 헤더 위 별도 띠로 분리 */
@@ -132,7 +132,7 @@ header .sub { color:var(--sub); font-size:var(--fs-sm); }
 @media (max-width:820px) { .sitenav .navlbl { display:none; } }
 /* 좁은 화면: 축 nav가 제목 옆 한 줄에 안 들어가 헤더가 가로로 밀린다 — 아래 줄로 내리고 감싼다 */
 @media (max-width:620px) {
-  header { grid-template-columns:minmax(0,1fr); }
+  header { grid-template-columns:minmax(0,1fr); padding-top:var(--sp-3); }
   header .sitenav { grid-column:1; grid-row:auto; margin-left:0; flex-wrap:wrap;
     justify-content:flex-start; margin-top:var(--sp-2); }
   .sitenav a { padding:5px 11px; }
@@ -780,7 +780,8 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   <div class="linkgroup">
     <div><a href="01_Automata_And_Programming_Languages.html"
       class="now">01. 오토마타부터 시작하는 계산이론과 프로그래밍 언어</a></div><div><a href="02_Formal_Language_Two_Roles.html"
-      class="">02. 형식언어는 &#39;분석 대상&#39;과 &#39;기술 도구&#39; 두 역할로 갈린다</a></div>
+      class="">02. 형식언어는 &#39;분석 대상&#39;과 &#39;기술 도구&#39; 두 역할로 갈린다</a></div><div><a href="03_Automata_To_Hardware_FSM.html"
+      class="">03. 유한 오토마타가 회로가 될 때 — DFA, Moore·Mealy, 하드웨어 FSM</a></div>
   </div>
   
   

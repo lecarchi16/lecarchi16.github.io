@@ -62,6 +62,8 @@ fetch→decode→execute→memory→writeback을 여러 사이클로 나누고 I
 
 예를 들어 load는 주소 계산 뒤 메모리 읽기와 writeback이 필요하고, store는 writeback 없이 끝난다. 상태가 바뀌어도 필요한 피연산자와 주소를 잃지 않도록 임시 레지스터가 필요하다. *DDCA RISC-V Ch.7 강의자료*
 
+- 이 제어 장치는 상태가 명령어 단계(fetch, decode, …)이고 출력이 그 단계의 제어 신호인 Moore FSM이다. 다음 상태만 opcode에 따라 갈린다. 설계 절차, 상태 인코딩, SystemVerilog 패턴은 [[01-03_Sequential_Logic]].
+
 ## 성능 비교
 
 $$T=IC\times CPI\times T_{clk}$$

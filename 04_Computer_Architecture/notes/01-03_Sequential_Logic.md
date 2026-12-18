@@ -4,8 +4,8 @@ title: 순차 논리 회로 — Sequential Logic
 type: concept
 domain: [fundamentals]
 status: draft
-related: ["01-02_Combinational_Logic", "04-02_Pipelining", "04-01_Datapath"]
-source: ["DDCA RISC-V edition Ch.3 (Sequential Logic Design)", "Study/CS/Computer_Architecture/_Courses/ComputerArchitecture/HMC_E85_DDCA/DDCA_Companion/DDCArv_LectureSlides/DDCArv_Ch3.pdf"]
+related: ["01-02_Combinational_Logic", "04-02_Pipelining", "04-01_Datapath", "04-03_Branch_Prediction", "03_Automata_To_Hardware_FSM"]
+source: ["DDCA RISC-V edition Ch.3 (Sequential Logic Design)", "Study/CS/Computer_Architecture/_Courses/ComputerArchitecture/HMC_E85_DDCA/DDCA_Companion/DDCArv_LectureSlides/DDCArv_Ch3.pdf", "Study/CS/Computer_Architecture/_Courses/ComputerArchitecture/MIT_6.004_ComputationStructures/lectures/L06_Finite_State_Machines.html", "Study/CS/Computer_Architecture/_Courses/ComputerArchitecture/ETH_Mutlu_Arch/ETH_DDCA_S2026/해설_KR/L4A_해설.md"]
 ---
 
 # 순차 논리 회로 — Sequential Logic
@@ -18,11 +18,268 @@ source: ["DDCA RISC-V edition Ch.3 (Sequential Logic Design)", "Study/CS/Compute
 
 동기식 회로에서는 `현재 상태 → 조합논리 → 다음 상태`를 clock 경계로 나눈다. reset의 동기/비동기 여부, 활성 극성, 해제 시점도 설계 계약이다. 초기화되지 않은 상태를 시뮬레이터의 0으로 가정하면 실제 회로와 어긋날 수 있다.
 
-## FSM
+## FSM (finite state machine)
 
-FSM은 유한한 상태 집합·전이 함수·출력 함수로 구성한다. Moore 출력은 현재 상태로, Mealy 출력은 현재 상태와 입력으로 결정된다. Mealy는 입력 변화에 빠르게 반응할 수 있지만 입력 경로의 glitch·타이밍도 고려해야 한다.
+### 구성: 레지스터 하나 + 조합논리 두 덩어리
 
-예를 들어 `IDLE → BUSY → DONE` 제어에서 IDLE의 start는 BUSY 전이를, BUSY의 완료 신호는 DONE 전이를 만든다. 상태별 출력과 불법 상태의 복귀 규칙을 정의한다. binary·one-hot encoding은 flip-flop 수와 decode 깊이를 교환한다. [[04-01_Datapath]]의 멀티사이클 제어가 이 FSM의 응용이다.
+- **상태 레지스터**: 현재 상태 S를 k비트로 저장한다. clock edge마다 다음 상태 S′를 받아들인다. k비트면 상태를 최대 $2^k$개 구분한다.
+- **다음 상태 논리**: 현재 상태와 입력으로 S′를 계산하는 조합논리.
+- **출력 논리**: 출력을 계산하는 조합논리. 무엇을 보고 계산하느냐로 두 종류가 갈린다.
+	- **Moore**: 출력 = f(현재 상태). 상태 전이도에서 출력을 동그라미 안에 적는다.
+	- **Mealy**: 출력 = f(현재 상태, 입력). 출력을 화살표에 `입력/출력`으로 적는다.
+- 상태는 "지금까지 들어온 입력 중 앞으로 필요한 부분의 요약"이다. 입력 이력을 통째로 저장하는 게 아니라, 이후 동작을 가르는 정보만 남긴다.
+
+<figure style="overflow-x:auto">
+<svg style="min-width:600px" viewBox="0 0 720 310" role="img" aria-label="Moore FSM과 Mealy FSM의 블록도. 둘 다 다음 상태 논리, 상태 레지스터, 출력 논리로 이루어지고, Mealy만 입력이 출력 논리로 바로 들어간다">
+<defs><marker id="seqA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sub)"/></marker><marker id="seqA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+<text x="16" y="28" font-size="13" font-weight="700" fill="var(--fg)">Moore — 출력 = f(현재 상태)</text>
+<text x="16" y="80" font-size="12" fill="var(--sub)">입력</text>
+<path d="M16,85 H108" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<rect x="110" y="60" width="150" height="50" rx="6" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="185" y="90" text-anchor="middle" font-size="13" fill="var(--fg)">다음 상태 논리</text>
+<path d="M260,85 H308" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<text x="284" y="78" text-anchor="middle" font-size="12" fill="var(--sub)">S′</text>
+<rect x="310" y="60" width="110" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="365" y="82" text-anchor="middle" font-size="13" fill="var(--fg)">상태 레지스터</text>
+<text x="365" y="100" text-anchor="middle" font-size="11" fill="var(--sub)">k비트 · CLK</text>
+<path d="M420,85 H478" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<circle cx="445" cy="85" r="3" fill="var(--sub)"/>
+<rect x="480" y="60" width="130" height="50" rx="6" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="545" y="90" text-anchor="middle" font-size="13" fill="var(--fg)">출력 논리</text>
+<path d="M610,85 H658" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<text x="664" y="89" font-size="12" fill="var(--sub)">출력</text>
+<path d="M445,85 V135 H185 V112" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<text x="315" y="152" text-anchor="middle" font-size="11" fill="var(--sub)">현재 상태 S</text>
+<text x="16" y="182" font-size="13" font-weight="700" fill="var(--fg)">Mealy — 출력 = f(현재 상태, 입력)</text>
+<text x="330" y="191" font-size="11" fill="var(--accent)">입력이 출력 논리로 바로 간다</text>
+<text x="16" y="230" font-size="12" fill="var(--sub)">입력</text>
+<path d="M16,235 H108" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<circle cx="80" cy="235" r="3" fill="var(--accent)"/>
+<path d="M80,235 V198 H545 V208" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#seqA2)"/>
+<rect x="110" y="210" width="150" height="50" rx="6" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="185" y="240" text-anchor="middle" font-size="13" fill="var(--fg)">다음 상태 논리</text>
+<path d="M260,235 H308" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<text x="284" y="228" text-anchor="middle" font-size="12" fill="var(--sub)">S′</text>
+<rect x="310" y="210" width="110" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="365" y="232" text-anchor="middle" font-size="13" fill="var(--fg)">상태 레지스터</text>
+<text x="365" y="250" text-anchor="middle" font-size="11" fill="var(--sub)">k비트 · CLK</text>
+<path d="M420,235 H478" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<circle cx="445" cy="235" r="3" fill="var(--sub)"/>
+<rect x="480" y="210" width="130" height="50" rx="6" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="545" y="240" text-anchor="middle" font-size="13" fill="var(--fg)">출력 논리</text>
+<path d="M610,235 H658" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<text x="664" y="239" font-size="12" fill="var(--sub)">출력</text>
+<path d="M445,235 V285 H185 V262" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqA)"/>
+<text x="315" y="302" text-anchor="middle" font-size="11" fill="var(--sub)">현재 상태 S</text>
+</svg>
+<figcaption class="figcap">그림 — 두 FSM 모두 상태 레지스터 하나와 조합논리 두 덩어리로 되어 있다. 차이는 입력이 출력 논리로 바로 들어가느냐(아래 강조선) 하나뿐이다.</figcaption>
+</figure>
+
+**Moore와 Mealy의 차이가 회로에서 드러나는 곳**
+
+- **반응 시점**: Moore 출력은 상태가 바뀌어야 바뀌므로 입력이 들어온 다음 clock edge 뒤에 나온다. Mealy는 입력이 바뀐 그 cycle 안에 출력이 바뀐다. 같은 일을 하면 Mealy가 한 cycle 빠르다.
+- **상태 수**: Mealy는 "지금 들어온 입력"을 출력 계산에 쓸 수 있어서 그만큼 상태에 기억할 것이 줄어든다. 같은 일을 하는 Moore보다 상태가 같거나 적다.
+- **타이밍**: Mealy는 입력에서 출력까지 조합 경로가 이어진다. Mealy 출력이 다른 Mealy의 입력으로 들어가면 조합 경로가 FSM 경계를 넘어 길어지고, 서로 물리면 조합 루프가 생길 수 있다. 입력의 glitch도 출력으로 그대로 새어 나간다. Moore 출력은 레지스터 뒤에서만 바뀌어 이런 문제가 없다.
+
+### 설계 절차
+
+1. 입력과 출력을 정한다.
+2. 상태 전이도를 그린다.
+3. 상태 전이표와 출력표를 쓴다. Moore는 둘을 따로, Mealy는 한 표로 합쳐 쓴다.
+4. 상태 인코딩을 고른다.
+5. 인코딩한 값으로 두 표를 다시 쓴다.
+6. 다음 상태와 출력의 Boolean 식을 구한다.
+7. 회로도를 그린다.
+
+전이도가 올바르려면 상태마다 나가는 화살표가 두 조건을 만족해야 한다.
+
+- **서로 겹치지 않는다**: 같은 입력에 화살표가 둘이면 다음 상태가 하나로 정해지지 않는다.
+- **모든 입력을 덮는다**: 머무는 경우도 자기 자신으로 가는 화살표로 적는다.
+
+### 예: "직전 두 입력이 11이면 1"
+
+입력 A가 한 cycle에 한 비트씩 들어온다. 직전 두 입력이 모두 1이면 Y=1을 낸다.
+
+<figure style="overflow-x:auto">
+<svg style="min-width:600px" viewBox="0 0 760 240" role="img" aria-label="11 검출기의 상태 전이도. 왼쪽 Moore는 상태 세 개(S0, S1, S2)이고 S2에서만 출력 1. 오른쪽 Mealy는 상태 두 개이고 S1에서 1이 들어오는 화살표에서만 출력 1">
+<defs><marker id="seqB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker></defs>
+<text x="16" y="20" font-size="13" font-weight="700" fill="var(--fg)">Moore — 상태 3개</text>
+<text x="20" y="120" font-size="11" fill="var(--sub)">reset</text>
+<path d="M20,130 H56" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<circle cx="90" cy="130" r="32" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="90" y="127" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">S0</text>
+<text x="90" y="146" text-anchor="middle" font-size="12" fill="var(--sub)">Y=0</text>
+<circle cx="240" cy="130" r="32" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="240" y="127" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">S1</text>
+<text x="240" y="146" text-anchor="middle" font-size="12" fill="var(--sub)">Y=0</text>
+<circle cx="390" cy="130" r="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<text x="390" y="127" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">S2</text>
+<text x="390" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">Y=1</text>
+<path d="M112,108 Q165,70 216,106" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="165" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">1</text>
+<path d="M262,108 Q315,70 366,106" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="315" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">1</text>
+<path d="M218,152 Q165,190 114,154" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="165" y="186" text-anchor="middle" font-size="14" fill="var(--sub)">0</text>
+<path d="M378,160 Q240,250 102,160" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="240" y="222" text-anchor="middle" font-size="14" fill="var(--sub)">0</text>
+<path d="M80,100 C62,50 118,50 100,100" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="90" y="52" text-anchor="middle" font-size="14" fill="var(--sub)">0</text>
+<path d="M380,100 C362,50 418,50 400,100" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="390" y="52" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">1</text>
+<line x1="466" y1="30" x2="466" y2="230" stroke="var(--line-2)" stroke-dasharray="4 4"/>
+<text x="486" y="20" font-size="13" font-weight="700" fill="var(--fg)">Mealy — 상태 2개</text>
+<text x="490" y="120" font-size="11" fill="var(--sub)">reset</text>
+<path d="M490,130 H526" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<circle cx="560" cy="130" r="32" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="560" y="127" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">S0</text>
+<text x="560" y="146" text-anchor="middle" font-size="11" fill="var(--sub)">직전 0</text>
+<circle cx="690" cy="130" r="32" fill="var(--card)" stroke="var(--line-2)" stroke-width="2"/>
+<text x="690" y="127" text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">S1</text>
+<text x="690" y="146" text-anchor="middle" font-size="11" fill="var(--sub)">직전 1</text>
+<path d="M582,108 Q625,74 666,106" fill="none" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="625" y="84" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">1/0</text>
+<path d="M668,152 Q625,188 584,154" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="625" y="190" text-anchor="middle" font-size="13" fill="var(--sub)">0/0</text>
+<path d="M550,100 C532,50 588,50 570,100" fill="none" stroke="var(--sub)" stroke-width="1.5" marker-end="url(#seqB)"/>
+<text x="560" y="52" text-anchor="middle" font-size="13" fill="var(--sub)">0/0</text>
+<path d="M680,100 C662,50 718,50 700,100" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#seqB)"/>
+<text x="690" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">1/1</text>
+</svg>
+<figcaption class="figcap">그림 — Moore는 "11을 봤다"를 상태(S2)로 기억해야 해서 상태가 3개다. Mealy는 "직전이 1"인 상태에서 지금 1이 들어오는 화살표 위에서 바로 1을 내므로 상태 2개로 충분하다.</figcaption>
+</figure>
+
+**Moore 구현** (인코딩 S0=00, S1=01, S2=10)
+
+| S1 S0 | A | S1′ S0′ | Y |
+|---|---|---|---|
+| 00 (S0) | 0 | 00 | 0 |
+| 00 (S0) | 1 | 01 | 0 |
+| 01 (S1) | 0 | 00 | 0 |
+| 01 (S1) | 1 | 10 | 0 |
+| 10 (S2) | 0 | 00 | 1 |
+| 10 (S2) | 1 | 10 | 1 |
+| 11 (안 씀) | X | XX | X |
+
+$$S_1' = A\,(S_1 + S_0),\qquad S_0' = A\,\overline{S_1}\,\overline{S_0},\qquad Y = S_1$$
+
+**Mealy 구현** (인코딩 S0=0, S1=1): 상태는 "직전 입력" 1비트다.
+
+$$S' = A,\qquad Y = S\,A$$
+
+플립플롭 하나와 AND 게이트 하나로 끝난다.
+
+**SystemVerilog로 쓰면**: 블록도의 세 부품(상태 레지스터, 다음 상태 논리, 출력 논리)을 블록 하나씩으로 옮긴다.
+
+```systemverilog
+module detect11_moore (
+    input  logic clk, reset,
+    input  logic a,
+    output logic y
+);
+    typedef enum logic [1:0] {S0 = 2'b00, S1 = 2'b01, S2 = 2'b10} state_t;
+    state_t state, next;
+
+    // 상태 레지스터
+    always_ff @(posedge clk)
+        if (reset) state <= S0;
+        else       state <= next;
+
+    // 다음 상태 논리 = 상태 전이도
+    always_comb
+        case (state)
+            S0:      if (a) next = S1; else next = S0;
+            S1:      if (a) next = S2; else next = S0;
+            S2:      if (a) next = S2; else next = S0;
+            default: next = S0;          // 안 쓰는 11은 S0로 보낸다
+        endcase
+
+    // 출력 논리: 상태만 본다 (Moore)
+    assign y = (state == S2);
+endmodule
+```
+
+```systemverilog
+module detect11_mealy (
+    input  logic clk, reset,
+    input  logic a,
+    output logic y
+);
+    logic prev;                          // 상태 = 직전 입력
+
+    always_ff @(posedge clk)
+        if (reset) prev <= 1'b0;
+        else       prev <= a;
+
+    assign y = prev & a;                 // 지금 입력 a를 직접 본다 (Mealy)
+endmodule
+```
+
+- 두 모듈에 아래 표의 입력 `0 1 1 1 0 1 1 0`을 넣고 cycle마다 y를 확인하면, 표의 Moore Y와 Mealy Y가 그대로 나온다(Icarus Verilog 12 `-g2012`, Vivado xsim 2021.1).
+- Moore 코드에는 Boolean 식이 없다. 인코딩과 식 정리는 합성 도구가 한다. 사람이 쓰는 것은 상태 전이도 자체다.
+- `default`가 안 쓰는 상태의 동작을 정한다. 위 Boolean 식 구현(Y = S1)은 `11`에서 Y=1이 한 cycle 새지만, 이 코드는 `11`에서 `state == S2`가 거짓이라 Y=0이고 바로 S0로 간다. HDL로 쓰면 안 쓰는 상태를 명시적으로 처리할 수 있다.
+- 다만 합성 도구는 FSM을 찾아 인코딩을 바꾸면서 도달할 수 없는 상태의 `default`를 지울 수 있다. 오류 복구가 꼭 필요하면 도구의 safe FSM 옵션을 켠다.
+- 코딩 규칙(`always_comb`에서 모든 경로에 대입, `<=`와 `=` 구분)은 [[01-05_HDL]].
+
+**같은 입력을 넣어 보면**
+
+| cycle | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| A | 0 | 1 | 1 | 1 | 0 | 1 | 1 | – |
+| Moore 상태 | S0 | S0 | S1 | S2 | S2 | S0 | S1 | S2 |
+| Moore Y | 0 | 0 | 0 | **1** | **1** | 0 | 0 | **1** |
+| Mealy Y | 0 | 0 | **1** | **1** | 0 | 0 | **1** | – |
+
+- 두 번째 1이 들어온 cycle 2에서 Mealy는 바로 1을 내고, Moore는 그 1이 상태에 반영된 cycle 3에야 1을 낸다. 출력 열 전체가 정확히 한 cycle 밀려 있다.
+
+### 상태 인코딩
+
+| 방식 | 상태 n개에 필요한 플립플롭 | 특징 |
+|---|---|---|
+| binary | $\lceil \log_2 n \rceil$ | 플립플롭이 가장 적다. 다음 상태 논리가 상태 비트 여러 개를 디코딩해야 한다 |
+| one-hot | n | 상태마다 비트 하나, 한 번에 하나만 1. 플립플롭은 많지만 식이 짧다 |
+
+위 Moore 검출기를 one-hot(S0=001, S1=010, S2=100)으로 바꾸면 식이 이렇게 읽힌다.
+
+$$S_0' = \overline{A},\qquad S_1' = S_0\,A,\qquad S_2' = (S_1 + S_2)\,A,\qquad Y = S_2$$
+
+- 각 식이 상태 전이도의 "이 상태로 들어오는 화살표 목록"을 그대로 옮긴 모양이다. 상태로 들어오는 화살표마다 AND 항이 하나 생기고, 그 항들을 OR로 묶는다.
+- FPGA처럼 플립플롭이 넉넉하고 논리 깊이가 비싼 곳에서 자주 쓴다.
+
+**안 쓰는 상태도 설계 대상이다**
+
+- binary 3상태는 `11`이 남는다. 정상 동작에서는 가지 않지만, 전원 투입 직후나 오류로 들어갈 수 있다.
+- 위 식에서 `11`에 들어가면: A=0이면 다음 상태가 00(S0), A=1이면 10(S2)이다. 한 cycle 안에 정상 상태로 돌아온다.
+- 그런데 Y = S1이라 `11`에 머무는 그 한 cycle 동안 Y=1이 나간다. 표에서 X(don't care)로 둔 칸이 실제 회로에서는 이런 값이 된다.
+- 그래서 reset으로 시작 상태를 확정하고, 안 쓰는 상태가 어디로 가는지 식에서 확인한다.
+
+### 상태 줄이기
+
+**두 상태가 같다(equivalent)**는 다음 두 조건을 모두 만족한다는 뜻이다.
+
+1. 출력이 같다.
+2. 모든 입력에 대해 같은 상태(또는 서로 같은 상태)로 간다.
+
+같은 상태끼리는 합쳐도 밖에서 보이는 입출력이 바뀌지 않는다.
+
+- **예**: 11 검출기를 처음에 "직전 두 비트를 그대로 기억"하는 4상태(`00`, `01`, `10`, `11`)로 만들었다고 하자. 출력은 `11`에서만 1이다.
+- `00`과 `10`을 비교하면 둘 다 출력 0이다. 0이 들어오면 둘 다 `00`, 1이 들어오면 둘 다 `01`로 간다. 따라서 같은 상태다.
+- 이 둘을 합치면 "직전이 0"이라는 상태 하나가 되고, 위의 3상태 Moore가 나온다.
+- 이 예는 4→3이라 binary 플립플롭 수(2개)는 그대로다. 그래도 남는 인코딩 `11`이 don't care가 되어 식이 짧아질 여지가 생긴다.
+- 상태 수가 $2^k$ 경계를 넘어 줄면(예: 5→4) 플립플롭이 하나 줄어든다. 다음 상태 논리를 ROM 표로 구현한다면 표 크기가 절반이 된다.
+
+### 큰 FSM 나누기 (factoring)
+
+- 상태가 m개인 FSM과 n개인 FSM을 나란히 돌리면, 하나로 합친 FSM으로 볼 때 상태가 최대 m×n개다.
+- 거꾸로, 복잡한 FSM은 서로 신호를 주고받는 작은 FSM 여러 개로 나누면 설계하고 검증하기 쉽다. 예를 들어 "모드" FSM이 출력 M을 내고, 본체 FSM은 M을 입력으로 받는다.
+- 분기 예측 표(BHT)는 같은 2비트 FSM 수천 개를 나란히 둔 것이다. 분기마다 자기 FSM 하나만 읽고 갱신한다 → [[04-03_Branch_Prediction]].
+
+### 어디에 쓰이나
+
+- **제어 장치**: [[04-01_Datapath]]의 멀티사이클 제어는 명령어 단계(fetch, decode, execute 등)를 상태로 둔 FSM이다.
+- **예측기**: 2비트 포화 카운터는 상태 4개짜리 Moore FSM이다. 출력(예측)은 상태의 최상위 비트다 → [[04-03_Branch_Prediction]].
+- **프로토콜**: 버스 handshake, 캐시 일관성 프로토콜(MSI 등)의 줄 단위 상태가 FSM이다 → [[05-02_Cache_Coherence]].
+- 계산이론에서는 같은 기계를 **유한 오토마타(DFA)**라 부른다. 수학 정의와 회로가 어떻게 일대일로 대응하는지는 [[03_Automata_To_Hardware_FSM]].
 
 ## setup·hold와 clock skew
 
@@ -63,7 +320,7 @@ $t_{pcq}/t_{ccq}$는 clock-to-Q의 최대/최소 지연, $t_{pd}/t_{cd}$는 조�
 
 setup/hold 구간에 입력이 변하면 출력이 일정 시간 0/1로 정착하지 않을 수 있다. 2단 synchronizer는 단일 비트 제어 신호의 실패 확률을 낮추지만 0으로 만들지는 않는다. 여러 비트 데이터를 각각 2단으로 통과시키면 서로 다른 시점의 비트가 합쳐질 수 있다. 데이터 전달에는 handshake·Gray code·비동기 FIFO 등 적절한 CDC 방식이 필요하다.
 
-[[04-02_Pipelining]]은 상태 경계로 긴 조합 경로를 나눠 주파수를 높이지만, 레지스터 비용과 단계 간 제어가 추가된다. 현재 COSE221 폴더가 없어 이 노트는 일반 기초를 유지한다.
+[[04-02_Pipelining]]은 상태 경계로 긴 조합 경로를 나눠 주파수를 높이지만, 레지스터 비용과 단계 간 제어가 추가된다.
 
 ## TODO(검증 필요)
 
