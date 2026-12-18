@@ -64,7 +64,7 @@ body {
 a { color:var(--accent); text-decoration:none; }
 a:hover { color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
 .mono { font-family:Consolas,"JetBrains Mono",monospace; font-size:.88em; }
-.wrap { max-width:1440px; margin:0 auto; padding:0 var(--sp-6) 80px; }
+.wrap { max-width:1720px; margin:0 auto; padding:0 var(--sp-6) 80px; }
 
 /* ============ HEADER ============ */
 header {
@@ -150,10 +150,10 @@ header .sitenav { grid-column:1 / -1; grid-row:4; margin-left:0; margin-top:var(
 .tile span { color:var(--sub); font-size:var(--fs-sm); }
 
 /* ============ 레이아웃 ============ */
-/* 문서 페이지 규격: 왼쪽 목록 232 · 본문 최대 860 · 오른쪽 목차 208, 사이 48.
+/* 문서 페이지 규격: 왼쪽 목록 232 · 본문 최대 1160 · 오른쪽 목차 200, 사이 40.
    좁아지면 목차가 본문 위로(접힘), 920 이하는 한 줄로 쌓는다. */
-.cols { display:grid; justify-content:center; column-gap:48px; padding-top:var(--sp-6);
-  grid-template-columns:232px minmax(0,860px) 208px; grid-template-rows:auto 1fr;
+.cols { display:grid; justify-content:center; column-gap:40px; padding-top:var(--sp-6);
+  grid-template-columns:232px minmax(0,1160px) 200px; grid-template-rows:auto 1fr;
   grid-template-areas:"side head toc" "side main toc"; }
 /* minmax(0,…)와 min-width:0 — 표·SVG의 min-content가 트랙을 부풀려 페이지가 가로로 밀리는 것을 막는다 */
 .cols > * { min-width:0; }
@@ -167,8 +167,8 @@ header .sitenav { grid-column:1 / -1; grid-row:4; margin-left:0; margin-top:var(
   .cols > .side, .cols > .doctoc { position:sticky; top:calc(var(--hdr-h, 64px) + var(--sp-4));
     max-height:calc(100vh - var(--hdr-h, 64px) - var(--sp-8)); overflow-y:auto; scrollbar-width:thin; }
 }
-@media (max-width:1279px) {
-  .cols { grid-template-columns:232px minmax(0,1fr); grid-template-rows:auto auto 1fr;
+@media (max-width:1599px) {
+  .cols { grid-template-columns:232px minmax(0,1160px); grid-template-rows:auto auto 1fr;
     grid-template-areas:"side head" "side toc" "side main"; column-gap:40px; }
   .cols > .doctoc { position:static; max-height:none; margin-bottom:var(--sp-4); }
 }
@@ -224,8 +224,8 @@ details.sidelinks summary:hover { color:var(--fg); }
   color:var(--sub); font-size:var(--fs-xs); line-height:1.45; word-break:keep-all; }
 #doctoc a:hover { color:var(--fg); text-decoration:none; }
 #doctoc a.on { color:var(--accent); border-left-color:var(--accent); font-weight:600; }
-@media (min-width:1280px) { .doctoc summary { pointer-events:none; } }
-@media (max-width:1279px) {
+@media (min-width:1600px) { .doctoc summary { pointer-events:none; } }
+@media (max-width:1599px) {
   .doctoc { border:1px solid var(--line); border-radius:var(--r-card); background:var(--card); padding:var(--sp-2) var(--sp-4); }
   .doctoc summary { cursor:pointer; margin:0; padding:var(--sp-1) 0; }
   .doctoc summary::after { content:" ▾"; }

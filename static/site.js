@@ -300,7 +300,7 @@ function renderDoc(raw) {
     toc.appendChild(a); return a;
   });
   // 넓은 화면은 오른쪽에 늘 펼쳐 두고, 좁으면 본문 위에 접어 둔다
-  const wide = matchMedia('(min-width:1280px)');
+  const wide = matchMedia('(min-width:1600px)');
   const fit = () => { wrap.open = wide.matches; };
   fit(); wide.addEventListener('change', fit);
   function spy() {
