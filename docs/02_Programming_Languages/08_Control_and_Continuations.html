@@ -194,6 +194,20 @@ details.sidelinks summary::after { content:" ▾"; font-size:.9em; }
 details[open].sidelinks summary::after { content:" ▴"; }
 details.sidelinks summary:hover { color:var(--fg); }
 
+/* 문서 목차: 왼쪽 칸 맨 위에 고정, 노트 목록과 구분되게 세로선·작은 글자 */
+@media (min-width:921px) {
+  .side.withtoc { position:sticky; top:calc(var(--hdr-h, 64px) + var(--sp-3)); max-height:calc(100vh - var(--hdr-h, 64px) - var(--sp-5));
+    overflow-y:auto; scrollbar-width:thin; }
+}
+.doctoc { margin:var(--sp-2) 0 var(--sp-5); }
+.doctoc #fieldnav { border-left:2px solid var(--line); }
+.doctoc #fieldnav div { padding:0; }
+.doctoc #fieldnav a { display:block; padding:3px var(--sp-3); margin-left:-2px; border-left:2px solid transparent;
+  color:var(--sub); font-size:var(--fs-xs); line-height:1.45; word-break:keep-all; }
+.doctoc #fieldnav a:hover { color:var(--fg); text-decoration:none; }
+.doctoc #fieldnav a.on { color:var(--accent); border-left-color:var(--accent); font-weight:600; }
+@media (max-width:620px) { .doctoc { display:none; } }
+
 /* ============ 칩 목차 ============ */
 .pagenav {
   position:sticky; top:var(--hdr-h, 0px); z-index:5; display:flex; flex-wrap:wrap; gap:var(--sp-1);
@@ -773,7 +787,8 @@ var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
 function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
-<div class="cols"><div class="side">
+<div class="cols"><div class="side withtoc">
+  <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
   
   
   
@@ -803,8 +818,6 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   </div>
   
   
-  <div class="eyebrow">이 문서 목차</div>
-  <div class="linkgroup" id="fieldnav"></div>
 </div>
 <main>
   <section class="rhero"><div class="eyebrow" style="margin:0 0 var(--sp-1)">프로그래밍 언어</div><h1>Control and Continuations</h1></section>
@@ -1230,5 +1243,14 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
     const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
     d.appendChild(a); nav.appendChild(d);
   });
+  // 지금 읽는 절을 목차에 표시 — 화면 위쪽 1/3을 지난 마지막 h2
+  const hs = [...box.querySelectorAll('h2')], links = [...nav.querySelectorAll('a')];
+  if (!hs.length) { nav.closest('.doctoc').remove(); return; }
+  function spy() {
+    let k = 0; const y = hdrH + innerHeight / 3;
+    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
+    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
+  }
+  addEventListener('scroll', spy, {passive:true}); spy();
 })();
 </script></body></html>
