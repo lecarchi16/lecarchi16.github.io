@@ -10,8 +10,6 @@ source: ["08_FPGA.md 계보3", "Study/CS/Computer_Architecture/_Papers/maps/08_F
 
 # FPGA — 데이터센터·네트워크·HBM 실측
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 배치 방식은 결합할 수 있다
 
 server-attached FPGA는 PCIe 등으로 host에 연결해 호출·DMA를 주고받는다. network-attached FPGA는 network에서 요청을 받아 host 왕복을 줄일 수 있다. 한 FPGA가 두 경로를 동시에 가질 수 있으므로 상호 배타적인 제품 분류는 아니다. [FPGA 계보 3](/arch/papers/08_FPGA), [[11-03_FPGA]].

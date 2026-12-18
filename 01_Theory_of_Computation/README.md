@@ -1,7 +1,5 @@
 # 01. Theory of Computation — 공부방
 
-> 체인 허브 [[Roadmap_Theory_Foundations_Claude]]. 강의 보며 `notes/`에 자기 말 정리, `exercises/`에 직접 풀이. 증명·환원은 백지에 다시 쓸 때까지.
-
 ## 개요
 
 무엇이 계산 가능하고 무엇이 본질적으로 어려운가 — 오토마타→튜링기계→결정가능성→복잡도(P/NP). CS 전체의 뼈대: 여기서 소프트웨어(의미론·PL)와 하드웨어(자동자→회로)로 갈라진다.

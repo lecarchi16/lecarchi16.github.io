@@ -10,8 +10,6 @@ source: ["03_NPU.md 계보5", "Study/CS/Computer_Architecture/_Papers/maps/03_NP
 
 # AI 가속기 멀티테넌시
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 모델별 병목과 공유 자원
 
 AI 서비스에서는 요청 크기·모델·layer 형태가 달라 큰 가속기 하나를 항상 채우기 어렵다. 여러 모델을 함께 실행해 활용률을 높일 수 있지만 PE array·SRAM·NoC·DRAM 대역폭·모델 weight 공간을 함께 배정해야 한다. 동일 모델의 batching과 서로 다른 모델의 동시 실행도 다른 문제다. [NPU 계보 5](/arch/papers/03_NPU).

@@ -10,8 +10,6 @@ source: ["CA:AQA Appendix E (Embedded Systems)", "DDCA RISC-V edition Ch.9", "St
 
 # 임베디드 시스템
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 전용 기능과 자원 제약
 
 임베디드 시스템은 다른 기기 안에서 제어·측정·통신 같은 목적을 수행한다. MCU부터 고성능 자동차 SoC까지 범위가 넓으며, 임베디드가 곧 저성능이거나 모두 hard real-time인 것은 아니다. 성능 외에도 deadline·에너지·가격·수명·I/O 조건이 설계를 좌우한다. *CA:AQA 6e Appendix E* (PDF p.922)

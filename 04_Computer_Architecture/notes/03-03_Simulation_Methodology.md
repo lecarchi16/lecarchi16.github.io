@@ -10,8 +10,6 @@ source: ["01_CPU.md 계보4, 02_GPU.md 계보2", "Study/CS/Computer_Architecture
 
 # 성능 측정 · 시뮬레이션 방법론
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 무엇을 모사하고 무엇을 재는가
 
 기능 시뮬레이션은 명령의 의미·정답을, timing 모델은 자원 경쟁·지연·처리율을 모사한다. cycle-accurate라는 이름만으로 상용 CPU/GPU의 모든 내부 동작을 정확히 재현한다는 뜻은 아니다. 대상·검증 범위·오차를 함께 적어야 한다. [CPU 계보 4](/arch/papers/01_CPU), [gem5 원전](/arch/papers/doc/Reading_List_By_Domain#paper-4a79c94d0eaba32b).

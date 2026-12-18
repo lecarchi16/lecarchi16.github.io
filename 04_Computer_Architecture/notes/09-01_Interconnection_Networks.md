@@ -10,8 +10,6 @@ source: ["COD RISC-V 2e §6.9~6.10", "CA:AQA Appendix F (Interconnection Network
 
 # 인터커넥션 네트워크 — 토폴로지 · 라우팅
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 토폴로지에서 보는 비용
 
 토폴로지는 연결의 모양, 라우팅은 경로 선택, 흐름 제어는 다음 buffer로 언제 보낼지의 규칙이다. 같은 모양도 라우팅·buffer·중재 방식에 따라 성능이 달라진다. *CA:AQA 6e Appendix F* (PDF p.949)

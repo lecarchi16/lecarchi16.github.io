@@ -10,8 +10,6 @@ source: ["04_Memory.md 계보5", "Study/CS/Computer_Architecture/_Papers/maps/04
 
 # 영속 메모리(Persistent Memory)
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 바이트 접근과 장애 후 상태
 
 persistent memory는 load/store로 접근하는 비휘발성 저장 영역을 제공하는 프로그래밍 모델이다. 매체가 DRAM과 같은 지연·대역폭을 갖는다는 뜻은 아니다. 비휘발성 매체라도 CPU cache·controller buffer가 휘발성이면 store 직후 전원 장애에서 값이 유실될 수 있다. [Memory 계보 5](/arch/papers/04_Memory), [Memory Persistency](/arch/papers/doc/Reading_List_By_Domain#paper-dea0c351ae2c2ba1).

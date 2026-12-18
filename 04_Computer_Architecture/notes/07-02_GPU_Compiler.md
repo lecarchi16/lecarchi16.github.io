@@ -10,8 +10,6 @@ source: ["02_GPU.md 계보7", "https://docs.nvidia.com/cuda/cuda-programming-gui
 
 # GPU 컴파일러 · 코드생성
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## CUDA에서 실행 코드까지
 
 CUDA C/C++의 host 부분과 device 부분은 다른 도구 경로를 거친다. NVIDIA의 전형적 흐름은 device code→PTX→목표 SM용 cubin이며, cubin의 기계 명령 표현을 보통 SASS라 부른다. PTX는 가상 ISA이므로 PTX 명령 하나가 항상 기계 명령 하나가 되는 것은 아니다. [NVCC 공식 설명](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/nvcc.html).

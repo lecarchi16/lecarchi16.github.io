@@ -6,8 +6,6 @@ status: 초안
 
 # 08. Concurrency Verification
 
-> 초안(Claude). 소절 이름·개관·교재 정리까지만 옮겼고, 소절 본문은 직접 채운다.
-
 ## 08.1 병행 의미론
 
 interleaving·공유 상태·통신.

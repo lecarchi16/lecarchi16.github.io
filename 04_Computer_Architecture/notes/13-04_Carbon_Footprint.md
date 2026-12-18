@@ -10,8 +10,6 @@ source: ["15_Power_Thermal.md 계보3", "Study/CS/Computer_Architecture/_Papers/
 
 # 제조·운영 탄소
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 제조와 운영을 분리한다
 
 embodied carbon은 원재료·wafer 제조·package·운송·폐기 등 선택한 수명주기 경계에서 생기는 배출이다. operational carbon은 사용 중 전력 등에 따른 배출이다. 전력 W나 에너지 kWh와 달리 탄소 배출은 kgCO2e 같은 단위로 표현한다. [Power 계보 3](/arch/papers/15_Power_Thermal).

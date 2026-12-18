@@ -10,8 +10,6 @@ source: ["02_GPU.md 계보5", "https://docs.nvidia.com/gpudirect-storage/overvie
 
 # GPU × 저장장치 연동
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 데이터 경로와 제어 경로
 
 전통적 경로는 storage→host memory→GPU memory이며 host buffer와 추가 복사가 병목이 될 수 있다. GPUDirect Storage(GDS)는 지원 경로에서 DMA로 storage와 GPU memory 사이를 전송해 host bounce buffer를 줄인다. CPU가 요청·파일시스템·권한 관리를 전혀 수행하지 않는다는 뜻은 아니다. [GDS 공식 안내](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html), [GPU 계보 5](/arch/papers/02_GPU).

@@ -7,7 +7,7 @@ status: draft
 ---
 
 # DDR / LPDDR — Double Data Rate SDRAM · Low-Power DDR
-> 범용 시스템 메모리의 두 계열. DDR = 소켓형 DIMM 중심의 서버·PC 주메모리, LPDDR = 저전력·직결(soldered) 모바일 메모리 — 지금은 LPDDR이 AI 서버로 역류하는 중.
+범용 시스템 메모리의 두 계열. DDR = 소켓형 DIMM 중심의 서버·PC 주메모리, LPDDR = 저전력·직결(soldered) 모바일 메모리 — 지금은 LPDDR이 AI 서버로 역류하는 중.
 
 ## 무엇인가
 

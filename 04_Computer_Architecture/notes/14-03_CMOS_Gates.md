@@ -7,7 +7,7 @@ status: draft
 ---
 
 # CMOS 게이트 회로 — NAND/NOR가 실제로 어떤 회로인가
-> `14-02_MOSFET.md`의 스위치 두 개(NMOS+PMOS)를 어떻게 배선하면 인버터·NAND·NOR가 되는지, 그리고 RTL 코드 한 줄이 정확히 어떤 게이트로 바뀌는지.
+MOSFET 스위치 두 개(NMOS+PMOS)를 어떻게 배선하면 인버터·NAND·NOR가 되는지, 그리고 RTL 코드 한 줄이 정확히 어떤 게이트로 바뀌는지.
 
 ## CMOS 인버터 — 가장 작은 논리
 <figure>

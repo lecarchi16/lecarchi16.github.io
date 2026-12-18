@@ -10,8 +10,6 @@ source: ["16_DSA.md 계보3", "Study/CS/Computer_Architecture/_Papers/maps/16_DS
 
 # DSA — 암호·SAT·비전 전용기
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 전용화할 대상을 먼저 찾는다
 
 <figure>

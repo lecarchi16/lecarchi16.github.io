@@ -9,9 +9,6 @@ related: [기초_파이프라이닝, 00_CPU_마이크로아키텍처, 02_GPU_아
 
 # 병렬성의 세 형태 — ILP · TLP · DLP
 
-> AI 초안, 사람 검증 전. "기초" 그룹 — 뒤에 나오는 [[04-08_CPU_Microarchitecture_OoO]]·[[07-01_GPU_Architecture]]가 각각
-> 무엇을 "구현"하고 있는지를 미리 분류해두는 노트. 세 형태 각각의 수치·한계는 TODO로 남겨뒀다.
-
 ## 왜 이 분류가 필요한가
 "병렬성"이라는 말이 CPU 코어 안에서도, 코어 사이에서도, 데이터 레인 사이에서도 다 쓰여서 섞이기 쉽다.
 Hennessy & Patterson *Computer Architecture: A Quantitative Approach*는 이 세 형태를 각각 독립된 장으로

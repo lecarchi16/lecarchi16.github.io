@@ -10,8 +10,6 @@ source: ["COD RISC-V 2e §2.11, §6.2", "Study/CS/Computer_Architecture/_Books/C
 
 # 동기화 — 원자 연산(LR/SC · AMO)
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## load/store 사이에 생기는 경쟁
 
 공유 변수 `x=0`에서 두 스레드가 `load x; add 1; store x`를 실행하면 둘 다 0을 읽고 1을 저장할 수 있다. 각 load/store가 찢어지지 않아도 **읽기–수정–쓰기 전체**는 원자적이지 않다. 원자 연산은 경쟁하는 관찰자에게 그 갱신이 한 번에 일어난 것처럼 보이는 지점을 제공한다. *COD 2e §2.11* (PDF p.164)

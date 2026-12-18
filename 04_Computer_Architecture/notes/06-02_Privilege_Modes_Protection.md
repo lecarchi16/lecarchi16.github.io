@@ -12,8 +12,7 @@ legacy_cross_link_note: COSE222_컴퓨터구조(2026-2, 김영근) · DCSS301_�
 
 # 특권 모드 · 보호 (기초)
 
-> "기초" 그룹 6편 중 6편(마지막). AI 초안, 사람 검증 전. 겹치는 개념 4개 중 하나 — DCSS301에서 배우는
-> "User mode/Kernel mode"와 COSE321의 TrustZone "Secure/Normal world"가 같은 문제의 다른 해법이다.
+User mode/Kernel mode와 TrustZone의 Secure/Normal world는 같은 문제의 다른 해법이다.
 
 ## 왜 모드를 나누나
 유저 프로그램이 실수로(버그) 또는 의도적으로(악성코드) 시스템 전체를 망가뜨리는 걸 막으려면, 하드웨어

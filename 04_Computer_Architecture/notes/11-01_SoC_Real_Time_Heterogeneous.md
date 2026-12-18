@@ -10,8 +10,6 @@ source: ["09_SoC.md 계보3", "Study/CS/Computer_Architecture/_Papers/maps/09_So
 
 # SoC — 실시간 이종 아키텍처
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 연산량과 deadline을 함께 배치한다
 
 자동차·로봇 SoC는 CPU·GPU·DSP·NPU·ISP 등을 결합해 센서 입력부터 제어 출력까지 처리한다. [[14-07_CPU_vs_SoC]]의 통합 자체에 더해 deadline·jitter·공유 자원 간섭·격리 조건이 생긴다. 평균 TOPS가 높다고 최악 응답시간이 보장되지는 않는다. [SoC 계보 3](/arch/papers/09_SoC).

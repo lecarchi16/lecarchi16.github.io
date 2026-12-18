@@ -10,8 +10,6 @@ source: ["04_Memory.md 계보4", "Study/CS/Computer_Architecture/_Papers/pdfs/19
 
 # 메모리 프리페치 · 압축
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 프리페치는 지연을 앞당겨 겹치는 기법
 
 demand miss가 발생하기 전에 필요한 line을 가져오면 메모리 지연을 다른 실행과 겹칠 수 있다. cache hit 시간이 짧아지는 것과는 다르다. 너무 이르면 evict되고, 늦으면 miss 대기를 충분히 줄이지 못한다. [[05-01_Cache_Memory_Hierarchy]], [Memory 계보 4](/arch/papers/04_Memory).

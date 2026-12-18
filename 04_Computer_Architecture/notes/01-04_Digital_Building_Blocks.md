@@ -10,8 +10,6 @@ source: ["DDCA RISC-V edition Ch.5 (Digital Building Blocks)", "Study/CS/Compute
 
 # 디지털 빌딩 블록 — 가산기 · ALU · 메모리 어레이
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 가산기에서 ALU까지
 
 ripple-carry는 각 비트가 이전 carry를 기다린다. generate $g_i=a_ib_i$, propagate $p_i=a_i\oplus b_i$라 두면 $c_{i+1}=g_i+p_ic_i$다. carry-lookahead는 이를 전개해 carry를 앞서 계산하고, prefix adder는 그룹 연산을 트리로 구성한다. 단순 모델에서 깊이를 줄여도 배선·fanout·면적 비용이 늘 수 있다. *DDCA RISC-V Ch.5 강의자료*

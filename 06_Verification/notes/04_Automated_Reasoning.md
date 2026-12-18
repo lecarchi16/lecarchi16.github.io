@@ -6,8 +6,6 @@ status: 초안
 
 # 04. Automated Reasoning
 
-> 초안(Claude). 소절 이름·개관·교재 정리까지만 옮겼고, 소절 본문은 직접 채운다.
-
 ## 04.1 명제논리 판정
 
 CNF·SAT·DPLL·CDCL.

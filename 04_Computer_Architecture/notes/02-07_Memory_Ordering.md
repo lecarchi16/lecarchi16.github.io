@@ -10,8 +10,6 @@ source: ["14_ISA.md 계보2", "Study/CS/Computer_Architecture/_Papers/maps/14_IS
 
 # 메모리 순서 — ISA가 보장하는 것
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 일관성과 순서 계약
 
 cache coherence는 같은 주소의 쓰기들이 어떤 순서로 보이는지와 관련된다. memory consistency는 여러 주소의 load/store 사이에서 어떤 관찰 결과를 허용하는지 규정한다. coherent cache가 있어도 모든 접근이 프로그램 순서대로 보이는 것은 아니다. [[05-02_Cache_Coherence]]과 이 노트의 경계다. [ISA 계보 2](/arch/papers/14_ISA).

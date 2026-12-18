@@ -6,8 +6,6 @@ status: 초안
 
 # 07. Formal Specification and Refinement
 
-> 초안(Claude). 소절 이름·개관·교재 정리까지만 옮겼고, 소절 본문은 직접 채운다.
-
 ## 07.1 관계적 명세
 
 집합·관계·제약으로 구조를 기술한다.

@@ -10,8 +10,6 @@ source: ["10_HPC.md 계보1", "Study/CS/Computer_Architecture/_Papers/maps/10_HP
 
 # Roofline 모델 — 연산강도와 성능 상한
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 연산강도와 두 상한
 
 Roofline은 정해진 workload·정밀도·메모리 계층에서 가능한 처리율의 상한을 그린다. 연산강도 $I$는 수행 연산 수를 **관찰하는 계층 경계를 실제로 통과한 바이트 수**로 나눈 값이다. 배열의 논리 크기만 세면 cache 재사용·write allocation·spill을 놓칠 수 있다. [Roofline 원전](/arch/papers/doc/Reading_List_By_Domain#paper-e81617801b88276c), [HPC 계보 1](/arch/papers/10_HPC).

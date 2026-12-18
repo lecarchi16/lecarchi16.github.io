@@ -10,8 +10,6 @@ source: ["COD RISC-V 2e §2.12", "Study/CS/Computer_Architecture/_Books/Computer
 
 # 프로그램 변환 — 어셈블러 · 링커 · 로더
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 소스에서 프로세스까지
 
 `C/C++ → assembly → relocatable object → executable/shared object → process`는 논리적 단계다. 도구가 단계를 합치거나 LTO가 링크 시 최적화를 해도 각 단계의 책임은 남는다. *COD 2e §2.12* (PDF p.167)

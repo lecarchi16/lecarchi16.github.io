@@ -10,8 +10,6 @@ source: ["04_Memory.md 계보6", "Study/CS/Computer_Architecture/_Papers/maps/04
 
 # SSD 배치 · 파일 시스템
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 논리 블록과 실제 flash 위치
 
 host는 LBA 단위의 block device를 보지만 NAND는 page program·block erase 제약이 있다. FTL은 논리–물리 mapping·out-of-place update·garbage collection(GC)·wear leveling을 수행한다. 덮어쓴 데이터의 이전 page는 무효가 되고, GC는 block 안의 살아 있는 page를 옮긴 뒤 erase한다. [[05-10_NAND_Flash]], [Memory 계보 6](/arch/papers/04_Memory).

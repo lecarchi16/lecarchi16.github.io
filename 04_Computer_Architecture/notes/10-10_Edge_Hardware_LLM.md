@@ -10,8 +10,6 @@ source: ["11_Edge.md 계보2", "Study/CS/Computer_Architecture/_Papers/maps/11_E
 
 # 엣지 — 하드웨어 기판·LLM 시대 확장
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 실행 기반으로서의 엣지 하드웨어
 
 여기서 기판은 PCB 재료보다는 모델이 실행되는 CPU·GPU·DSP·NPU·메모리·runtime 기반을 뜻한다. 모바일 SoC는 같은 package/DRAM을 공유해도 연산 지원·layout·driver·전력 상태가 다르다. TOPS는 특정 정밀도·연산 조건의 peak이므로 응용 속도를 직접 뜻하지 않는다. [Edge 계보 2](/arch/papers/11_Edge).

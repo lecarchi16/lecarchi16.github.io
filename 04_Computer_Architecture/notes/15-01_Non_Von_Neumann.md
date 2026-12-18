@@ -10,8 +10,6 @@ source: ["12_Emerging.md 계보1", "Study/CS/Computer_Architecture/_Papers/maps/
 
 # 신흥 컴퓨팅 — 비폰노이만 구조
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 하나의 대안 구조가 아니라 여러 설계 축
 
 이 노트의 공통 문제는 메모리에서 값을 꺼내 연산하고 다시 쓰는 이동 비용과 순차 제어의 한계다. analog/digital은 값의 표현, electronic/photonic은 물리 매체, neuromorphic은 계산 모델과 조직에 가까운 축이다. 서로 배타적인 세 제품 분류가 아니며 아날로그 뉴로모픽·광학 선형 연산처럼 겹칠 수 있다. [Emerging 계보 1](/arch/papers/12_Emerging).

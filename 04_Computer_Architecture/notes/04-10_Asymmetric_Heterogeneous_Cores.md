@@ -10,8 +10,6 @@ source: ["Study/CS/Computer_Architecture/_Courses/ComputerArchitecture/ETH_Mutlu
 
 # 비대칭 이종 코어와 병목 가속 — ACS·BIS·UBA
 
-> AI 초안, 사람 검증 전.
-
 ## 큰그림: Amdahl 법칙이 막아놓은 두 겹의 벽
 
 Amdahl's Law는 Speedup = 1 / ((1−f) + f/N)로, f(병렬화 가능 비율)가 고정이면 코어 수 N을 아무리 늘려도 속도향상이 1/(1−f)에서 막힌다. 이게 **serial bottleneck**이다.

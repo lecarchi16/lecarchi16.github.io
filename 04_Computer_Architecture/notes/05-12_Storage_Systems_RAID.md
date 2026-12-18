@@ -10,8 +10,6 @@ source: ["COD RISC-V 2e §5.11", "CA:AQA Appendix D (Storage Systems)", "Study/C
 
 # 저장장치 — 스토리지 시스템 · RAID
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 매체와 시스템의 구분
 
 [[05-10_NAND_Flash]]는 셀·page program·block erase를 다룬다. 이 노트는 여러 장치를 묶었을 때 성능·고장·복구가 어떻게 바뀌는지를 다룬다. SSD의 FTL·쓰기 증폭은 [[05-13_SSD_File_Systems]]에서 이어진다. *COD 2e §5.11*

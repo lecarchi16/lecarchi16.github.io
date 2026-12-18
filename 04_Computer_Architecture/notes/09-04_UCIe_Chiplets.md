@@ -7,7 +7,7 @@ status: draft
 ---
 
 # UCIe — Universal Chiplet Interconnect Express
-> 패키지 안에서 다이(die)끼리 연결하는 개방형 다이-투-다이(D2D) 인터커넥트 표준. "패키지 안의 PCIe"를 지향한다.
+패키지 안에서 다이(die)끼리 연결하는 개방형 다이-투-다이(D2D) 인터커넥트 표준. "패키지 안의 PCIe"를 지향한다.
 
 ## 무엇인가
 

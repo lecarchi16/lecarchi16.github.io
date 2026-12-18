@@ -6,8 +6,6 @@ status: 초안
 
 # 02. Test Adequacy
 
-> 초안(Claude). 소절 이름·개관·교재 정리까지만 옮겼고, 소절 본문은 직접 채운다.
-
 ## 02.1 적합성 기준
 
 coverage criterion·충족 요구·infeasibility·subsumption.

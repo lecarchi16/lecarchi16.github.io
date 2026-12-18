@@ -8,8 +8,7 @@ related: [10_AI_LLM_서빙, 03_AI_트랜스포머, 03_AI_저정밀_수치포맷,
 ---
 
 # Looped·재귀 깊이 모델 서빙 — Looped Transformer Serving
-> 같은 층 묶음을 여러 번 되풀이 적용해 깊이를 얻는 모델(looped·recurrent-depth)을 서빙할 때, 토큰마다 순차 pass가 T번 필요해 decode와 KV 캐시 읽기가 병목이 된다. 자기추측 디코딩, 루프 간 KV 공유·압축이 주된 해법이다.
-> 🤖 자동 초안 (2026-11-30) — 다음 사람 검토 시 다듬을 것
+같은 층 묶음을 여러 번 되풀이 적용해 깊이를 얻는 모델(looped·recurrent-depth)을 서빙할 때, 토큰마다 순차 pass가 T번 필요해 decode와 KV 캐시 읽기가 병목이 된다. 자기추측 디코딩, 루프 간 KV 공유·압축이 주된 해법이다.
 
 ## 무엇인가
 

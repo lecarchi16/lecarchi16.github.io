@@ -10,8 +10,6 @@ source: ["CA:AQA Appendix H (Hardware and Software for VLIW and EPIC)", "Study/C
 
 # VLIW · EPIC — 컴파일러가 병렬성을 미리 정하는 설계
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 컴파일 시점에 정하는 ILP
 
 VLIW는 여러 연산을 넓은 명령어의 slot에 배치하고, 어떤 연산을 함께 issue할지 컴파일러가 미리 정하는 방식이다. 컴파일러는 데이터 의존성과 기능 유닛·지연 제약을 지켜야 한다. 독립 연산이 부족하면 slot이 비거나 NOP가 늘어난다. *CA:AQA 6e Appendix H* (PDF p.1103)

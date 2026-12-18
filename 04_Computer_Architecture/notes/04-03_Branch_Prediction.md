@@ -10,9 +10,6 @@ source: ["Mutlu DDCA S2026 L15B·L17 해설(Study/CS/Computer_Architecture/_Cour
 
 # 분기 예측 — 2비트 카운터, 2단계(gshare), 하이브리드, 실제 칩의 수치
 
-> AI 초안, 사람 검증 전. 개념은 Mutlu DDCA의 L15B와 L17 해설에서, 칩 수치는 AMD 최적화 가이드와 Hot Chips 슬라이드에서 가져왔다. 출처 쪽수는 각 항목에 적었다.
-> 이 노트는 HDL Labs의 Phase 3(분기 예측기를 RTL로 만들기)의 이론 배경이다. [[LAB08_cpu]]에서 만드는 CPU는 분기를 `pc + 4`로 가정하지 않고 `beq`를 그 자리에서 해결하므로, 파이프라인이 되면 이 문제가 생긴다.
-
 ## 왜 예측하는가
 
 - 파이프라인에서 분기 명령어가 fetch된 뒤 그 방향과 목표가 정해지기까지는 여러 cycle이 걸린다. 그동안 다음에 fetch할 주소를 모른다(control dependence).

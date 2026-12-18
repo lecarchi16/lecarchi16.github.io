@@ -6,8 +6,6 @@ status: 초안
 
 # 06. Deductive Verification
 
-> 초안(Claude). 소절 이름·개관·교재 정리까지만 옮겼고, 소절 본문은 직접 채운다.
-
 ## 06.1 Hoare 논리
 
 단언·triple·증명 규칙.

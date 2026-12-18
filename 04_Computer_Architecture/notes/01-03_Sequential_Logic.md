@@ -10,8 +10,6 @@ source: ["DDCA RISC-V edition Ch.3 (Sequential Logic Design)", "Study/CS/Compute
 
 # 순차 논리 회로 — Sequential Logic
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 래치·플립플롭·레지스터
 
 순차회로는 입력과 현재 상태에서 다음 상태·출력을 계산한다. 조합회로에 상태 저장을 더한 모델이다. D latch는 enable이 활성인 동안 D를 통과시키고, 비활성일 때 값을 유지한다. D flip-flop은 지정한 clock edge 주변의 값을 저장한다. 레지스터는 여러 비트를 함께 저장하는 묶음이다. *DDCA RISC-V Ch.3 강의자료*

@@ -13,9 +13,6 @@ legacy_status_note: draft-verified (antigravity가 RISC-V 트랩 CSR·벡터 테
 
 # 인터럽트 · 예외 (기초)
 
-> "기초" 그룹 6편 중 5편. AI 초안, 사람 검증 전. 겹치는 개념 4개 중 하나 — DCSS301 Lec01에서 직접 확인한
-> "OS is interrupt driven" 문장이 바로 이 메커니즘.
-
 ## 세 가지 이름, 한 가지 메커니즘
 CPU 정상 실행 흐름을 하드웨어가 강제로 끊고 고정된 핸들러로 점프시키는 것 — 원인에 따라 이름이 갈린다.
 | 이름 | 원인 | 예시 | 동기/비동기 |

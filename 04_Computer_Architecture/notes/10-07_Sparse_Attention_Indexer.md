@@ -8,8 +8,7 @@ related: [10_AI_LLM_서빙, PD_disaggregation_AI추론인프라_2026, 04_HBM, 05
 ---
 
 # 희소 어텐션 indexer 상태의 계층 배치 — Sparse-Attention Indexer Placement
-> 희소 어텐션(DeepSeek Sparse Attention 계열)은 토큰마다 indexer가 과거 전체를 점수화해 top-k만 attention에 넘긴다. KV만이 아니라 indexer 상태도 컨텍스트에 선형으로 커져, 어느 메모리 계층에 둘지가 서빙 병목이 됐다
-> 🤖 자동 초안 (2026-12-07) — 다음 사람 검토 시 다듬을 것
+희소 어텐션(DeepSeek Sparse Attention 계열)은 토큰마다 indexer가 과거 전체를 점수화해 top-k만 attention에 넘긴다. KV만이 아니라 indexer 상태도 컨텍스트에 선형으로 커져, 어느 메모리 계층에 둘지가 서빙 병목이 됐다
 
 ## 무엇인가
 

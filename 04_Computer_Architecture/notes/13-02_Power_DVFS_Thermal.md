@@ -10,8 +10,6 @@ source: ["15_Power_Thermal.md 계보2", "Study/CS/Computer_Architecture/_Papers/
 
 # 전력 한계 · DVFS · 열 제어
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## power wall과 dark silicon
 
 전압을 과거처럼 낮추지 못하는 상태에서 주파수·병렬 자원을 계속 늘리면 전력 밀도·전류·열 한계가 먼저 온다. 모든 transistor를 동시에 최대 속도로 사용할 수 없는 상황을 dark silicon 관점에서 본다. 면적이 늘어난 만큼 성능이 선형 증가하지 않는 이유다. [Power 계보 2](/arch/papers/15_Power_Thermal), [Dark Silicon 원전](/arch/papers/doc/Reading_List_By_Domain#paper-63068d8e6200dc17).

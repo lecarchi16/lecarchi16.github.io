@@ -10,8 +10,6 @@ source: ["02_GPU.md 계보6", "Study/CS/Computer_Architecture/_Papers/maps/02_GP
 
 # GPU 보안
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 먼저 위협 모델을 나눈다
 
 GPU 보안은 다른 tenant, 악성 kernel, 신뢰하지 않는 host OS/hypervisor, 물리 공격 중 무엇을 막는지에 따라 달라진다. 주소 접근 권한·잔류 데이터·자원 공유·데이터 전송·펌웨어까지 보호 경계를 정해야 한다. [[12-01_Hardware_Security]], [GPU 계보 6](/arch/papers/02_GPU).

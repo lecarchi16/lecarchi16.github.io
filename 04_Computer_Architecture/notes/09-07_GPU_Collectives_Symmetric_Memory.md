@@ -10,8 +10,6 @@ source: ["10_HPC.md 계보2", "Study/CS/Computer_Architecture/_Papers/maps/10_HP
 
 # HPC — GPU collective·대칭 메모리
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## collective가 만드는 통신
 
 all-reduce는 여러 rank의 배열을 연산으로 합쳐 결과를 모든 rank에 돌려준다. data-parallel 학습의 gradient 동기화가 대표적이다. reduce-scatter는 결과 shard를 나누고 all-gather는 각 shard를 모두 모은다. tensor/expert parallelism은 다른 collective·point-to-point 패턴을 만들 수 있다. [HPC 계보 2](/arch/papers/10_HPC).

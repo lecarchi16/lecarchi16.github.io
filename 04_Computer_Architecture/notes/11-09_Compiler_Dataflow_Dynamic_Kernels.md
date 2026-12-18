@@ -10,8 +10,6 @@ source: ["13_Compiler.md 계보3", "Study/CS/Computer_Architecture/_Papers/maps/
 
 # 컴파일러 — 데이터플로·동적 커널 추상화
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 그래프·커널·실행기를 나눈다
 
 그래프는 operator와 데이터 의존성, kernel은 장치에서 실행할 코드 단위, 실행기는 준비된 작업의 발행·완료·메모리 수명을 관리한다. 하나의 그래프가 여러 kernel이 될 수 있고, 여러 operator를 하나의 kernel로 fusion할 수도 있다. [[11-08_Compiler_Code_Generation]], [Compiler 계보 3](/arch/papers/13_Compiler).

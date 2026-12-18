@@ -10,8 +10,6 @@ source: ["COD RISC-V 2e §6.3", "Study/CS/Computer_Architecture/_Books/ComputerO
 
 # Flynn의 분류 — SISD · SIMD · MISD · MIMD
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 명령어 스트림 × 데이터 스트림
 
 Flynn 분류는 동시에 처리하는 **명령어 스트림 수와 데이터 스트림 수**를 구분한다. 한 명령어에 피연산자가 둘 있다고 데이터 스트림이 둘인 것은 아니다. *COD 2e §6.3*

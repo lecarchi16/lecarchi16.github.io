@@ -10,8 +10,6 @@ source: ["12_Emerging.md 계보2", "Study/CS/Computer_Architecture/_Papers/maps/
 
 # 신흥 컴퓨팅 — 양자 · AI-for-설계 공진화
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 양자 연산과 고전 제어의 결합
 
 qubit은 복소 amplitude로 상태를 표현하고 gate·측정으로 처리한다. 측정 결과는 확률적이며 “모든 후보를 동시에 계산했으니 모든 답을 한 번에 읽는다”는 모델이 아니다. 실제 응용에는 회로 준비·제어·반복 측정·고전 후처리가 필요하다. [Emerging 계보 2](/arch/papers/12_Emerging).

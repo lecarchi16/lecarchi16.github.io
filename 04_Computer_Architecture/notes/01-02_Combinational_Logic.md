@@ -10,8 +10,6 @@ source: ["DDCA RISC-V edition Ch.2 (Combinational Logic Design)", "Study/CS/Comp
 
 # 조합 논리 회로 — Combinational Logic
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 현재 입력으로 결정되는 출력
 
 조합회로는 저장된 과거 상태 없이 현재 입력의 논리함수를 계산한다. 실제 출력은 즉시 바뀌지 않고 게이트·배선 지연 후 안정된다. 피드백으로 상태를 저장하는 회로는 이 모델 밖이다. *DDCA RISC-V Ch.2 강의자료*

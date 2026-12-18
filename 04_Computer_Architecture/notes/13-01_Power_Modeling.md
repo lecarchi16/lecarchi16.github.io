@@ -10,8 +10,6 @@ source: ["15_Power_Thermal.md 계보1", "Study/CS/Computer_Architecture/_Papers/
 
 # 전력 모델 · 측정
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 전력·에너지의 단위
 
 전력은 W=J/s, 에너지는 J다. 같은 작업이라도 빠르게 끝내면 높은 평균 전력이 더 낮은 에너지로 이어질 수 있다. 평균 전력 $\overline P$와 구간 $T$에서 $E=\overline PT$, 시간에 따라 달라지면 $E=\int P(t)dt$다. [Power 계보 1](/arch/papers/15_Power_Thermal).

@@ -10,8 +10,6 @@ source: ["COD RISC-V 2e Ch.3", "Study/CS/Computer_Architecture/_Books/ComputerOr
 
 # 컴퓨터 산술 — 정수·부동소수점
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 고정폭 정수 연산
 
 $n$비트 unsigned 범위는 $0\ldots2^n-1$, 2의 보수 signed 범위는 $-2^{n-1}\ldots2^{n-1}-1$이다. 같은 가산기 결과를 signed/unsigned로 다르게 해석한다. 뺄셈은 $A-B=A+\overline B+1$로 구현한다. *COD 2e §3.2* (PDF p.261)

@@ -10,8 +10,6 @@ source: ["06_Datacenter.md 계보2", "Study/CS/Computer_Architecture/_Papers/map
 
 # 데이터센터 — 연산 오프로드
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## CPU에서 무엇을 옮기는가
 
 오프로드는 네트워크·저장·보안·데이터 처리의 일부를 NIC·DPU·FPGA·storage controller 등으로 옮기는 선택이다. CPU 사용률이 줄어드는 것과 서비스 전체 시간·에너지가 줄어드는 것은 다르다. 옮길 연산과 자료 이동·제어 비용을 함께 계산해야 한다. [Datacenter 계보 2](/arch/papers/06_Datacenter), [[11-05_Datacenter_Architecture]].

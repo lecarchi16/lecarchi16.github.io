@@ -10,8 +10,6 @@ source: ["02_GPU.md 계보4", "Study/CS/Computer_Architecture/_Papers/maps/02_GP
 
 # GPU 멀티테넌시
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 공유할 자원이 여러 종류다
 
 한 GPU를 여러 작업에 나누면 남는 연산 자원을 활용할 수 있다. 그러나 SM·register file·shared memory·L2·메모리 대역폭·copy engine·전력 예산은 서로 다른 자원이다. SM 개수만 나눠도 지연·보안·장애 격리가 모두 보장되는 것은 아니다. [[07-01_GPU_Architecture]], [GPU 계보 4](/arch/papers/02_GPU).

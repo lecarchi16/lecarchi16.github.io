@@ -10,8 +10,6 @@ source: ["11_Edge.md 계보1", "Study/CS/Computer_Architecture/_Papers/maps/11_E
 
 # 엣지 — 온디바이스 추론
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 서버와 다른 제한
 
 모바일·IoT에서는 SRAM/DRAM·flash·전력·열·응답시간·연결성을 함께 만족해야 한다. 모델 weight가 저장 공간에 들어가도 activation·작업 buffer·stack이 실행 메모리에 들어가지 않을 수 있다. 항상 network를 쓰지 않는 이점도 있지만, 전처리·센서·전송까지 포함해 판단한다. [Edge 계보 1](/arch/papers/11_Edge), [[08-02_AI_Accelerators]].

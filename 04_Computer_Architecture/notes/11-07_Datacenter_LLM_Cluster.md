@@ -10,8 +10,6 @@ source: ["06_Datacenter.md 계보3", "Study/CS/Computer_Architecture/_Papers/map
 
 # 데이터센터 — LLM 클러스터·신뢰성·에너지
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 동기 학습의 구조적 민감성
 
 대규모 학습은 data/tensor/pipeline/expert parallelism을 결합한다. 각 방식은 gradient·activation·parameter·expert token 등 다른 통신을 만든다. 동기 구간의 가장 느린 rank와 communicator 장애가 전체 step을 지연시킬 수 있다. [[10-05_LLM_Serving]]은 요청별 TTFT·token 지연이 중심이고, 이 노트는 학습 진행·복구·유효 처리량이 중심이다. [Datacenter 계보 3](/arch/papers/06_Datacenter).

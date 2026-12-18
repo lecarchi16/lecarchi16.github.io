@@ -10,8 +10,6 @@ source: ["03_NPU.md 계보3", "Study/CS/Computer_Architecture/_Papers/maps/03_NP
 
 # 가속기 희소성(Sparsity)
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## 0의 개수와 이용 가능한 규칙성
 
 희소성은 값이 0이거나 생략 가능한 구조를 이용하는 것이다. 비구조적 pruning은 임의 위치의 weight를 없애고, 구조적 pruning은 channel·block 등 묶음을 제거한다. N:M은 작은 그룹 안에서 nonzero 수를 제한하는 중간 방식이다. weight 희소성과 입력에 따라 바뀌는 activation 희소성도 구분한다. [NPU 계보 3](/arch/papers/03_NPU).

@@ -10,8 +10,6 @@ source: ["16_DSA.md 계보2", "Study/CS/Computer_Architecture/_Papers/maps/16_DS
 
 # DSA — 희소 행렬·그래프 전용기
 
-> AI 초안, 사람 검증 전. 개념 설명과 예시는 보강했으며, 추가 원문 대조·실측 항목은 마지막 TODO에 구분했다.
-
 ## dense MAC array만으로 풀기 어려운 이유
 
 dense GEMM은 규칙적인 tile·재사용을 활용한다. 희소 행렬과 그래프는 index에 따라 접근하고 행·vertex마다 작업량이 다르다. 유효 연산이 적어도 index 처리·load 지연·작업 불균형 때문에 느릴 수 있다. [[08-01_DSA]], [DSA 계보 2](/arch/papers/16_DSA).
