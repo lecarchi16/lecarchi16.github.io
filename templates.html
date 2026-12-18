@@ -34,110 +34,15 @@ var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
 function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
-<!--@@ arch @@-->
+<!--@@ doc @@-->
 
-<div class="cols archnote">
-  <div class="side">
-    <div class="eyebrow">돌아가기</div>
-    <div class="linkgroup"><div><a href="../index.html"><b>← 처음으로</b></a></div></div>
-    {{ sidebar(side) }}
-  </div>
-  <main>
-    <div id="notemd" class="mdbox"></div>
-  </main>
+<div class="cols{% if arch %} archnote{% endif %}">
+  <aside class="side">{{ sidebar(side) }}</aside>
+  <section class="rhero">{% if eyebrow %}<div class="eyebrow">{{eyebrow}}</div>{% endif %}<h1>{{title}}</h1></section>
+  <details class="doctoc" open><summary>이 문서 목차</summary><nav id="doctoc" aria-label="이 문서 목차"></nav></details>
+  <main><div id="notemd" class="mdbox"></div></main>
 </div>
-<script>
-
-renderMd('notemd', {{ md|tojson }});
-</script></body></html>
-<!--@@ field @@-->
-
-<div class="cols"><div class="side withtoc">
-  <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
-  {% if not notestem %}{# 노트 페이지는 아래 세부 분야·노트 목록이 그대로 유지되므로 돌아가기를 두지 않는다 #}
-  <div class="eyebrow">돌아가기</div>
-  <div class="linkgroup">
-    <div><a href="../index.html"><b>← 처음으로</b></a></div>
-  </div>
-  {% endif %}
-  
-  {{ sidebar(side) }}
-  
-</div>
-<main>
-  <section class="rhero">
-    <h1>{{cur.title}}</h1>
-  </section>
-  <div id="fieldmd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
-</main></div>
-<script>
-
-(function(){
-  const box = document.getElementById('fieldmd');
-  renderMdInto(box, {{ md|tojson }});
-  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
-  const nav = document.getElementById('fieldnav');
-  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
-  box.querySelectorAll('h2').forEach(function(h, i){
-    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
-    const d = document.createElement('div');
-    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
-    d.appendChild(a); nav.appendChild(d);
-  });
-  // 지금 읽는 절을 목차에 표시 — 화면 위쪽 1/3을 지난 마지막 h2
-  const hs = [...box.querySelectorAll('h2')], links = [...nav.querySelectorAll('a')];
-  if (!hs.length) { nav.closest('.doctoc').remove(); return; }
-  function spy() {
-    let k = 0; const y = hdrH + innerHeight / 3;
-    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
-    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
-  }
-  addEventListener('scroll', spy, {passive:true}); spy();
-})();
-</script></body></html>
-<!--@@ fnote @@-->
-
-<div class="cols"><div class="side withtoc">
-  <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
-  {% if not notestem %}{# 노트 페이지는 아래 세부 분야·노트 목록이 그대로 유지되므로 돌아가기를 두지 않는다 #}
-  <div class="eyebrow">돌아가기</div>
-  <div class="linkgroup">
-    <div><a href="../index.html"><b>← 처음으로</b></a></div>
-  </div>
-  {% endif %}
-  
-  {{ sidebar(side) }}
-  
-</div>
-<main>
-  <section class="rhero"><div class="eyebrow" style="margin:0 0 var(--sp-1)">{{cur.title}}</div><h1>{{note.title}}</h1></section>
-  <div id="notemd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
-</main></div>
-<script>
-
-(function(){
-  const box = document.getElementById('notemd');
-  renderMdInto(box, {{ md|tojson }});
-  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
-  const nav = document.getElementById('fieldnav');
-  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
-  box.querySelectorAll('h2').forEach(function(h, i){
-    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
-    const d = document.createElement('div');
-    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
-    d.appendChild(a); nav.appendChild(d);
-  });
-  // 지금 읽는 절을 목차에 표시 — 화면 위쪽 1/3을 지난 마지막 h2
-  const hs = [...box.querySelectorAll('h2')], links = [...nav.querySelectorAll('a')];
-  if (!hs.length) { nav.closest('.doctoc').remove(); return; }
-  function spy() {
-    let k = 0; const y = hdrH + innerHeight / 3;
-    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
-    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
-  }
-  addEventListener('scroll', spy, {passive:true}); spy();
-})();
-</script></body></html>
+<script>renderDoc({{ md|tojson }});</script></body></html>
 <!--@@ index @@-->
 
 <main class="home">

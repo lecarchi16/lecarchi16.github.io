@@ -13,8 +13,8 @@
      marked·mermaid와 같이 동기 로드해서 렌더 시점에 반드시 존재하게 한다. -->
 <script src="../static/vendor/katex/katex.min.js"></script>
 <script src="../static/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="../static/site.css?v=47229353">
-<script src="../static/site.js?v=f6465dad"></script>
+<link rel="stylesheet" href="../static/site.css?v=44ffdc0e">
+<script src="../static/site.js?v=6f10a4c9"></script>
 </head><body><div class="wrap">
 <header>
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
@@ -41,39 +41,10 @@ var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
 function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
-<div class="cols"><div class="side withtoc">
-  <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
-  
-  
-  <nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Computer Graphics</div><nav class="weeks"><a href="00_Rendering_Pipeline_Overview.html">00. 렌더링 파이프라인 큰 그림</a><a href="01_Shaders_And_Graphics_APIs.html">01. Shader와 그래픽스 API</a><a href="02_Modeling.html">02. 모델링</a><a href="03_Space_And_Transformations.html">03. 공간과 변환</a><a href="04_Rotation_Representations.html">04. 회전 표현</a><a href="05_Input_Assembly.html">05. Input Assembler</a><a href="06-0_Vertex_Shader.html">06. Vertex Shader</a><a href="06-1_Vertex_Processing.html">06-1. Vertex Processing</a><a href="06-2_Projection.html">06-2. Projection</a><a href="07_Tessellation.html">07. Tessellation</a><a href="08_Geometry_Shader.html">08. Geometry Shader와 Stream Output/Transform Feedback 분기</a><a href="09_Rasterization.html">09. Rasterizer</a><a href="10-0_Pixel_Shader.html">10. Pixel Shader</a><a href="10-1_Texturing.html">10-1. Texture</a><a href="10-2_Lighting.html">10-2. Lighting</a><a href="11_Output_Merging.html">11. Output Merger</a><a href="12-0_Outside_The_Pipeline.html">12. 파이프라인 밖</a><a href="12-1_Character_Animation.html">12-1. 캐릭터 애니메이션</a><a href="12-2_Global_Illumination.html">12-2. 전역 조명</a><a href="13_Mesh_Shader.html">13. Mesh Shader</a><a href="14_Shadows.html">14. 그림자</a><a href="15_Physically_Based_Shading.html">15. 물리 기반 셰이딩</a><a href="16_Volume_Rendering.html">16. 볼륨 렌더링</a><a href="17_Real_Time_Ray_Tracing.html">17. 실시간 레이트레이싱</a><a href="18_Curves_And_Surfaces.html">18. 곡선과 곡면</a><a href="19_Point_And_Gaussian_Rendering.html">19. 점·Gaussian 기반 렌더링</a><a href="20_Neural_Scene_Representations.html">20. 신경 장면 표현</a><a href="21_Sampling_And_Antialiasing.html">21. 샘플링과 안티앨리어싱</a><a href="22_Perception_And_Color.html">22. 지각과 색</a><a href="23_Screen_Space_Effects.html">23. 화면 공간 효과</a><a href="24_Non_Photorealistic_Rendering.html">24. 비사실적 렌더링</a><a href="25_Differentiable_Rendering.html">25. 미분 가능 렌더링</a><a href="26_Generative_3D.html">26. 생성형 3D와 학습 기반 그래픽스</a><a href="27_Performance_And_Acceleration.html">27. 성능과 가속</a><a href="28_2D_Graphics.html">28. 2D 그래픽스</a><a href="29_Scene_Graphs.html">29. 장면 그래프</a><a href="30_Physics_Based_Simulation.html" class="now">30. 물리 기반 시뮬레이션</a><a href="31_Text_Rendering.html">31. 텍스트 렌더링</a><a href="32_Visualization.html">32. 시각화</a></nav>
-  
+<div class="cols">
+  <aside class="side"><nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Computer Graphics</div><nav class="weeks"><a href="00_Rendering_Pipeline_Overview.html">00. 렌더링 파이프라인 큰 그림</a><a href="01_Shaders_And_Graphics_APIs.html">01. Shader와 그래픽스 API</a><a href="02_Modeling.html">02. 모델링</a><a href="03_Space_And_Transformations.html">03. 공간과 변환</a><a href="04_Rotation_Representations.html">04. 회전 표현</a><a href="05_Input_Assembly.html">05. Input Assembler</a><a href="06-0_Vertex_Shader.html">06. Vertex Shader</a><a href="06-1_Vertex_Processing.html">06-1. Vertex Processing</a><a href="06-2_Projection.html">06-2. Projection</a><a href="07_Tessellation.html">07. Tessellation</a><a href="08_Geometry_Shader.html">08. Geometry Shader와 Stream Output/Transform Feedback 분기</a><a href="09_Rasterization.html">09. Rasterizer</a><a href="10-0_Pixel_Shader.html">10. Pixel Shader</a><a href="10-1_Texturing.html">10-1. Texture</a><a href="10-2_Lighting.html">10-2. Lighting</a><a href="11_Output_Merging.html">11. Output Merger</a><a href="12-0_Outside_The_Pipeline.html">12. 파이프라인 밖</a><a href="12-1_Character_Animation.html">12-1. 캐릭터 애니메이션</a><a href="12-2_Global_Illumination.html">12-2. 전역 조명</a><a href="13_Mesh_Shader.html">13. Mesh Shader</a><a href="14_Shadows.html">14. 그림자</a><a href="15_Physically_Based_Shading.html">15. 물리 기반 셰이딩</a><a href="16_Volume_Rendering.html">16. 볼륨 렌더링</a><a href="17_Real_Time_Ray_Tracing.html">17. 실시간 레이트레이싱</a><a href="18_Curves_And_Surfaces.html">18. 곡선과 곡면</a><a href="19_Point_And_Gaussian_Rendering.html">19. 점·Gaussian 기반 렌더링</a><a href="20_Neural_Scene_Representations.html">20. 신경 장면 표현</a><a href="21_Sampling_And_Antialiasing.html">21. 샘플링과 안티앨리어싱</a><a href="22_Perception_And_Color.html">22. 지각과 색</a><a href="23_Screen_Space_Effects.html">23. 화면 공간 효과</a><a href="24_Non_Photorealistic_Rendering.html">24. 비사실적 렌더링</a><a href="25_Differentiable_Rendering.html">25. 미분 가능 렌더링</a><a href="26_Generative_3D.html">26. 생성형 3D와 학습 기반 그래픽스</a><a href="27_Performance_And_Acceleration.html">27. 성능과 가속</a><a href="28_2D_Graphics.html">28. 2D 그래픽스</a><a href="29_Scene_Graphs.html">29. 장면 그래프</a><a href="30_Physics_Based_Simulation.html" class="now">30. 물리 기반 시뮬레이션</a><a href="31_Text_Rendering.html">31. 텍스트 렌더링</a><a href="32_Visualization.html">32. 시각화</a></nav></aside>
+  <section class="rhero"><div class="eyebrow">Computer Graphics</div><h1>물리 기반 시뮬레이션</h1></section>
+  <details class="doctoc" open><summary>이 문서 목차</summary><nav id="doctoc" aria-label="이 문서 목차"></nav></details>
+  <main><div id="notemd" class="mdbox"></div></main>
 </div>
-<main>
-  <section class="rhero"><div class="eyebrow" style="margin:0 0 var(--sp-1)">그래픽스</div><h1>물리 기반 시뮬레이션</h1></section>
-  <div id="notemd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
-</main></div>
-<script>
-
-(function(){
-  const box = document.getElementById('notemd');
-  renderMdInto(box, "\n# 30. \ubb3c\ub9ac \uae30\ubc18 \uc2dc\ubbac\ub808\uc774\uc158 (Physics-Based Simulation)\n\n## \uac1c\uc694\n\n\uac15\uccb4\u00b7\uc720\uccb4\u00b7\ucda9\ub3cc \uac19\uc740 \ubb3c\ub9ac \ud604\uc0c1\uc744 \uacc4\uc0b0\ud574 \uc6c0\uc9c1\uc784\uc744 \ub9cc\ub4e0\ub2e4.\n\n## \uad00\ub828 \ub2e8\uc6d0\n\n- [\uce90\ub9ad\ud130 \uc560\ub2c8\uba54\uc774\uc158](12-1_Character_Animation.html)\n- [\uc0dd\uc131\ud615 3D\uc640 \ud559\uc2b5 \uae30\ubc18 \uadf8\ub798\ud53d\uc2a4](26_Generative_3D.html)\n\n## \uac15\uc758 \uc790\ub8cc\n\n- DATA401 Lec01(\ubb3c\ub9ac \uc2dc\ubbac\ub808\uc774\uc158 \uc608\uace0) \u2014 `KU/Coursework/2026_Fall/DATA401_\ub370\uc774\ud130\uc2dc\uac01\ud654/02_Seminars/\uc815\ub9ac\ubcf8/01_Introduction.md`\n");
-  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
-  const nav = document.getElementById('fieldnav');
-  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
-  box.querySelectorAll('h2').forEach(function(h, i){
-    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
-    const d = document.createElement('div');
-    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
-    d.appendChild(a); nav.appendChild(d);
-  });
-  // 지금 읽는 절을 목차에 표시 — 화면 위쪽 1/3을 지난 마지막 h2
-  const hs = [...box.querySelectorAll('h2')], links = [...nav.querySelectorAll('a')];
-  if (!hs.length) { nav.closest('.doctoc').remove(); return; }
-  function spy() {
-    let k = 0; const y = hdrH + innerHeight / 3;
-    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
-    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
-  }
-  addEventListener('scroll', spy, {passive:true}); spy();
-})();
-</script></body></html>
+<script>renderDoc("\n# 30. \ubb3c\ub9ac \uae30\ubc18 \uc2dc\ubbac\ub808\uc774\uc158 (Physics-Based Simulation)\n\n## \uac1c\uc694\n\n\uac15\uccb4\u00b7\uc720\uccb4\u00b7\ucda9\ub3cc \uac19\uc740 \ubb3c\ub9ac \ud604\uc0c1\uc744 \uacc4\uc0b0\ud574 \uc6c0\uc9c1\uc784\uc744 \ub9cc\ub4e0\ub2e4.\n\n## \uad00\ub828 \ub2e8\uc6d0\n\n- [\uce90\ub9ad\ud130 \uc560\ub2c8\uba54\uc774\uc158](12-1_Character_Animation.html)\n- [\uc0dd\uc131\ud615 3D\uc640 \ud559\uc2b5 \uae30\ubc18 \uadf8\ub798\ud53d\uc2a4](26_Generative_3D.html)\n\n## \uac15\uc758 \uc790\ub8cc\n\n- DATA401 Lec01(\ubb3c\ub9ac \uc2dc\ubbac\ub808\uc774\uc158 \uc608\uace0) \u2014 `KU/Coursework/2026_Fall/DATA401_\ub370\uc774\ud130\uc2dc\uac01\ud654/02_Seminars/\uc815\ub9ac\ubcf8/01_Introduction.md`\n");</script></body></html>

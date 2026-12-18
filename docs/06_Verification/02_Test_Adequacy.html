@@ -13,8 +13,8 @@
      marked·mermaid와 같이 동기 로드해서 렌더 시점에 반드시 존재하게 한다. -->
 <script src="../static/vendor/katex/katex.min.js"></script>
 <script src="../static/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="../static/site.css?v=47229353">
-<script src="../static/site.js?v=f6465dad"></script>
+<link rel="stylesheet" href="../static/site.css?v=44ffdc0e">
+<script src="../static/site.js?v=6f10a4c9"></script>
 </head><body><div class="wrap">
 <header>
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
@@ -41,39 +41,10 @@ var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
 function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
-<div class="cols"><div class="side withtoc">
-  <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
-  
-  
-  <nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Verification</div><nav class="weeks"><a href="00_Common_Foundations.html">00. Common Foundations</a><a href="01_Testing_Theory.html">01. Testing Theory</a><a href="02_Test_Adequacy.html" class="now">02. Test Adequacy</a><a href="03_Program_Analysis.html">03. Program Analysis</a><a href="04_Automated_Reasoning.html">04. Automated Reasoning</a><a href="05_Model_Checking.html">05. Model Checking</a><a href="06_Deductive_Verification.html">06. Deductive Verification</a><a href="07_Formal_Specification_and_Refinement.html">07. Formal Specification and Refinement</a><a href="08_Concurrency_Verification.html">08. Concurrency Verification</a></nav>
-  
+<div class="cols">
+  <aside class="side"><nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Verification</div><nav class="weeks"><a href="00_Common_Foundations.html">00. Common Foundations</a><a href="01_Testing_Theory.html">01. Testing Theory</a><a href="02_Test_Adequacy.html" class="now">02. Test Adequacy</a><a href="03_Program_Analysis.html">03. Program Analysis</a><a href="04_Automated_Reasoning.html">04. Automated Reasoning</a><a href="05_Model_Checking.html">05. Model Checking</a><a href="06_Deductive_Verification.html">06. Deductive Verification</a><a href="07_Formal_Specification_and_Refinement.html">07. Formal Specification and Refinement</a><a href="08_Concurrency_Verification.html">08. Concurrency Verification</a></nav></aside>
+  <section class="rhero"><div class="eyebrow">Verification</div><h1>Test Adequacy</h1></section>
+  <details class="doctoc" open><summary>이 문서 목차</summary><nav id="doctoc" aria-label="이 문서 목차"></nav></details>
+  <main><div id="notemd" class="mdbox"></div></main>
 </div>
-<main>
-  <section class="rhero"><div class="eyebrow" style="margin:0 0 var(--sp-1)">검증</div><h1>Test Adequacy</h1></section>
-  <div id="notemd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
-</main></div>
-<script>
-
-(function(){
-  const box = document.getElementById('notemd');
-  renderMdInto(box, "\n# 02. Test Adequacy\n\n## 02.1 \uc801\ud569\uc131 \uae30\uc900\n\ncoverage criterion\u00b7\ucda9\uc871 \uc694\uad6c\u00b7infeasibility\u00b7subsumption.\n\n## 02.2 \uad6c\uc870 \ucee4\ubc84\ub9ac\uc9c0\n\n\uad6c\ubb38\u00b7\ubd84\uae30\u00b7\uadf8\ub798\ud504\u00b7\uacbd\ub85c \uae30\uc900.\n\n## 02.3 \uc790\ub8cc \ud750\ub984 \ucee4\ubc84\ub9ac\uc9c0\n\n\uc815\uc758\u00b7\uc0ac\uc6a9 \uad00\uacc4\uc640 \uacbd\ub85c \uc120\uc815.\n\n## 02.4 \ub17c\ub9ac \ucee4\ubc84\ub9ac\uc9c0\n\npredicate\u00b7clause\u00b7active clause\u00b7MC/DC.\n\n## 02.5 \ubb38\ubc95\u00b7\uacb0\ud568 \uae30\ubc18 \uae30\uc900\n\n\ubb38\ubc95 \uae30\ubc18 \uac80\uc0ac\u00b7mutation testing.\n\n## 02.6 \ub3d9\ub4f1\uc131\uacfc \ud0d0\uc9c0\ub825\n\n\ub3d9\ub4f1 mutant\u00b7\uae30\uc900\uc758 \ube44\uad50\u00b7\ud310\uc815 \uae30\uc900\uc758 \uc5ed\ud560.\n\n## \uadfc\uac70 \uc790\ub8cc\n\n- COSE419 \uc548\uac00\ube48: Lec4 \uc801\ud569\uc131, Lec9\u201310 \ud654\uc774\ud2b8\ubc15\uc2a4(\uad6c\uc870\u00b7\uadf8\ub798\ud504 \ucee4\ubc84\ub9ac\uc9c0)\n");
-  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
-  const nav = document.getElementById('fieldnav');
-  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
-  box.querySelectorAll('h2').forEach(function(h, i){
-    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
-    const d = document.createElement('div');
-    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
-    d.appendChild(a); nav.appendChild(d);
-  });
-  // 지금 읽는 절을 목차에 표시 — 화면 위쪽 1/3을 지난 마지막 h2
-  const hs = [...box.querySelectorAll('h2')], links = [...nav.querySelectorAll('a')];
-  if (!hs.length) { nav.closest('.doctoc').remove(); return; }
-  function spy() {
-    let k = 0; const y = hdrH + innerHeight / 3;
-    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
-    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
-  }
-  addEventListener('scroll', spy, {passive:true}); spy();
-})();
-</script></body></html>
+<script>renderDoc("\n# 02. Test Adequacy\n\n## 02.1 \uc801\ud569\uc131 \uae30\uc900\n\ncoverage criterion\u00b7\ucda9\uc871 \uc694\uad6c\u00b7infeasibility\u00b7subsumption.\n\n## 02.2 \uad6c\uc870 \ucee4\ubc84\ub9ac\uc9c0\n\n\uad6c\ubb38\u00b7\ubd84\uae30\u00b7\uadf8\ub798\ud504\u00b7\uacbd\ub85c \uae30\uc900.\n\n## 02.3 \uc790\ub8cc \ud750\ub984 \ucee4\ubc84\ub9ac\uc9c0\n\n\uc815\uc758\u00b7\uc0ac\uc6a9 \uad00\uacc4\uc640 \uacbd\ub85c \uc120\uc815.\n\n## 02.4 \ub17c\ub9ac \ucee4\ubc84\ub9ac\uc9c0\n\npredicate\u00b7clause\u00b7active clause\u00b7MC/DC.\n\n## 02.5 \ubb38\ubc95\u00b7\uacb0\ud568 \uae30\ubc18 \uae30\uc900\n\n\ubb38\ubc95 \uae30\ubc18 \uac80\uc0ac\u00b7mutation testing.\n\n## 02.6 \ub3d9\ub4f1\uc131\uacfc \ud0d0\uc9c0\ub825\n\n\ub3d9\ub4f1 mutant\u00b7\uae30\uc900\uc758 \ube44\uad50\u00b7\ud310\uc815 \uae30\uc900\uc758 \uc5ed\ud560.\n\n## \uadfc\uac70 \uc790\ub8cc\n\n- COSE419 \uc548\uac00\ube48: Lec4 \uc801\ud569\uc131, Lec9\u201310 \ud654\uc774\ud2b8\ubc15\uc2a4(\uad6c\uc870\u00b7\uadf8\ub798\ud504 \ucee4\ubc84\ub9ac\uc9c0)\n");</script></body></html>

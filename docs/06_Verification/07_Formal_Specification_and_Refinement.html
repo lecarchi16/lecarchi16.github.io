@@ -13,8 +13,8 @@
      marked·mermaid와 같이 동기 로드해서 렌더 시점에 반드시 존재하게 한다. -->
 <script src="../static/vendor/katex/katex.min.js"></script>
 <script src="../static/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="../static/site.css?v=47229353">
-<script src="../static/site.js?v=f6465dad"></script>
+<link rel="stylesheet" href="../static/site.css?v=44ffdc0e">
+<script src="../static/site.js?v=6f10a4c9"></script>
 </head><body><div class="wrap">
 <header>
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
@@ -41,39 +41,10 @@ var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
 function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
-<div class="cols"><div class="side withtoc">
-  <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
-  
-  
-  <nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Verification</div><nav class="weeks"><a href="00_Common_Foundations.html">00. Common Foundations</a><a href="01_Testing_Theory.html">01. Testing Theory</a><a href="02_Test_Adequacy.html">02. Test Adequacy</a><a href="03_Program_Analysis.html">03. Program Analysis</a><a href="04_Automated_Reasoning.html">04. Automated Reasoning</a><a href="05_Model_Checking.html">05. Model Checking</a><a href="06_Deductive_Verification.html">06. Deductive Verification</a><a href="07_Formal_Specification_and_Refinement.html" class="now">07. Formal Specification and Refinement</a><a href="08_Concurrency_Verification.html">08. Concurrency Verification</a></nav>
-  
+<div class="cols">
+  <aside class="side"><nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Verification</div><nav class="weeks"><a href="00_Common_Foundations.html">00. Common Foundations</a><a href="01_Testing_Theory.html">01. Testing Theory</a><a href="02_Test_Adequacy.html">02. Test Adequacy</a><a href="03_Program_Analysis.html">03. Program Analysis</a><a href="04_Automated_Reasoning.html">04. Automated Reasoning</a><a href="05_Model_Checking.html">05. Model Checking</a><a href="06_Deductive_Verification.html">06. Deductive Verification</a><a href="07_Formal_Specification_and_Refinement.html" class="now">07. Formal Specification and Refinement</a><a href="08_Concurrency_Verification.html">08. Concurrency Verification</a></nav></aside>
+  <section class="rhero"><div class="eyebrow">Verification</div><h1>Formal Specification and Refinement</h1></section>
+  <details class="doctoc" open><summary>이 문서 목차</summary><nav id="doctoc" aria-label="이 문서 목차"></nav></details>
+  <main><div id="notemd" class="mdbox"></div></main>
 </div>
-<main>
-  <section class="rhero"><div class="eyebrow" style="margin:0 0 var(--sp-1)">검증</div><h1>Formal Specification and Refinement</h1></section>
-  <div id="notemd" class="mdbox mchunk" style="margin-top:var(--sp-4)"></div>
-</main></div>
-<script>
-
-(function(){
-  const box = document.getElementById('notemd');
-  renderMdInto(box, "\n# 07. Formal Specification and Refinement\n\n## 07.1 \uad00\uacc4\uc801 \uba85\uc138\n\n\uc9d1\ud569\u00b7\uad00\uacc4\u00b7\uc81c\uc57d\uc73c\ub85c \uad6c\uc870\ub97c \uae30\uc220\ud55c\ub2e4.\n\n## 07.2 \ud589\ub3d9 \uba85\uc138\n\n\uc0c1\ud0dc\u00b7\ud589\ub3d9\u00b7\uc2dc\uac04\uc801 \uc131\uc9c8.\n\n## 07.3 \uc815\uc81c\n\n\ucd94\uc0c1 \uba85\uc138\uc640 \uad6c\uccb4 \uc2dc\uc2a4\ud15c\uc758 \uc5f0\uacb0.\n\n## 07.4 \ub300\uc751 \uad00\uacc4\n\nsimulation\u00b7\ud589\ub3d9 \ud3ec\ud568\u00b7\uc758\ubbf8 \ubcf4\uc874.\n\n## 07.5 \uba85\uc138 \uccb4\uacc4\uc758 \ube44\uad50\n\nTLA+\u00b7\uad00\uacc4 \ub17c\ub9ac\u00b7\ud504\ub85c\uadf8\ub7a8 \ub17c\ub9ac.\n\n## \uad50\uc7ac\uc640 \uc77d\uc744 \uc7a5\n\n\uc774 \ubd80\ubd84\uc740 \uacf5\ud1b5 \uc785\ubb38 \uc774\ud6c4 \uc120\ud0dd\ud558\ub294 \ud655\uc7a5\uc774\ub2e4. \uc11c\ub85c \ub2e4\ub978 \uba85\uc138 \uccb4\uacc4\uc640 \ud589\ub3d9 \ub3d9\ub4f1\uc131\uc758 \uac1c\ub150\uc744 \ube44\uad50\ud55c\ub2e4.\n\n- **Leslie Lamport, Specifying Systems:** \uc0c1\ud0dc\uc640 \ud589\ub3d9, \ubd88\ubcc0\uc2dd, \uc2dc\uac04\uc801 \uc131\uc9c8, \uacf5\uc815\uc131, refinement. [\uc800\uc790 \uacf5\uac1c \uad50\uc7ac](https://lamport.azurewebsites.net/tla/book.html)\n- **Daniel Jackson, Software Abstractions:** \uc9d1\ud569\u00b7\uad00\uacc4\u00b7\ub17c\ub9ac\ub85c \uad6c\uc870\ub97c \uba85\uc138\ud558\uace0 \ubd84\uc11d\ud558\ub294 \uad00\uc810. [\uc800\uc790 \uad50\uc7ac \uc548\ub0b4](https://alloytools.org/book.html)\n- **Robin Milner, Communicating and Mobile Systems: the \u03c0-calculus:** \ub3d9\uc2dc \ud504\ub85c\uc138\uc2a4, \ud1b5\uc2e0, \uc774\ub3d9\uc131\uacfc \ud589\ub3d9 \ub3d9\ub4f1\uc131. \n\n\uc815\uc81c\u00b7\uc2dc\ubbac\ub808\uc774\uc158\u00b7bisimulation\uc740 \ucd94\uc0c1 \uba85\uc138\uc640 \uad6c\uccb4 \uc2dc\uc2a4\ud15c \ub610\ub294 \ub450 \uc2dc\uc2a4\ud15c\uc758 \ud589\ub3d9\uc744 \uc5f0\uacb0\ud558\ub294 \uc774\ub860\uc73c\ub85c \uc774\uc5b4\uc9c4\ub2e4. \uc774 \ubd84\uc57c\uc758 \uae30\ucd08\ub294 \ub17c\ub9ac\u00b7\uc758\ubbf8\ub860\u00b7\uc804\uc774 \uc2dc\uc2a4\ud15c\uc774\ub2e4.\n\n## \uacf5\ubd80 \ubc29\ubc95\n\n**TLA+ \ub610\ub294 Alloy** (\uba85\uc138) \u2014 \ubd84\uc0b0/\ub3d9\uc2dc \uc2dc\uc2a4\ud15c(TLA+) \ub610\ub294 \uad6c\uc870/\ub370\uc774\ud130(Alloy)\ub97c \uba85\uc138\ud558\uace0 \ub0b4\uc7a5 \uac80\uc0ac\uae30\ub85c \ub3cc\ub9b0\ub2e4. G\uac00 E\u00b7F\uc758 \uc785\ub825\uc784\uc744 \uc2e4\uc2b5\uc73c\ub85c \ud655\uc778.\n\n## \uadfc\uac70 \uc790\ub8cc\n\n- \uad50\uc7ac: Specifying Systems, Software Abstractions\n- \uad00\ub828: \ucef4\ud30c\uc77c\ub7ec \uc815\ud655\uc131(\uc758\ubbf8 \ubcf4\uc874 \uc99d\uba85)\uc740 [Compilers](../03_Compilers/index.html)\uc5d0, semantic equivalence \uc99d\uba85\uc740 [Programming Languages](../02_Programming_Languages/index.html)\uc5d0 \uc788\uace0, \uadf8\ucabd\uc5d0\uc11c\ub3c4 \uc774 \ub2e8\uc6d0\uc73c\ub85c \ub9c1\ud06c\ud55c\ub2e4.\n");
-  const h1 = box.querySelector('h1'); if (h1) h1.remove();  // 페이지 제목과 중복
-  const nav = document.getElementById('fieldnav');
-  const hdrH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 48;
-  box.querySelectorAll('h2').forEach(function(h, i){
-    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH + 12) + 'px';
-    const d = document.createElement('div');
-    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
-    d.appendChild(a); nav.appendChild(d);
-  });
-  // 지금 읽는 절을 목차에 표시 — 화면 위쪽 1/3을 지난 마지막 h2
-  const hs = [...box.querySelectorAll('h2')], links = [...nav.querySelectorAll('a')];
-  if (!hs.length) { nav.closest('.doctoc').remove(); return; }
-  function spy() {
-    let k = 0; const y = hdrH + innerHeight / 3;
-    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
-    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
-  }
-  addEventListener('scroll', spy, {passive:true}); spy();
-})();
-</script></body></html>
+<script>renderDoc("\n# 07. Formal Specification and Refinement\n\n## 07.1 \uad00\uacc4\uc801 \uba85\uc138\n\n\uc9d1\ud569\u00b7\uad00\uacc4\u00b7\uc81c\uc57d\uc73c\ub85c \uad6c\uc870\ub97c \uae30\uc220\ud55c\ub2e4.\n\n## 07.2 \ud589\ub3d9 \uba85\uc138\n\n\uc0c1\ud0dc\u00b7\ud589\ub3d9\u00b7\uc2dc\uac04\uc801 \uc131\uc9c8.\n\n## 07.3 \uc815\uc81c\n\n\ucd94\uc0c1 \uba85\uc138\uc640 \uad6c\uccb4 \uc2dc\uc2a4\ud15c\uc758 \uc5f0\uacb0.\n\n## 07.4 \ub300\uc751 \uad00\uacc4\n\nsimulation\u00b7\ud589\ub3d9 \ud3ec\ud568\u00b7\uc758\ubbf8 \ubcf4\uc874.\n\n## 07.5 \uba85\uc138 \uccb4\uacc4\uc758 \ube44\uad50\n\nTLA+\u00b7\uad00\uacc4 \ub17c\ub9ac\u00b7\ud504\ub85c\uadf8\ub7a8 \ub17c\ub9ac.\n\n## \uad50\uc7ac\uc640 \uc77d\uc744 \uc7a5\n\n\uc774 \ubd80\ubd84\uc740 \uacf5\ud1b5 \uc785\ubb38 \uc774\ud6c4 \uc120\ud0dd\ud558\ub294 \ud655\uc7a5\uc774\ub2e4. \uc11c\ub85c \ub2e4\ub978 \uba85\uc138 \uccb4\uacc4\uc640 \ud589\ub3d9 \ub3d9\ub4f1\uc131\uc758 \uac1c\ub150\uc744 \ube44\uad50\ud55c\ub2e4.\n\n- **Leslie Lamport, Specifying Systems:** \uc0c1\ud0dc\uc640 \ud589\ub3d9, \ubd88\ubcc0\uc2dd, \uc2dc\uac04\uc801 \uc131\uc9c8, \uacf5\uc815\uc131, refinement. [\uc800\uc790 \uacf5\uac1c \uad50\uc7ac](https://lamport.azurewebsites.net/tla/book.html)\n- **Daniel Jackson, Software Abstractions:** \uc9d1\ud569\u00b7\uad00\uacc4\u00b7\ub17c\ub9ac\ub85c \uad6c\uc870\ub97c \uba85\uc138\ud558\uace0 \ubd84\uc11d\ud558\ub294 \uad00\uc810. [\uc800\uc790 \uad50\uc7ac \uc548\ub0b4](https://alloytools.org/book.html)\n- **Robin Milner, Communicating and Mobile Systems: the \u03c0-calculus:** \ub3d9\uc2dc \ud504\ub85c\uc138\uc2a4, \ud1b5\uc2e0, \uc774\ub3d9\uc131\uacfc \ud589\ub3d9 \ub3d9\ub4f1\uc131. \n\n\uc815\uc81c\u00b7\uc2dc\ubbac\ub808\uc774\uc158\u00b7bisimulation\uc740 \ucd94\uc0c1 \uba85\uc138\uc640 \uad6c\uccb4 \uc2dc\uc2a4\ud15c \ub610\ub294 \ub450 \uc2dc\uc2a4\ud15c\uc758 \ud589\ub3d9\uc744 \uc5f0\uacb0\ud558\ub294 \uc774\ub860\uc73c\ub85c \uc774\uc5b4\uc9c4\ub2e4. \uc774 \ubd84\uc57c\uc758 \uae30\ucd08\ub294 \ub17c\ub9ac\u00b7\uc758\ubbf8\ub860\u00b7\uc804\uc774 \uc2dc\uc2a4\ud15c\uc774\ub2e4.\n\n## \uacf5\ubd80 \ubc29\ubc95\n\n**TLA+ \ub610\ub294 Alloy** (\uba85\uc138) \u2014 \ubd84\uc0b0/\ub3d9\uc2dc \uc2dc\uc2a4\ud15c(TLA+) \ub610\ub294 \uad6c\uc870/\ub370\uc774\ud130(Alloy)\ub97c \uba85\uc138\ud558\uace0 \ub0b4\uc7a5 \uac80\uc0ac\uae30\ub85c \ub3cc\ub9b0\ub2e4. G\uac00 E\u00b7F\uc758 \uc785\ub825\uc784\uc744 \uc2e4\uc2b5\uc73c\ub85c \ud655\uc778.\n\n## \uadfc\uac70 \uc790\ub8cc\n\n- \uad50\uc7ac: Specifying Systems, Software Abstractions\n- \uad00\ub828: \ucef4\ud30c\uc77c\ub7ec \uc815\ud655\uc131(\uc758\ubbf8 \ubcf4\uc874 \uc99d\uba85)\uc740 [Compilers](../03_Compilers/index.html)\uc5d0, semantic equivalence \uc99d\uba85\uc740 [Programming Languages](../02_Programming_Languages/index.html)\uc5d0 \uc788\uace0, \uadf8\ucabd\uc5d0\uc11c\ub3c4 \uc774 \ub2e8\uc6d0\uc73c\ub85c \ub9c1\ud06c\ud55c\ub2e4.\n");</script></body></html>

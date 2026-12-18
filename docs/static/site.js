@@ -281,7 +281,35 @@ function renderMath(el) {
     });
   } catch (e) { /* 수식 하나가 깨져도 본문 렌더는 살린다 */ }
 }
-function renderMd(id, raw) { renderMdInto(document.getElementById(id), raw); }
+// 노트·분야 페이지 공통: 본문 렌더 → 제목 중복 h1 제거 → 오른쪽 목차 + 지금 읽는 절 표시
+function renderDoc(raw) {
+  // 왼쪽 목록이 길다(아키텍처 130여 편) — 지금 문서가 목록 안에서 보이게 스크롤
+  const side = document.querySelector('.cols > .side'), now = side && side.querySelector('a.now');
+  if (now) { const s = side.getBoundingClientRect(), n = now.getBoundingClientRect();
+    side.scrollTop += n.top - s.top - s.height / 3; side.scrollLeft += n.left - s.left - 16; }
+  const box = document.getElementById('notemd');
+  renderMdInto(box, raw);
+  const h1 = box.querySelector('h1'); if (h1) h1.remove();
+  const toc = document.getElementById('doctoc'), wrap = toc.closest('.doctoc');
+  const hs = [...box.querySelectorAll('h2')];
+  if (!hs.length) { wrap.remove(); return; }
+  const hdrH = () => parseInt(css('--hdr-h')) || 48;
+  const links = hs.map(function(h, i){
+    h.id = 'sec' + i; h.style.scrollMarginTop = (hdrH() + 12) + 'px';
+    const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent;
+    toc.appendChild(a); return a;
+  });
+  // 넓은 화면은 오른쪽에 늘 펼쳐 두고, 좁으면 본문 위에 접어 둔다
+  const wide = matchMedia('(min-width:1280px)');
+  const fit = () => { wrap.open = wide.matches; };
+  fit(); wide.addEventListener('change', fit);
+  function spy() {
+    let k = 0; const y = hdrH() + innerHeight / 3;
+    hs.forEach(function(h, i){ if (h.getBoundingClientRect().top < y) k = i; });
+    links.forEach(function(a, i){ a.classList.toggle('on', i === k); });
+  }
+  addEventListener('scroll', spy, {passive:true}); spy();
+}
 function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
 function paperCard(p, r, idx) {
   const num = /^\d+$/.test(String(p.num)) ? p.num : (idx == null ? '' : idx + 1);

@@ -64,7 +64,7 @@ body {
 a { color:var(--accent); text-decoration:none; }
 a:hover { color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
 .mono { font-family:Consolas,"JetBrains Mono",monospace; font-size:.88em; }
-.wrap { max-width:1500px; margin:0 auto; padding:0 var(--sp-6) 80px; }
+.wrap { max-width:1440px; margin:0 auto; padding:0 var(--sp-6) 80px; }
 
 /* ============ HEADER ============ */
 header {
@@ -150,17 +150,49 @@ header .sitenav { grid-column:1 / -1; grid-row:4; margin-left:0; margin-top:var(
 .tile span { color:var(--sub); font-size:var(--fs-sm); }
 
 /* ============ 레이아웃 ============ */
-.cols { display:grid; grid-template-columns:224px minmax(0,1160px); gap:var(--sp-10); padding-top:var(--sp-5); }
-/* 1fr은 grid item min-width:auto(=내용 최소폭)까지만 줄어든다 — 표·SVG처럼
-   안 줄어드는 내용이 있으면 트랙이 그 폭까지 부풀어 페이지 전체가 가로로 밀린다.
-   minmax(0,1fr)로 진짜 0까지 줄어들게 해야 내부 요소의 자체 스크롤(overflow-x:auto)이 작동한다. */
-@media (max-width:920px) { .cols { grid-template-columns:minmax(0,1fr); gap:var(--sp-5); } }
-/* 트랙을 minmax(0,1fr)로 줄여도 grid item 자신의 min-width:auto는 그 안의 SVG·표 같은
-   교체 요소의 min-content(예: viewBox 800px)를 그대로 물려받아 트랙을 다시 부풀린다.
-   .cols의 직계 아이템(.side·main)에 min-width:0을 줘야 진짜로 뷰포트까지 줄어든다. */
-.cols > .side, .cols > main { min-width:0; }
-.side { align-self:start; padding:var(--sp-2) var(--sp-1) var(--sp-5) 0; }
-.side .eyebrow:first-child { margin-top:var(--sp-2); }
+/* 문서 페이지 규격: 왼쪽 목록 232 · 본문 최대 860 · 오른쪽 목차 208, 사이 48.
+   좁아지면 목차가 본문 위로(접힘), 920 이하는 한 줄로 쌓는다. */
+.cols { display:grid; justify-content:center; column-gap:48px; padding-top:var(--sp-6);
+  grid-template-columns:232px minmax(0,860px) 208px; grid-template-rows:auto 1fr;
+  grid-template-areas:"side head toc" "side main toc"; }
+/* minmax(0,…)와 min-width:0 — 표·SVG의 min-content가 트랙을 부풀려 페이지가 가로로 밀리는 것을 막는다 */
+.cols > * { min-width:0; }
+.cols > .side { grid-area:side; }
+.cols > .rhero { grid-area:head; padding-top:0; margin-bottom:var(--sp-5); }
+.cols > .rhero .eyebrow { margin:0 0 var(--sp-1); }
+.cols > .doctoc { grid-area:toc; }
+.cols > main { grid-area:main; }
+.side, .doctoc { align-self:start; }
+@media (min-width:921px) {
+  .cols > .side, .cols > .doctoc { position:sticky; top:calc(var(--hdr-h, 64px) + var(--sp-4));
+    max-height:calc(100vh - var(--hdr-h, 64px) - var(--sp-8)); overflow-y:auto; scrollbar-width:thin; }
+}
+@media (max-width:1279px) {
+  .cols { grid-template-columns:232px minmax(0,1fr); grid-template-rows:auto auto 1fr;
+    grid-template-areas:"side head" "side toc" "side main"; column-gap:40px; }
+  .cols > .doctoc { position:static; max-height:none; margin-bottom:var(--sp-4); }
+}
+@media (max-width:920px) {
+  .cols { grid-template-columns:minmax(0,1fr); grid-template-rows:none; row-gap:var(--sp-4);
+    grid-template-areas:"side" "head" "toc" "main"; }
+  .cols > .side {
+    display:flex; align-items:center; gap:var(--sp-2); overflow-x:auto;
+    white-space:nowrap; padding:0 0 var(--sp-2); border-bottom:1px solid var(--line);
+    scrollbar-width:thin;
+  }
+  .cols > .side > .eyebrow { display:none; }
+  .cols > .side > .linkgroup, .cols > .side > nav.weeks {
+    display:flex; align-items:center; gap:var(--sp-1); flex:none;
+  }
+  .cols > .side .linkgroup div { padding:0; flex:none; }
+  .cols > .side .linkgroup a, .cols > .side nav.weeks a {
+    display:block; padding:5px var(--sp-2); border:1px solid var(--line);
+    border-radius:var(--r-pill); background:var(--card);
+  }
+  .cols > .side details.sidelinks { flex:none; margin:0; }
+}
+.side { padding:0 var(--sp-1) var(--sp-5) 0; }
+.side > .eyebrow:first-child { margin-top:0; }
 nav.weeks a {
   display:block; padding:5px var(--sp-3); border-radius:var(--r-in);
   color:var(--fg); font-size:var(--fs-sm);
@@ -183,19 +215,24 @@ details.sidelinks summary::after { content:" ▾"; font-size:.9em; }
 details[open].sidelinks summary::after { content:" ▴"; }
 details.sidelinks summary:hover { color:var(--fg); }
 
-/* 문서 목차: 왼쪽 칸 맨 위에 고정, 노트 목록과 구분되게 세로선·작은 글자 */
-@media (min-width:921px) {
-  .side.withtoc { position:sticky; top:calc(var(--hdr-h, 64px) + var(--sp-3)); max-height:calc(100vh - var(--hdr-h, 64px) - var(--sp-5));
-    overflow-y:auto; scrollbar-width:thin; }
-}
-.doctoc { margin:var(--sp-2) 0 var(--sp-5); }
-.doctoc #fieldnav { border-left:2px solid var(--line); }
-.doctoc #fieldnav div { padding:0; }
-.doctoc #fieldnav a { display:block; padding:3px var(--sp-3); margin-left:-2px; border-left:2px solid transparent;
+/* 문서 목차: 넓으면 오른쪽 칸에 펼쳐 고정, 좁으면 본문 위에 접힌 상자 */
+.doctoc summary { list-style:none; font-size:var(--fs-2xs); font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--sub); margin-bottom:var(--sp-3); }
+.doctoc summary::-webkit-details-marker { display:none; }
+#doctoc { border-left:2px solid var(--line); }
+#doctoc a { display:block; padding:3px var(--sp-3); margin-left:-2px; border-left:2px solid transparent;
   color:var(--sub); font-size:var(--fs-xs); line-height:1.45; word-break:keep-all; }
-.doctoc #fieldnav a:hover { color:var(--fg); text-decoration:none; }
-.doctoc #fieldnav a.on { color:var(--accent); border-left-color:var(--accent); font-weight:600; }
-@media (max-width:620px) { .doctoc { display:none; } }
+#doctoc a:hover { color:var(--fg); text-decoration:none; }
+#doctoc a.on { color:var(--accent); border-left-color:var(--accent); font-weight:600; }
+@media (min-width:1280px) { .doctoc summary { pointer-events:none; } }
+@media (max-width:1279px) {
+  .doctoc { border:1px solid var(--line); border-radius:var(--r-card); background:var(--card); padding:var(--sp-2) var(--sp-4); }
+  .doctoc summary { cursor:pointer; margin:0; padding:var(--sp-1) 0; }
+  .doctoc summary::after { content:" ▾"; }
+  .doctoc[open] summary::after { content:" ▴"; }
+  .doctoc[open] summary { margin-bottom:var(--sp-2); }
+  #doctoc { margin-bottom:var(--sp-2); }
+}
 
 /* ============ 칩 목차 ============ */
 .pagenav {
@@ -732,22 +769,8 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
     position:absolute; right:0; bottom:var(--sp-3); margin:0;
   }
   header:has(.sitenav > .themebtn:only-child) .sub { padding-right:48px; }
-  .cols { gap:var(--sp-3); padding-top:var(--sp-3); }
-  .cols > .side {
-    display:flex; align-items:center; gap:var(--sp-2); overflow-x:auto;
-    white-space:nowrap; padding:0 0 var(--sp-2); border-bottom:1px solid var(--line);
-    scrollbar-width:thin;
-  }
-  .cols > .side > .eyebrow { display:none; }
-  .cols > .side > .linkgroup, .cols > .side > nav.weeks {
-    display:flex; align-items:center; gap:var(--sp-1); flex:none;
-  }
-  .cols > .side .linkgroup div { padding:0; flex:none; }
-  .cols > .side .linkgroup a, .cols > .side nav.weeks a {
-    display:block; padding:5px var(--sp-2); border:1px solid var(--line);
-    border-radius:var(--r-pill); background:var(--card);
-  }
-  .cols > .side details.sidelinks { flex:none; margin:0; }
+  .cols { row-gap:var(--sp-3); padding-top:var(--sp-3); }
+  .cols > .rhero { margin-bottom:0; }
   .homegrid, .grid, .kgrid, .vpanel dl, .vplayers dl {
     grid-template-columns:minmax(0,1fr);
   }

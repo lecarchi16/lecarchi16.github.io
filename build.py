@@ -611,19 +611,9 @@ def main():
             depth = p["out"].count("/")
             head = public_head(f"{p['title']} — {SITE_BRAND}", depth, nav, nav_of(p)) + TPL["sidebar"]
             side = side_for(p, nav)
-            if p["kind"] == "arch":
-                html_out = render_template_string(head + TPL["arch"], side=side, md=md)
-            else:
-                f = p["field"]
-                cur = {"fslug": f["fslug"], "title": f["label"],
-                       "notes": [{"stem": n["stem"], "num": n["num"], "title": n["title"], "kind": "leaf"}
-                                 for n in f["notes"]]}
-                dom = {"name": f["label"], "dslug": ""}
-                if p["kind"] == "field":
-                    html_out = render_template_string(head + TPL["field"], dom=dom, cur=cur, side=side, md=md)
-                else:
-                    html_out = render_template_string(head + TPL["fnote"], dom=dom, cur=cur, note=p["note"],
-                                                      notestem=p["stem"], side=side, md=md)
+            title = p["note"]["title"] if p["kind"] == "fnote" else (p["field"]["label"] if p["kind"] == "field" else p["title"])
+            html_out = render_template_string(head + TPL["doc"], side=side, md=md, title=title,
+                                              eyebrow=nav[nav_of(p)]["name"], arch=p["kind"] == "arch")
             written.append((p["out"], md, html_out))
             for name, pat in TEXT_MENTIONS.items():
                 n = len(re.findall(pat, md))
