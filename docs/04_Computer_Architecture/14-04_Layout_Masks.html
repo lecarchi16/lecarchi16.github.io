@@ -121,6 +121,9 @@ header h1 .crumb { display:block; margin-bottom:3px; color:var(--sub);
 header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
 header .sub { color:var(--sub); font-size:var(--fs-sm); }
 .sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
+/* 분야 메뉴가 8개라 제목 옆에 두면 제목이 눌린다 — 항상 제목 아래 줄, 좁으면 감싼다 */
+header { grid-template-columns:minmax(0,1fr); }
+header .sitenav { grid-column:1; grid-row:4; margin-left:0; margin-top:var(--sp-2); flex-wrap:wrap; }
 .sitenav a {
   font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
   border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
@@ -768,12 +771,14 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
   <span class="sub">컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스</span>
   <nav class="sitenav">
-    <a href="../01_Theory_of_Computation/index.html" data-m="/01_Theory_of_Computation/">계산 이론</a>
-    <a href="../02_Programming_Languages/index.html" data-m="/02_Programming_Languages/">프로그래밍 언어</a>
-    <a href="../03_Compilers/index.html" data-m="/03_Compilers/">컴파일러</a>
-    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html" data-m="/04_Computer_Architecture/">컴퓨터 아키텍처</a>
-    <a href="../05_Computer_Graphics/index.html" data-m="/05_Computer_Graphics/">그래픽스</a>
-    <a href="../06_Verification/index.html" data-m="/06_Verification/">검증</a>
+    <a href="../01_Theory_of_Computation/index.html">Theory of Computation</a>
+    <a href="../06_Verification/index.html">Verification</a>
+    <a href="../04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html" class="on">Digital Logic &amp; VLSI</a>
+    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
+    <a href="../03_Compilers/index.html">Compiler &amp; Runtime</a>
+    <a href="../02_Programming_Languages/index.html">Programming Languages</a>
+    <a href="../04_Computer_Architecture/08-01_DSA.html">Accelerator</a>
+    <a href="../05_Computer_Graphics/index.html">Computer Graphics</a>
     <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
   </nav>
 </header>
@@ -801,291 +806,7 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   <div class="side">
     <div class="eyebrow">돌아가기</div>
     <div class="linkgroup"><div><a href="../index.html"><b>← 처음으로</b></a></div></div>
-    
-    <div class="eyebrow">개요</div>
-    <nav class="weeks">
-      
-      <a href="00-01_System_Data_Movement.html" class="">전체 시스템과 데이터 이동</a>
-      
-      <a href="00-02_CPU_Stack.html" class="">CPU 한 장 — 층별 구조와 역사</a>
-      
-    </nav>
-    
-    <div class="eyebrow">디지털 논리</div>
-    <nav class="weeks">
-      
-      <a href="01-01_Number_Systems_Boolean_Algebra.html" class="">수 체계 · 불 대수</a>
-      
-      <a href="01-02_Combinational_Logic.html" class="">조합 논리 회로</a>
-      
-      <a href="01-03_Sequential_Logic.html" class="">순차 논리 회로</a>
-      
-      <a href="01-04_Digital_Building_Blocks.html" class="">디지털 빌딩 블록</a>
-      
-      <a href="01-05_HDL.html" class="">HDL · 하드웨어 기술 언어</a>
-      
-    </nav>
-    
-    <div class="eyebrow">ISA·프로그램</div>
-    <nav class="weeks">
-      
-      <a href="02-01_ISA.html" class="">ISA · 명령어 집합</a>
-      
-      <a href="02-02_ISA_RISC-V.html" class="">ISA — RISC-V</a>
-      
-      <a href="02-03_ISA_ARM.html" class="">ISA — ARM</a>
-      
-      <a href="02-04_ISA_x86.html" class="">ISA — x86</a>
-      
-      <a href="02-05_Computer_Arithmetic.html" class="">컴퓨터 산술 — 정수·부동소수점</a>
-      
-      <a href="02-06_Assembler_Linker_Loader.html" class="">프로그램 변환 — 어셈블러·링커·로더</a>
-      
-      <a href="02-07_Memory_Ordering.html" class="">메모리 순서 · ISA 계약</a>
-      
-    </nav>
-    
-    <div class="eyebrow">성능 평가</div>
-    <nav class="weeks">
-      
-      <a href="03-01_Performance_Amdahls_Law.html" class="">성능 측정 · Amdahl&#39;s law</a>
-      
-      <a href="03-02_Roofline_Model.html" class="">Roofline 모델</a>
-      
-      <a href="03-03_Simulation_Methodology.html" class="">성능 측정 · 시뮬레이션 방법론</a>
-      
-    </nav>
-    
-    <div class="eyebrow">프로세서</div>
-    <nav class="weeks">
-      
-      <a href="04-01_Datapath.html" class="">프로세서 구현 — 데이터패스</a>
-      
-      <a href="04-02_Pipelining.html" class="">파이프라이닝</a>
-      
-      <a href="04-03_Branch_Prediction.html" class="">분기 예측</a>
-      
-      <a href="04-04_Parallelism_ILP_TLP_DLP.html" class="">병렬성 — ILP · TLP · DLP</a>
-      
-      <a href="04-05_Flynn_Taxonomy.html" class="">Flynn의 분류</a>
-      
-      <a href="04-06_VLIW_EPIC.html" class="">VLIW · EPIC</a>
-      
-      <a href="04-07_Synchronization_Atomics.html" class="">동기화 — 원자 연산</a>
-      
-      <a href="04-08_CPU_Microarchitecture_OoO.html" class="">CPU 마이크로아키텍처</a>
-      
-      <a href="04-09_Microarchitecture_In_Real_Chips.html" class="">마이크로아키텍처 실측·구현</a>
-      
-      <a href="04-10_Asymmetric_Heterogeneous_Cores.html" class="">비대칭 이종 코어 · 병목 가속</a>
-      
-    </nav>
-    
-    <div class="eyebrow">메모리 계층</div>
-    <nav class="weeks">
-      
-      <a href="05-01_Cache_Memory_Hierarchy.html" class="">캐시 · 메모리 계층</a>
-      
-      <a href="05-02_Cache_Coherence.html" class="">캐시 일관성(MESI)</a>
-      
-      <a href="05-03_Virtual_Memory_MMU_TLB.html" class="">가상메모리 · MMU · TLB</a>
-      
-      <a href="05-04_DRAM_Organization.html" class="">DRAM 구조 · 명령 흐름</a>
-      
-      <a href="05-05_DDR_LPDDR.html" class="">DDR / LPDDR</a>
-      
-      <a href="05-06_HBM.html" class="">HBM</a>
-      
-      <a href="05-07_PIM_NDP.html" class="">PIM / NDP</a>
-      
-      <a href="05-08_Prefetching_Compression.html" class="">프리페치 · 압축</a>
-      
-      <a href="05-09_Persistent_Memory.html" class="">영속 메모리</a>
-      
-      <a href="05-10_NAND_Flash.html" class="">NAND Flash</a>
-      
-      <a href="05-11_HBF.html" class="">HBF</a>
-      
-      <a href="05-12_Storage_Systems_RAID.html" class="">저장장치 · 스토리지 시스템</a>
-      
-      <a href="05-13_SSD_File_Systems.html" class="">SSD 배치 · 파일시스템</a>
-      
-    </nav>
-    
-    <div class="eyebrow">OS 접점</div>
-    <nav class="weeks">
-      
-      <a href="06-01_Interrupts_Exceptions.html" class="">인터럽트 · 예외</a>
-      
-      <a href="06-02_Privilege_Modes_Protection.html" class="">특권 모드 · 보호</a>
-      
-      <a href="06-03_Virtualization_Hypervisor.html" class="">가상화 · 하이퍼바이저</a>
-      
-    </nav>
-    
-    <div class="eyebrow">GPU</div>
-    <nav class="weeks">
-      
-      <a href="07-01_GPU_Architecture.html" class="">GPU 아키텍처</a>
-      
-      <a href="07-02_GPU_Compiler.html" class="">GPU 컴파일러</a>
-      
-      <a href="07-03_GPU_Multitenancy.html" class="">GPU 멀티테넌시</a>
-      
-      <a href="07-04_GPU_Storage.html" class="">GPU × 저장장치</a>
-      
-    </nav>
-    
-    <div class="eyebrow">가속기·DSA</div>
-    <nav class="weeks">
-      
-      <a href="08-01_DSA.html" class="">DSA · 도메인 특화</a>
-      
-      <a href="08-02_AI_Accelerators.html" class="">DSA — AI 가속기 / NPU</a>
-      
-      <a href="08-03_Accelerator_Sparsity.html" class="">DSA — 가속기 희소성(Sparsity)</a>
-      
-      <a href="08-04_Accelerator_Multitenancy.html" class="">DSA — AI 가속기 멀티테넌시</a>
-      
-      <a href="08-05_Wafer_Scale_Accelerators.html" class="">DSA — 웨이퍼스케일 가속기</a>
-      
-      <a href="08-06_CGRA.html" class="">CGRA · 재구성 어레이</a>
-      
-      <a href="08-07_DSA_Sparse_Matrix_Graph.html" class="">DSA — 희소 행렬·그래프</a>
-      
-      <a href="08-08_DSA_Crypto_SAT_Vision.html" class="">DSA — 암호·SAT·비전 전용기</a>
-      
-    </nav>
-    
-    <div class="eyebrow">인터커넥트</div>
-    <nav class="weeks">
-      
-      <a href="09-01_Interconnection_Networks.html" class="">인터커넥션 네트워크 · 토폴로지</a>
-      
-      <a href="09-02_PCIe.html" class="">PCIe</a>
-      
-      <a href="09-03_CXL.html" class="">CXL</a>
-      
-      <a href="09-04_UCIe_Chiplets.html" class="">UCIe · 칩렛</a>
-      
-      <a href="09-05_CoWoS_2.5D_Packaging.html" class="">CoWoS · 2.5D 패키징</a>
-      
-      <a href="09-06_Scale_Up_Fabric.html" class="">스케일업 패브릭</a>
-      
-      <a href="09-07_GPU_Collectives_Symmetric_Memory.html" class="">GPU collective · 대칭 메모리</a>
-      
-      <a href="09-08_Photonic_Interconnect.html" class="">광학 · Photonic 인터커넥트</a>
-      
-    </nav>
-    
-    <div class="eyebrow">AI 워크로드·서빙</div>
-    <nav class="weeks">
-      
-      <a href="10-01_Transformer.html" class="">트랜스포머</a>
-      
-      <a href="10-02_Training_vs_Inference.html" class="">학습과 추론</a>
-      
-      <a href="10-03_Low_Precision_Formats.html" class="">저정밀 수치 포맷</a>
-      
-      <a href="10-04_FP4_KV_Cache.html" class="">FP4 KV 캐시</a>
-      
-      <a href="10-05_LLM_Serving.html" class="">LLM 서빙</a>
-      
-      <a href="10-06_PD_Disaggregation.html" class="">PD 분리 · AI 추론 인프라</a>
-      
-      <a href="10-07_Sparse_Attention_Indexer.html" class="">희소 어텐션 indexer 계층 배치</a>
-      
-      <a href="10-08_Looped_Model_Serving.html" class="">Looped 모델 서빙</a>
-      
-      <a href="10-09_Edge_On_Device_Inference.html" class="">엣지 — 온디바이스 추론</a>
-      
-      <a href="10-10_Edge_Hardware_LLM.html" class="">엣지 — 하드웨어 기판·LLM 확장</a>
-      
-    </nav>
-    
-    <div class="eyebrow">시스템·플랫폼</div>
-    <nav class="weeks">
-      
-      <a href="11-01_SoC_Real_Time_Heterogeneous.html" class="">SoC — 실시간 이종 아키텍처</a>
-      
-      <a href="11-02_Embedded_Systems.html" class="">임베디드 시스템</a>
-      
-      <a href="11-03_FPGA.html" class="">FPGA · 재구성 컴퓨팅</a>
-      
-      <a href="11-04_FPGA_Datacenter.html" class="">FPGA — 데이터센터 실측</a>
-      
-      <a href="11-05_Datacenter_Architecture.html" class="">데이터센터 아키텍처</a>
-      
-      <a href="11-06_Datacenter_Offload.html" class="">데이터센터 — 연산 오프로드</a>
-      
-      <a href="11-07_Datacenter_LLM_Cluster.html" class="">데이터센터 — LLM 클러스터</a>
-      
-      <a href="11-08_Compiler_Code_Generation.html" class="">컴파일러 · 코드생성</a>
-      
-      <a href="11-09_Compiler_Dataflow_Dynamic_Kernels.html" class="">컴파일러 — 데이터플로·동적 커널</a>
-      
-    </nav>
-    
-    <div class="eyebrow">보안</div>
-    <nav class="weeks">
-      
-      <a href="12-01_Hardware_Security.html" class="">하드웨어 보안</a>
-      
-      <a href="12-02_RowHammer.html" class="">DRAM 교란·보안</a>
-      
-      <a href="12-03_GPU_Security.html" class="">GPU 보안</a>
-      
-      <a href="12-04_FHE.html" class="">FHE · 완전동형암호</a>
-      
-    </nav>
-    
-    <div class="eyebrow">전력·열</div>
-    <nav class="weeks">
-      
-      <a href="13-01_Power_Modeling.html" class="">전력 모델 · 측정</a>
-      
-      <a href="13-02_Power_DVFS_Thermal.html" class="">전력 한계 · DVFS · 열 제어</a>
-      
-      <a href="13-03_Edge_Sensor_Energy.html" class="">엣지 — 센서 시스템 에너지</a>
-      
-      <a href="13-04_Carbon_Footprint.html" class="">제조·운영 탄소</a>
-      
-    </nav>
-    
-    <div class="eyebrow">구현·제조</div>
-    <nav class="weeks">
-      
-      <a href="14-01_Design_To_Product.html" class="">설계 → 제품 지도</a>
-      
-      <a href="14-02_MOSFET.html" class="">MOSFET 트랜지스터</a>
-      
-      <a href="14-03_CMOS_Gates.html" class="">CMOS 게이트 회로</a>
-      
-      <a href="14-04_Layout_Masks.html" class="now">레이아웃 · 마스크</a>
-      
-      <a href="14-05_Wafer_Fabrication.html" class="">웨이퍼 제조 공정</a>
-      
-      <a href="14-06_EDA_Synthesis_PnR.html" class="">EDA · 합성 · P&amp;R</a>
-      
-      <a href="14-07_CPU_vs_SoC.html" class="">CPU vs SoC</a>
-      
-      <a href="14-08_Automotive_Semiconductors.html" class="">차량용 반도체</a>
-      
-    </nav>
-    
-    <div class="eyebrow">신흥 컴퓨팅</div>
-    <nav class="weeks">
-      
-      <a href="15-01_Non_Von_Neumann.html" class="">비폰노이만 구조</a>
-      
-      <a href="15-02_Ising_Annealing.html" class="">Ising · Annealing</a>
-      
-      <a href="15-03_Quantum_AI_For_Design.html" class="">양자 · AI-for-설계</a>
-      
-      <a href="15-04_LLM_Agent_Microarchitecture.html" class="">LLM 에이전트 마이크로아키텍처 개선</a>
-      
-    </nav>
-    
+    <div class="eyebrow">디지털 논리</div><nav class="weeks"><a href="01-01_Number_Systems_Boolean_Algebra.html">수 체계 · 불 대수</a><a href="01-02_Combinational_Logic.html">조합 논리 회로</a><a href="01-03_Sequential_Logic.html">순차 논리 회로</a><a href="01-04_Digital_Building_Blocks.html">디지털 빌딩 블록</a><a href="01-05_HDL.html">HDL · 하드웨어 기술 언어</a></nav><div class="eyebrow">구현·제조</div><nav class="weeks"><a href="14-01_Design_To_Product.html">설계 → 제품 지도</a><a href="14-02_MOSFET.html">MOSFET 트랜지스터</a><a href="14-03_CMOS_Gates.html">CMOS 게이트 회로</a><a href="14-04_Layout_Masks.html" class="now">레이아웃 · 마스크</a><a href="14-05_Wafer_Fabrication.html">웨이퍼 제조 공정</a><a href="14-06_EDA_Synthesis_PnR.html">EDA · 합성 · P&amp;R</a><a href="14-07_CPU_vs_SoC.html">CPU vs SoC</a><a href="14-08_Automotive_Semiconductors.html">차량용 반도체</a></nav>
   </div>
   <main>
     <div id="notemd" class="mdbox"></div>

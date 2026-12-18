@@ -121,6 +121,9 @@ header h1 .crumb { display:block; margin-bottom:3px; color:var(--sub);
 header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
 header .sub { color:var(--sub); font-size:var(--fs-sm); }
 .sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
+/* 분야 메뉴가 8개라 제목 옆에 두면 제목이 눌린다 — 항상 제목 아래 줄, 좁으면 감싼다 */
+header { grid-template-columns:minmax(0,1fr); }
+header .sitenav { grid-column:1; grid-row:4; margin-left:0; margin-top:var(--sp-2); flex-wrap:wrap; }
 .sitenav a {
   font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
   border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
@@ -768,12 +771,14 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
   <span class="sub">컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스</span>
   <nav class="sitenav">
-    <a href="../01_Theory_of_Computation/index.html" data-m="/01_Theory_of_Computation/">계산 이론</a>
-    <a href="../02_Programming_Languages/index.html" data-m="/02_Programming_Languages/">프로그래밍 언어</a>
-    <a href="../03_Compilers/index.html" data-m="/03_Compilers/">컴파일러</a>
-    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html" data-m="/04_Computer_Architecture/">컴퓨터 아키텍처</a>
-    <a href="../05_Computer_Graphics/index.html" data-m="/05_Computer_Graphics/">그래픽스</a>
-    <a href="../06_Verification/index.html" data-m="/06_Verification/">검증</a>
+    <a href="../01_Theory_of_Computation/index.html">Theory of Computation</a>
+    <a href="../06_Verification/index.html">Verification</a>
+    <a href="../04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a>
+    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
+    <a href="../03_Compilers/index.html">Compiler &amp; Runtime</a>
+    <a href="../02_Programming_Languages/index.html" class="on">Programming Languages</a>
+    <a href="../04_Computer_Architecture/08-01_DSA.html">Accelerator</a>
+    <a href="../05_Computer_Graphics/index.html">Computer Graphics</a>
     <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
   </nav>
 </header>
@@ -791,32 +796,7 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
   
   
-  
-  <div class="eyebrow">이 분야 노트</div>
-  <div class="linkgroup">
-    <div><a href="00_Scala_Basics.html"
-      class="">00. Scala Basics</a></div><div><a href="01_Syntax_and_Syntactic_Sugar.html"
-      class="">01. Syntax and Syntactic Sugar</a></div><div><a href="02_Semantics.html"
-      class="now">02. Semantics</a></div><div><a href="03_Names_and_Binding.html"
-      class="">03. Names and Binding</a></div><div><a href="04_Functions_and_Lambda_Calculus.html"
-      class="">04. Functions and Lambda Calculus</a></div><div><a href="05_State_and_Memory.html"
-      class="">05. State and Memory</a></div><div><a href="06_Memory_Management.html"
-      class="">06. Memory Management</a></div><div><a href="07_Evaluation_Strategies.html"
-      class="">07. Evaluation Strategies</a></div><div><a href="08_Control_and_Continuations.html"
-      class="">08. Control and Continuations</a></div><div><a href="09_Type_Systems.html"
-      class="">09. Type Systems</a></div><div><a href="10_Composite_Types.html"
-      class="">10. Composite Types</a></div><div><a href="11_Polymorphism_and_Subtyping.html"
-      class="">11. Polymorphism and Subtyping</a></div><div><a href="12_Type_Inference.html"
-      class="">12. Type Inference</a></div><div><a href="13_Advanced_Type_Systems.html"
-      class="">13. Advanced Type Systems</a></div><div><a href="14_Substructural_and_Resource_Types.html"
-      class="">14. Substructural and Resource Types</a></div><div><a href="15_Dependent_Types.html"
-      class="">15. Dependent Types</a></div><div><a href="16_Effects_and_Regions.html"
-      class="">16. Effects and Regions</a></div><div><a href="17_Modules_and_Data_Abstraction.html"
-      class="">17. Modules and Data Abstraction</a></div><div><a href="18_Execution_Models.html"
-      class="">18. 언어 실행모델 — 컴파일 vs 인터프리터 vs 바이트코드/VM</a></div><div><a href="19_Semantics_Flow.html"
-      class="">19. 언어 의미론의 흐름 — 언어에 기능을 하나씩 얹으면 무엇이 따라오나</a></div>
-  </div>
-  
+  <nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Programming Languages</div><nav class="weeks"><a href="00_Scala_Basics.html">00. Scala Basics</a><a href="01_Syntax_and_Syntactic_Sugar.html">01. Syntax and Syntactic Sugar</a><a href="02_Semantics.html" class="now">02. Semantics</a><a href="03_Names_and_Binding.html">03. Names and Binding</a><a href="04_Functions_and_Lambda_Calculus.html">04. Functions and Lambda Calculus</a><a href="05_State_and_Memory.html">05. State and Memory</a><a href="06_Memory_Management.html">06. Memory Management</a><a href="07_Evaluation_Strategies.html">07. Evaluation Strategies</a><a href="08_Control_and_Continuations.html">08. Control and Continuations</a><a href="09_Type_Systems.html">09. Type Systems</a><a href="10_Composite_Types.html">10. Composite Types</a><a href="11_Polymorphism_and_Subtyping.html">11. Polymorphism and Subtyping</a><a href="12_Type_Inference.html">12. Type Inference</a><a href="13_Advanced_Type_Systems.html">13. Advanced Type Systems</a><a href="14_Substructural_and_Resource_Types.html">14. Substructural and Resource Types</a><a href="15_Dependent_Types.html">15. Dependent Types</a><a href="16_Effects_and_Regions.html">16. Effects and Regions</a><a href="17_Modules_and_Data_Abstraction.html">17. Modules and Data Abstraction</a><a href="19_Semantics_Flow.html">19. 언어 의미론의 흐름</a></nav>
   
 </div>
 <main>

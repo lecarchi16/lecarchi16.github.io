@@ -121,6 +121,9 @@ header h1 .crumb { display:block; margin-bottom:3px; color:var(--sub);
 header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
 header .sub { color:var(--sub); font-size:var(--fs-sm); }
 .sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
+/* 분야 메뉴가 8개라 제목 옆에 두면 제목이 눌린다 — 항상 제목 아래 줄, 좁으면 감싼다 */
+header { grid-template-columns:minmax(0,1fr); }
+header .sitenav { grid-column:1; grid-row:4; margin-left:0; margin-top:var(--sp-2); flex-wrap:wrap; }
 .sitenav a {
   font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
   border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
@@ -768,12 +771,14 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
   <span class="sub">컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스</span>
   <nav class="sitenav">
-    <a href="../01_Theory_of_Computation/index.html" data-m="/01_Theory_of_Computation/">계산 이론</a>
-    <a href="../02_Programming_Languages/index.html" data-m="/02_Programming_Languages/">프로그래밍 언어</a>
-    <a href="../03_Compilers/index.html" data-m="/03_Compilers/">컴파일러</a>
-    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html" data-m="/04_Computer_Architecture/">컴퓨터 아키텍처</a>
-    <a href="../05_Computer_Graphics/index.html" data-m="/05_Computer_Graphics/">그래픽스</a>
-    <a href="../06_Verification/index.html" data-m="/06_Verification/">검증</a>
+    <a href="../01_Theory_of_Computation/index.html">Theory of Computation</a>
+    <a href="../06_Verification/index.html">Verification</a>
+    <a href="../04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a>
+    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
+    <a href="../03_Compilers/index.html" class="on">Compiler &amp; Runtime</a>
+    <a href="../02_Programming_Languages/index.html">Programming Languages</a>
+    <a href="../04_Computer_Architecture/08-01_DSA.html">Accelerator</a>
+    <a href="../05_Computer_Graphics/index.html">Computer Graphics</a>
     <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
   </nav>
 </header>
@@ -791,14 +796,7 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
   
   
-  
-  <div class="eyebrow">이 분야 노트</div>
-  <div class="linkgroup">
-    <div><a href="01_Compiler_Flow.html"
-      class="">01. 컴파일러의 흐름 — 왜 한 번에 안 하고 단계로 나누나</a></div><div><a href="02_Build_Toolchain.html"
-      class="now">02. 빌드 툴체인 (전처리→컴파일→링크 · GCC/MSVC · Make/CMake · 라이브러리)</a></div>
-  </div>
-  
+  <nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">범용 (GCC·LLVM)</div><nav class="weeks"><a href="01_Compiler_Flow.html">01. 컴파일러의 흐름</a><a href="02_Build_Toolchain.html" class="now">02. 빌드 툴체인</a><a href="../04_Computer_Architecture/11-08_Compiler_Code_Generation.html">컴파일러 · 코드생성</a></nav><div class="eyebrow">GPU (CUDA → PTX → SASS)</div><nav class="weeks"><a href="../04_Computer_Architecture/07-02_GPU_Compiler.html">GPU 컴파일러</a></nav><div class="eyebrow">ML (XLA·TVM·Triton·torch.compile)</div><nav class="weeks"><a href="../04_Computer_Architecture/11-09_Compiler_Dataflow_Dynamic_Kernels.html">컴파일러 — 데이터플로·동적 커널</a></nav><div class="eyebrow">LLM 서빙 런타임 (vLLM·SGLang)</div><nav class="weeks"><a href="../04_Computer_Architecture/10-05_LLM_Serving.html">LLM 서빙</a><a href="../04_Computer_Architecture/10-06_PD_Disaggregation.html">PD 분리 · AI 추론 인프라</a><a href="../04_Computer_Architecture/10-08_Looped_Model_Serving.html">Looped 모델 서빙</a></nav><div class="eyebrow">실행 모델</div><nav class="weeks"><a href="../02_Programming_Languages/18_Execution_Models.html">18. 언어 실행모델</a></nav>
   
 </div>
 <main>

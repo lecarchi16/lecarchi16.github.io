@@ -84,6 +84,11 @@ STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Comp
                   "11-09_Compiler_Dataflow_Dynamic_Kernels": 2, "10-05_LLM_Serving": 2, "10-06_PD_Disaggregation": 2,
                   "10-08_Looped_Model_Serving": 2}
 
+# 상단 메뉴·왼쪽 목록의 분야 = 첫 화면 그림. (속한 층 번호, 분야 개요 폴더) — 파일 위치·주소는 그대로
+NAV_LAYERS = [([8], "01_Theory_of_Computation"), ([9], "06_Verification"), ([0], None), ([1], None),
+              ([2], "03_Compilers"), ([3], "02_Programming_Languages"), ([4, 5, 6], None), ([7], "05_Computer_Graphics")]
+NAV_OF_STAGE = {st: i for i, (sts, _) in enumerate(NAV_LAYERS) for st in sts}
+
 # 링크·그림 주소가 이 꼴이면 비공개 자료를 가리키는 것 — 빌드 실패.
 BAD_TARGET = re.compile(r"^/|\.pdf\b|^[A-Za-z]:[\\/]|localhost|127\.0\.0\.1|\.md\b", re.I)
 # 본문 글자로 남은 내부 경로·파일명 — 유출은 아니지만 보고한다.
@@ -398,18 +403,19 @@ def bad_targets(text, out_rel=None):
     return bad
 
 
-def site_nav(depth, fields):
+def site_nav(depth, nav, cur=None):
     up = "../" * depth
-    arch = (f"{up}{ARCH_DIR}/{ARCH_FIRST}.html", ARCH_LABEL, f"/{ARCH_DIR}/")
-    items = [(f"{up}{f['dir']}/index.html", f["label"], f"/{f['dir']}/") for f in fields]
-    items.insert(next(i for i, f in enumerate(fields) if f["dir"] > ARCH_DIR), arch)
-    return "".join(f'    <a href="{h}" data-m="{re.escape(m)}">{t}</a>\n' for h, t, m in items)
+    out = []
+    for i, n in enumerate(nav):
+        on = ' class="on"' if i == cur else ""
+        out.append(f'    <a href="{up}{n["href"]}"{on}>{html.escape(n["name"])}</a>' + chr(10))
+    return "".join(out)
 
 
-def public_head(title, depth, fields):
+def public_head(title, depth, nav, cur=None):
     up = "../" * depth
     return (TPL["head"].replace("@TITLE@", html.escape(title)).replace("@BRANDHREF@", f"{up}index.html")
-            .replace("@AXISNAV@", site_nav(depth, fields)).replace("@UP@", up))
+            .replace("@AXISNAV@", site_nav(depth, nav, cur)).replace("@UP@", up))
 
 
 def note_links(pages, linker):
@@ -453,6 +459,65 @@ def stage_of(p):
     if p["kind"] == "arch":
         return ARCH_UNIT_STAGE.get(p["stem"][:5], ARCH_UNIT_STAGE.get(p["stem"][:2], 1))
     return STAGE_BY_DIR[p["field"]["dir"]]
+
+
+def nav_of(p):
+    if p["kind"] == "field":
+        return NAV_OF_STAGE[STAGE_BY_DIR[p["field"]["dir"]]]
+    return NAV_OF_STAGE[stage_of(p)]
+
+
+def layer_nav(pages, groups):
+    """분야(첫 화면 그림)마다 왼쪽 목록 묶음과 상단 메뉴가 여는 곳. 묶음 = 정해진 종류 → 층 → 아키텍처 단원 → 분야 순서."""
+    notes = [p for p in pages if p["kind"] != "field"]
+    by_stem = {p["stem"]: p for p in notes}
+    unit_of = {t["stem"]: (g["label"], t["name"]) for g in groups for t in g["topics"]}
+    order = {t["stem"]: i for i, t in enumerate(t for g in groups for t in g["topics"])}
+    for p in notes:
+        order.setdefault(p["stem"], len(order))
+
+    def text(p):
+        if p["kind"] == "arch":
+            return unit_of.get(p["stem"], (None, p["title"]))[1]
+        return (f'{p["note"]["num"]}. ' if p["note"]["num"] else "") + short_title(p["title"])
+    nav = []
+    for li, (sts, fdir) in enumerate(NAV_LAYERS):
+        mine = sorted((p for p in notes if nav_of(p) == li), key=lambda p: order[p["stem"]])
+        grps = []
+        kinds = STAGES[sts[0]][2]
+        if len(sts) == 1 and kinds and isinstance(kinds[0], tuple):
+            for label, ss in kinds:
+                grps.append((label, [by_stem[x if isinstance(x, str) else x[0]] for x in ss
+                                     if (x if isinstance(x, str) else x[0]) in by_stem]))
+        elif len(sts) > 1:
+            grps = [(STAGES[st][0], [p for p in mine if stage_of(p) == st]) for st in sts]
+        elif all(p["kind"] == "arch" for p in mine):
+            for p in mine:
+                label = unit_of.get(p["stem"], ("기타",))[0]
+                if not grps or grps[-1][0] != label:
+                    grps.append((label, []))
+                grps[-1][1].append(p)
+        else:
+            grps = [(None, mine)]
+        placed = {p["out"] for _, ps in grps for p in ps}
+        rest = [p for p in mine if p["out"] not in placed]
+        if rest:
+            grps.append(("기타", rest))
+        head = [("분야 개요", f"{fdir}/index.html")] if fdir else []
+        nav.append({"name": STAGES[sts[0]][0] if len(sts) == 1 else STAGES[min(sts)][0],
+                    "href": f"{fdir}/index.html" if fdir else grps[0][1][0]["out"],
+                    "head": head, "groups": [(g, [(text(p), p["out"]) for p in ps]) for g, ps in grps if ps]})
+    return nav
+
+
+def side_for(page, nav):
+    """이 페이지가 속한 분야의 왼쪽 목록 — 주소는 이 페이지 기준 상대 경로."""
+    L = nav[nav_of(page)]
+    def item(t, out):
+        return {"text": t, "href": rel_href(page, out), "now": out == page["out"]}
+    groups = [{"label": None, "links": [item(t, o) for t, o in L["head"]]}] if L["head"] else []
+    groups += [{"label": g or L["name"], "links": [item(t, o) for t, o in its]} for g, its in L["groups"]]
+    return groups
 
 
 def linked_pairs(links, by_out):
@@ -527,6 +592,7 @@ def main():
     app = Flask(__name__)
     groups = arch_groups(idx)
     links = note_links(pages, linker)
+    nav = layer_nav(pages, groups)
     bad, mentions, written = {}, {k: {} for k in TEXT_MENTIONS}, []
     with app.app_context():
         for p in pages:
@@ -534,9 +600,10 @@ def main():
             if p["kind"] == "field":
                 md += field_connections(p, pages, links)
             depth = p["out"].count("/")
-            head = public_head(f"{p['title']} — {SITE_BRAND}", depth, fields)
+            head = public_head(f"{p['title']} — {SITE_BRAND}", depth, nav, nav_of(p)) + TPL["sidebar"]
+            side = side_for(p, nav)
             if p["kind"] == "arch":
-                html_out = render_template_string(head + TPL["arch"], groups=groups, cur=p["stem"], md=md)
+                html_out = render_template_string(head + TPL["arch"], side=side, md=md)
             else:
                 f = p["field"]
                 cur = {"fslug": f["fslug"], "title": f["label"],
@@ -544,10 +611,10 @@ def main():
                                  for n in f["notes"]]}
                 dom = {"name": f["label"], "dslug": ""}
                 if p["kind"] == "field":
-                    html_out = render_template_string(head + TPL["field"], dom=dom, cur=cur, md=md)
+                    html_out = render_template_string(head + TPL["field"], dom=dom, cur=cur, side=side, md=md)
                 else:
                     html_out = render_template_string(head + TPL["fnote"], dom=dom, cur=cur, note=p["note"],
-                                                      notestem=p["stem"], md=md)
+                                                      notestem=p["stem"], side=side, md=md)
             written.append((p["out"], md, html_out))
             for name, pat in TEXT_MENTIONS.items():
                 n = len(re.findall(pat, md))
@@ -556,7 +623,7 @@ def main():
             dest = OUT / p["out"]
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
-        index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + TPL["index"],
+        index_html = render_template_string(public_head(SITE_BRAND, 0, nav) + TPL["index"],
                                             stages=stage_flow(pages))
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")

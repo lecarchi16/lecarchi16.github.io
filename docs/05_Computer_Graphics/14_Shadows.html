@@ -121,6 +121,9 @@ header h1 .crumb { display:block; margin-bottom:3px; color:var(--sub);
 header h1 .crumb a:hover { color:var(--accent); text-decoration:underline; }
 header .sub { color:var(--sub); font-size:var(--fs-sm); }
 .sitenav { margin-left:auto; display:flex; gap:var(--sp-1); align-items:center; }
+/* 분야 메뉴가 8개라 제목 옆에 두면 제목이 눌린다 — 항상 제목 아래 줄, 좁으면 감싼다 */
+header { grid-template-columns:minmax(0,1fr); }
+header .sitenav { grid-column:1; grid-row:4; margin-left:0; margin-top:var(--sp-2); flex-wrap:wrap; }
 .sitenav a {
   font-weight:600; font-size:var(--fs-sm); padding:6px 14px;
   border-radius:var(--r-pill); color:var(--sub); border:1px solid transparent;
@@ -768,12 +771,14 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
   <h1><a href="../index.html">컴퓨터 시스템</a></h1>
   <span class="sub">컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 그래픽스</span>
   <nav class="sitenav">
-    <a href="../01_Theory_of_Computation/index.html" data-m="/01_Theory_of_Computation/">계산 이론</a>
-    <a href="../02_Programming_Languages/index.html" data-m="/02_Programming_Languages/">프로그래밍 언어</a>
-    <a href="../03_Compilers/index.html" data-m="/03_Compilers/">컴파일러</a>
-    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html" data-m="/04_Computer_Architecture/">컴퓨터 아키텍처</a>
-    <a href="../05_Computer_Graphics/index.html" data-m="/05_Computer_Graphics/">그래픽스</a>
-    <a href="../06_Verification/index.html" data-m="/06_Verification/">검증</a>
+    <a href="../01_Theory_of_Computation/index.html">Theory of Computation</a>
+    <a href="../06_Verification/index.html">Verification</a>
+    <a href="../04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a>
+    <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
+    <a href="../03_Compilers/index.html">Compiler &amp; Runtime</a>
+    <a href="../02_Programming_Languages/index.html">Programming Languages</a>
+    <a href="../04_Computer_Architecture/08-01_DSA.html">Accelerator</a>
+    <a href="../05_Computer_Graphics/index.html" class="on">Computer Graphics</a>
     <button id="themeBtn" class="themebtn" type="button" aria-label="라이트/다크 전환">🌙</button>
   </nav>
 </header>
@@ -791,51 +796,7 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   <nav class="doctoc" aria-label="이 문서 목차"><div class="eyebrow">이 문서 목차</div><div id="fieldnav"></div></nav>
   
   
-  
-  <div class="eyebrow">이 분야 노트</div>
-  <div class="linkgroup">
-    <div><a href="00_Rendering_Pipeline_Overview.html"
-      class="">00. 렌더링 파이프라인 큰 그림</a></div><div><a href="01_Shaders_And_Graphics_APIs.html"
-      class="">01. Shader와 그래픽스 API</a></div><div><a href="02_Modeling.html"
-      class="">02. 모델링</a></div><div><a href="03_Space_And_Transformations.html"
-      class="">03. 공간과 변환</a></div><div><a href="04_Rotation_Representations.html"
-      class="">04. 회전 표현</a></div><div><a href="05_Input_Assembly.html"
-      class="">05. Input Assembler — 입력 조립</a></div><div><a href="06-0_Vertex_Shader.html"
-      class="">06. Vertex Shader</a></div><div><a href="06-1_Vertex_Processing.html"
-      class="">06-1. Vertex Processing</a></div><div><a href="06-2_Projection.html"
-      class="">06-2. Projection</a></div><div><a href="07_Tessellation.html"
-      class="">07. Tessellation — Hull Shader·Tessellator·Domain Shader</a></div><div><a href="08_Geometry_Shader.html"
-      class="">08. Geometry Shader와 Stream Output/Transform Feedback 분기</a></div><div><a href="09_Rasterization.html"
-      class="">09. Rasterizer — 래스터화</a></div><div><a href="10-0_Pixel_Shader.html"
-      class="">10. Pixel Shader</a></div><div><a href="10-1_Texturing.html"
-      class="">10-1. Texture</a></div><div><a href="10-2_Lighting.html"
-      class="">10-2. Lighting</a></div><div><a href="11_Output_Merging.html"
-      class="">11. Output Merger — 출력 병합</a></div><div><a href="12-0_Outside_The_Pipeline.html"
-      class="">12. 파이프라인 밖</a></div><div><a href="12-1_Character_Animation.html"
-      class="">12-1. 캐릭터 애니메이션</a></div><div><a href="12-2_Global_Illumination.html"
-      class="">12-2. 전역 조명</a></div><div><a href="13_Mesh_Shader.html"
-      class="">13. Mesh Shader</a></div><div><a href="14_Shadows.html"
-      class="now">14. 그림자</a></div><div><a href="15_Physically_Based_Shading.html"
-      class="">15. 물리 기반 셰이딩</a></div><div><a href="16_Volume_Rendering.html"
-      class="">16. 볼륨 렌더링</a></div><div><a href="17_Real_Time_Ray_Tracing.html"
-      class="">17. 실시간 레이트레이싱</a></div><div><a href="18_Curves_And_Surfaces.html"
-      class="">18. 곡선과 곡면</a></div><div><a href="19_Point_And_Gaussian_Rendering.html"
-      class="">19. 점·Gaussian 기반 렌더링</a></div><div><a href="20_Neural_Scene_Representations.html"
-      class="">20. 신경 장면 표현</a></div><div><a href="21_Sampling_And_Antialiasing.html"
-      class="">21. 샘플링과 안티앨리어싱</a></div><div><a href="22_Perception_And_Color.html"
-      class="">22. 지각과 색</a></div><div><a href="23_Screen_Space_Effects.html"
-      class="">23. 화면 공간 효과</a></div><div><a href="24_Non_Photorealistic_Rendering.html"
-      class="">24. 비사실적 렌더링</a></div><div><a href="25_Differentiable_Rendering.html"
-      class="">25. 미분 가능 렌더링</a></div><div><a href="26_Generative_3D.html"
-      class="">26. 생성형 3D와 학습 기반 그래픽스</a></div><div><a href="27_Performance_And_Acceleration.html"
-      class="">27. 성능과 가속</a></div><div><a href="28_2D_Graphics.html"
-      class="">28. 2D 그래픽스</a></div><div><a href="29_Scene_Graphs.html"
-      class="">29. 장면 그래프</a></div><div><a href="30_Physics_Based_Simulation.html"
-      class="">30. 물리 기반 시뮬레이션</a></div><div><a href="31_Text_Rendering.html"
-      class="">31. 텍스트 렌더링</a></div><div><a href="32_Visualization.html"
-      class="">32. 시각화</a></div>
-  </div>
-  
+  <nav class="weeks"><a href="index.html">분야 개요</a></nav><div class="eyebrow">Computer Graphics</div><nav class="weeks"><a href="00_Rendering_Pipeline_Overview.html">00. 렌더링 파이프라인 큰 그림</a><a href="01_Shaders_And_Graphics_APIs.html">01. Shader와 그래픽스 API</a><a href="02_Modeling.html">02. 모델링</a><a href="03_Space_And_Transformations.html">03. 공간과 변환</a><a href="04_Rotation_Representations.html">04. 회전 표현</a><a href="05_Input_Assembly.html">05. Input Assembler</a><a href="06-0_Vertex_Shader.html">06. Vertex Shader</a><a href="06-1_Vertex_Processing.html">06-1. Vertex Processing</a><a href="06-2_Projection.html">06-2. Projection</a><a href="07_Tessellation.html">07. Tessellation</a><a href="08_Geometry_Shader.html">08. Geometry Shader와 Stream Output/Transform Feedback 분기</a><a href="09_Rasterization.html">09. Rasterizer</a><a href="10-0_Pixel_Shader.html">10. Pixel Shader</a><a href="10-1_Texturing.html">10-1. Texture</a><a href="10-2_Lighting.html">10-2. Lighting</a><a href="11_Output_Merging.html">11. Output Merger</a><a href="12-0_Outside_The_Pipeline.html">12. 파이프라인 밖</a><a href="12-1_Character_Animation.html">12-1. 캐릭터 애니메이션</a><a href="12-2_Global_Illumination.html">12-2. 전역 조명</a><a href="13_Mesh_Shader.html">13. Mesh Shader</a><a href="14_Shadows.html" class="now">14. 그림자</a><a href="15_Physically_Based_Shading.html">15. 물리 기반 셰이딩</a><a href="16_Volume_Rendering.html">16. 볼륨 렌더링</a><a href="17_Real_Time_Ray_Tracing.html">17. 실시간 레이트레이싱</a><a href="18_Curves_And_Surfaces.html">18. 곡선과 곡면</a><a href="19_Point_And_Gaussian_Rendering.html">19. 점·Gaussian 기반 렌더링</a><a href="20_Neural_Scene_Representations.html">20. 신경 장면 표현</a><a href="21_Sampling_And_Antialiasing.html">21. 샘플링과 안티앨리어싱</a><a href="22_Perception_And_Color.html">22. 지각과 색</a><a href="23_Screen_Space_Effects.html">23. 화면 공간 효과</a><a href="24_Non_Photorealistic_Rendering.html">24. 비사실적 렌더링</a><a href="25_Differentiable_Rendering.html">25. 미분 가능 렌더링</a><a href="26_Generative_3D.html">26. 생성형 3D와 학습 기반 그래픽스</a><a href="27_Performance_And_Acceleration.html">27. 성능과 가속</a><a href="28_2D_Graphics.html">28. 2D 그래픽스</a><a href="29_Scene_Graphs.html">29. 장면 그래프</a><a href="30_Physics_Based_Simulation.html">30. 물리 기반 시뮬레이션</a><a href="31_Text_Rendering.html">31. 텍스트 렌더링</a><a href="32_Visualization.html">32. 시각화</a></nav>
   
 </div>
 <main>
