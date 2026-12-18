@@ -22,6 +22,76 @@ related: [HBM]
 - **실행 유닛 팬아웃** — CUDA 코어(FP32·INT ALU), **텐서코어**(행렬 MMA 전용 유닛, Volta부터), SFU(초월함수), LSU(로드/스토어).
 - **셰어드 메모리 / L1** — SM 안의 소프트웨어 관리 SRAM. 블록 내 스레드 협력(타일링)의 무대이고, 텐서코어에 데이터를 먹이는 스테이징 버퍼다.
 
+<figure>
+<svg viewBox="0 0 800 440" role="img" aria-label="GPU 칩 안의 SM과 서브코어 포함 구조, 그리고 서브코어 하나의 피연산자 공급 경로 확대">
+<defs><marker id="wg0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<!-- 왼쪽: 칩 전체 -->
+<rect x="16" y="28" width="404" height="400" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="28" y="48" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">GPU 칩</text>
+<rect x="28" y="60" width="24" height="290" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="40" y="205" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 40 205)">SM N</text>
+<text x="64" y="209" text-anchor="middle" font-size="12" fill="var(--sub)">⋯</text>
+<rect x="76" y="60" width="24" height="290" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="88" y="205" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 88 205)">SM 2</text>
+<rect x="106" y="60" width="24" height="290" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="118" y="205" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 118 205)">SM 1</text>
+<rect x="140" y="60" width="268" height="290" rx="6" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5"/>
+<rect x="140" y="60" width="268" height="22" rx="6" fill="var(--accent-soft)"/>
+<text x="274" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">SM 0 (Streaming Multiprocessor)</text>
+<rect x="148" y="88" width="252" height="182" rx="5" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="274" y="103" text-anchor="middle" font-size="10" fill="var(--sub)">서브코어 0 (처리 블록)</text>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="158" y="110" width="232" height="22" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="274" y="125">L0 명령 캐시</text>
+  <rect x="158" y="136" width="232" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="274" y="151">워프 스케줄러 + 디스패치</text>
+  <rect x="158" y="162" width="232" height="22" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="274" y="177">레지스터 파일</text>
+  <rect x="158" y="188" width="232" height="22" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="274" y="203">오퍼랜드 컬렉터</text>
+  <rect x="158" y="214" width="232" height="22" rx="4" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="274" y="229">실행 유닛 (CUDA 코어 · 텐서코어 · SFU)</text>
+  <rect x="158" y="240" width="232" height="22" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="274" y="255">로드/스토어 유닛</text>
+  <rect x="148" y="278" width="252" height="22" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="274" y="293">L1 데이터 캐시 / 셰어드 메모리</text>
+  <rect x="148" y="308" width="80" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="188" y="329">서브코어 1</text>
+  <rect x="234" y="308" width="80" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="274" y="329">서브코어 2</text>
+  <rect x="320" y="308" width="80" height="34" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="360" y="329">서브코어 3</text>
+  <rect x="28" y="362" width="380" height="24" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="218" y="378">공유 L2 캐시 (모든 SM이 공유)</text>
+  <rect x="28" y="394" width="380" height="24" rx="4" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/><text x="218" y="410">글로벌 메모리 (HBM / GDDR)</text>
+</g>
+<!-- 확대 표시 -->
+<path d="M390 162 L440 28" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<path d="M390 210 L440 428" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<!-- 오른쪽: 서브코어 하나의 피연산자 공급 경로 -->
+<rect x="440" y="28" width="344" height="400" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="452" y="48" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">확대 — 피연산자 공급 경로</text>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="456" y="64" width="110" height="34" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="511" y="85">명령 디코드</text>
+  <rect x="456" y="114" width="110" height="34" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="511" y="129">스코어보드</text><text x="511" y="142" font-size="9" fill="var(--sub)">의존성 검사</text>
+  <rect x="456" y="164" width="110" height="34" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="511" y="185">워프 스케줄러</text>
+  <rect x="620" y="64" width="148" height="34" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="694" y="85">뱅크 중재기</text>
+  <rect x="620" y="114" width="70" height="84" rx="5" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="655" y="152">레지스터</text><text x="655" y="166">뱅크 0</text>
+  <rect x="698" y="114" width="70" height="84" rx="5" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="733" y="152">레지스터</text><text x="733" y="166">뱅크 1</text>
+  <rect x="620" y="214" width="148" height="28" rx="5" fill="var(--card)" stroke="var(--line-2)"/><text x="694" y="232">크로스바</text>
+  <rect x="456" y="258" width="312" height="78" rx="5" fill="var(--card)" stroke="var(--line-2)"/>
+  <text x="612" y="275" font-weight="700">컬렉터 유닛 — 워프별로 피연산자를 모은다</text>
+  <rect x="468" y="284" width="288" height="20" rx="3" fill="var(--inset)" stroke="var(--line-2)"/><text x="612" y="298" font-size="9.5">워프 0 · add · r2 ✓ r3 ✓ → 발행 가능</text>
+  <rect x="468" y="308" width="288" height="20" rx="3" fill="var(--inset)" stroke="var(--line-2)"/><text x="612" y="322" font-size="9.5" fill="var(--sub)">워프 1 · mad · r5 ✓ r6 ✓ r7 대기</text>
+  <rect x="456" y="352" width="312" height="30" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="612" y="371">SIMD 실행 유닛</text>
+</g>
+<path d="M511 98 V110" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M511 148 V160" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M566 181 H596 V81 H616" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<text x="581" y="210" text-anchor="middle" font-size="9" fill="var(--sub)">읽기 요청</text>
+<path d="M655 98 V110" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M733 98 V110" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M655 198 V210" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M733 198 V210" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M694 242 V254" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M511 198 V254" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<text x="518" y="232" font-size="9" fill="var(--sub)">발행할 워프</text>
+<path d="M612 336 V348" fill="none" stroke="var(--sub)" marker-end="url(#wg0)"/>
+<path d="M768 367 H776 V156 H772" fill="none" stroke="var(--sub)" stroke-dasharray="4 3" marker-end="url(#wg0)"/>
+<text x="612" y="404" text-anchor="middle" font-size="9" fill="var(--sub)">실행 결과는 점선을 따라 레지스터 뱅크로 되돌려 쓴다</text>
+</svg>
+<figcaption class="figcap">그림 — GPU 칩 → SM → 서브코어(처리 블록)로 들어가는 포함 구조. 오른쪽은 서브코어 하나에서 워프 스케줄러가 고른 명령의 피연산자를 레지스터 뱅크에서 모아 실행 유닛에 넣는 경로(GPGPU-Sim 모델 기준)</figcaption>
+</figure>
+
 **왜 처리량 기계인가.**
 - **CPU의 선택** — 스레드 하나의 지연을 줄이는 데(캐시·분기예측·비순차 실행) 실리콘을 쓴다.
 - **GPU의 선택** — 같은 실리콘을 ALU·레지스터에 쓴 뒤 지연은 그냥 **감춘다**: 메모리 수백 사이클을 기다리는 워프 위로 다른 워프 수십 개가 계속 발행.
