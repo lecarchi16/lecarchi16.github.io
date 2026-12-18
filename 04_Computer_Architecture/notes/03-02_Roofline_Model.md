@@ -38,13 +38,13 @@ $F$는 FLOP, $Q$는 byte, $B$는 byte/s다. FLOP/s와 byte/s의 접두 단위를
 <text x="470" y="60" text-anchor="middle" font-size="9.5" fill="var(--cmp)">연산 peak (연산 바운드)</text>
 <line x1="310" y1="70" x2="310" y2="280" stroke="var(--line-2)" stroke-dasharray="3 3"/>
 <circle cx="310" cy="70" r="4" fill="var(--fg)"/>
-<text x="318" y="68" font-size="8.5" fill="var(--fg)">ridge point I* = Ppeak/B (예: 20 FLOP/byte)</text>
+<text x="318" y="86" font-size="8.5" fill="var(--fg)">ridge point I* = Ppeak/B (예: 20 FLOP/byte)</text>
 <circle cx="140" cy="210" r="5" fill="var(--accent)"/>
 <text x="150" y="208" font-size="9" fill="var(--accent)">I=2 → 대역폭 벽에 막힘(1 TFLOP/s)</text>
 <path d="M140 210 V250" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 2"/>
 <circle cx="470" cy="70" r="5" fill="var(--accent)"/>
-<text x="480" y="90" font-size="9" fill="var(--accent)">I=40 → 연산 peak에 막힘(10 TFLOP/s,</text>
-<text x="480" y="102" font-size="9" fill="var(--accent)">대역폭 상한 20은 넘지 못함)</text>
+<text x="480" y="106" font-size="9" fill="var(--accent)">I=40 → 연산 peak에 막힘(10 TFLOP/s,</text>
+<text x="480" y="118" font-size="9" fill="var(--accent)">대역폭 상한 20은 넘지 못함)</text>
 </svg>
 <figcaption class="figcap">그림 — 대각선(대역폭 B)과 수평선(연산 peak)이 ridge point에서 만난다. ridge point 왼쪽(I 작음)은 대역폭이, 오른쪽(I 큼)은 연산 유닛 수가 상한을 정한다</figcaption>
 </figure>

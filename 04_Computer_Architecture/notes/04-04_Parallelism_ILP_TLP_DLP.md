@@ -24,47 +24,51 @@ Hennessy & Patterson *Computer Architecture: A Quantitative Approach*는 이 세
 
 ## 세 형태가 시간축에서 어떻게 다른가
 <figure>
-<svg viewBox="0 0 860 340" role="img" aria-label="ILP·TLP·DLP가 같은 시간축 위에서 명령어·스레드·데이터를 각각 어떻게 겹치는지 비교">
+<svg viewBox="0 0 860 316" role="img" aria-label="ILP·TLP·DLP가 같은 시간축 위에서 명령어·스레드·데이터를 각각 어떻게 겹치는지 비교">
 <defs>
   <marker id="pz1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
     <path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/>
   </marker>
 </defs>
-<text x="16" y="18" font-size="11" fill="var(--sub)">시간 →</text>
-<path d="M60 18 H820" fill="none" stroke="var(--sub)" stroke-width="1.2" marker-end="url(#pz1)"/>
+<text x="16" y="22" font-size="11" fill="var(--sub)">시간 →</text>
+<path d="M160 18 H840" fill="none" stroke="var(--sub)" stroke-width="1.2" marker-end="url(#pz1)"/>
 <!-- ILP row -->
-<text x="16" y="60" font-size="12" font-weight="700" fill="var(--fg)">ILP</text>
-<text x="16" y="76" font-size="9" fill="var(--sub)">명령어 스트림 1개</text>
-<rect x="60" y="40" width="760" height="56" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
-<rect x="76" y="52" width="110" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
-<text x="131" y="72" text-anchor="middle" font-size="10.5" fill="var(--fg)">명령 A</text>
-<rect x="150" y="52" width="110" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
-<text x="205" y="72" text-anchor="middle" font-size="10.5" fill="var(--fg)">명령 B</text>
-<text x="330" y="72" text-anchor="middle" font-size="9" fill="var(--sub)">같은 사이클에 서로 다른 실행 포트로 동시 발행(슈퍼스칼라·OoO)</text>
-<!-- TLP row -->
-<text x="16" y="138" font-size="12" font-weight="700" fill="var(--fg)">TLP</text>
-<text x="16" y="154" font-size="9" fill="var(--sub)">독립 스레드 N개</text>
-<rect x="60" y="118" width="760" height="56" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
-<rect x="76" y="126" width="220" height="18" rx="4" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/>
-<text x="186" y="139" text-anchor="middle" font-size="9.5" fill="var(--fg)">스레드 0 — 코어 0</text>
-<rect x="76" y="150" width="340" height="18" rx="4" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/>
-<text x="246" y="163" text-anchor="middle" font-size="9.5" fill="var(--fg)">스레드 1 — 코어 1</text>
-<text x="620" y="150" font-size="9" fill="var(--sub)">서로 다른 코어(또는 같은 코어의 SMT 슬롯)에서 완전히 별개로 진행</text>
-<!-- DLP row -->
-<text x="16" y="222" font-size="12" font-weight="700" fill="var(--fg)">DLP</text>
-<text x="16" y="238" font-size="9" fill="var(--sub)">데이터 레인 M개</text>
-<rect x="60" y="202" width="760" height="100" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
-<rect x="76" y="214" width="150" height="24" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/>
-<text x="151" y="230" text-anchor="middle" font-size="10" fill="var(--fg)">명령 1개: C = A + B</text>
-<path d="M226 226 H260" fill="none" stroke="var(--sub)" stroke-width="1.4" marker-end="url(#pz1)"/>
-<g font-size="9.5" text-anchor="middle" fill="var(--fg)">
-  <rect x="266" y="214" width="68" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="300" y="230">레인0</text>
-  <rect x="340" y="214" width="68" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="374" y="230">레인1</text>
-  <rect x="414" y="214" width="68" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="448" y="230">레인2</text>
-  <rect x="488" y="214" width="68" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="522" y="230">레인3</text>
+<text x="16" y="62" font-size="12" font-weight="700" fill="var(--fg)">ILP</text>
+<text x="16" y="80" font-size="9" fill="var(--sub)">명령어 스트림 1개</text>
+<rect x="160" y="36" width="684" height="76" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="176" y="46" width="100" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="226" y="63">명령 A</text>
+  <rect x="176" y="78" width="100" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="226" y="95">명령 B</text>
+  <rect x="284" y="46" width="100" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="334" y="63">명령 C</text>
+  <rect x="284" y="78" width="100" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="334" y="95">명령 D</text>
 </g>
-<text x="400" y="258" text-anchor="middle" font-size="9" fill="var(--sub)">같은 명령 1개가 레인마다 다른 데이터에 같은 사이클에 적용(SIMD/SIMT)</text>
-<text x="400" y="276" text-anchor="middle" font-size="8.5" fill="var(--sub)">레인 분기(branch divergence)가 생기면 레인 일부가 쉬어야 함 — 이 노트의 "DLP 비용"</text>
+<text x="404" y="69" font-size="9.5" fill="var(--sub)">한 사이클에 독립 명령 2개를</text>
+<text x="404" y="85" font-size="9.5" fill="var(--sub)">서로 다른 실행 포트로 발행(2-wide 슈퍼스칼라)</text>
+<!-- TLP row -->
+<text x="16" y="150" font-size="12" font-weight="700" fill="var(--fg)">TLP</text>
+<text x="16" y="168" font-size="9" fill="var(--sub)">독립 스레드 N개</text>
+<rect x="160" y="126" width="684" height="68" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<rect x="176" y="136" width="240" height="20" rx="4" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/>
+<text x="296" y="150" text-anchor="middle" font-size="9.5" fill="var(--fg)">스레드 0 — 코어 0</text>
+<rect x="176" y="164" width="300" height="20" rx="4" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/>
+<text x="326" y="178" text-anchor="middle" font-size="9.5" fill="var(--fg)">스레드 1 — 코어 1</text>
+<text x="496" y="157" font-size="9.5" fill="var(--sub)">서로 다른 코어(또는 같은 코어의 SMT 슬롯)에서</text>
+<text x="496" y="173" font-size="9.5" fill="var(--sub)">완전히 별개로 진행</text>
+<!-- DLP row -->
+<text x="16" y="232" font-size="12" font-weight="700" fill="var(--fg)">DLP</text>
+<text x="16" y="250" font-size="9" fill="var(--sub)">데이터 레인 M개</text>
+<rect x="160" y="208" width="684" height="96" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<rect x="176" y="222" width="150" height="26" rx="5" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/>
+<text x="251" y="239" text-anchor="middle" font-size="10" fill="var(--fg)">명령 1개: C = A + B</text>
+<path d="M326 235 H360" fill="none" stroke="var(--sub)" stroke-width="1.4" marker-end="url(#pz1)"/>
+<g font-size="9.5" text-anchor="middle" fill="var(--fg)">
+  <rect x="366" y="222" width="68" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="400" y="239">레인0</text>
+  <rect x="440" y="222" width="68" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="474" y="239">레인1</text>
+  <rect x="514" y="222" width="68" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="548" y="239">레인2</text>
+  <rect x="588" y="222" width="68" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="622" y="239">레인3</text>
+</g>
+<text x="176" y="274" font-size="9.5" fill="var(--sub)">같은 명령 1개가 레인마다 다른 데이터에 같은 사이클에 적용(SIMD/SIMT)</text>
+<text x="176" y="292" font-size="9" fill="var(--sub)">레인 분기(branch divergence)가 생기면 일부 레인이 쉰다</text>
 </svg>
 <figcaption class="figcap">그림 — ILP는 한 스트림 안에서 명령을 겹치고, TLP는 스트림 자체를 여러 개 두고, DLP는 명령 하나를 여러 데이터 레인에 복제한다</figcaption>
 </figure>
@@ -80,10 +84,38 @@ Hennessy & Patterson *Computer Architecture: A Quantitative Approach*는 이 세
   기준), GPU 워프는 보통 32스레드 — 분기 발산으로 레인이 쉬면 이 비율이 떨어진다.
 
 ## ILP — 한 스트림 안에서 겹친다
-[[04-02_Pipelining]]의 5단계가 ILP의 가장 기초 형태(단계 겹침)다. 거기서 더 나가면:
-- **슈퍼스칼라**: 한 사이클에 여러 명령을 디코드·발행(멀티 wide).
-- **비순차실행(OoO)**: 독립 명령을 프로그램 순서와 무관하게 먼저 실행 — [[04-08_CPU_Microarchitecture_OoO]]가 이 구현을 다룬다.
-- **VLIW**: 하드웨어가 아니라 컴파일러가 미리 독립 명령을 묶어 한 다발로 발행(런타임 스케줄러 없이).
+순차 코드 한 줄기 안에서 서로 독립인 명령을 찾아 동시에 진행한다. 겹치는 방법은 두 축으로 갈린다 — **한 사이클에 몇 개를 내보내는가(폭)**와 **누가 먼저 실행되는가(순서)**.
+
+| 방식 | 한 사이클 발행 수 | 실행 순서 | 스케줄을 정하는 쪽 |
+|---|---|---|---|
+| 스칼라 파이프라인 | 1 | 프로그램 순서 | 하드웨어 |
+| 인오더 슈퍼스칼라 | 최대 N | 프로그램 순서 | 하드웨어 |
+| 비순차(OoO) 슈퍼스칼라 | 최대 N | 피연산자가 준비된 순서 | 하드웨어 |
+| VLIW | 묶음 1개(명령 N개) | 컴파일러가 정한 순서 | 컴파일러 |
+
+### 파이프라이닝 — 단계를 겹친다
+- [[04-02_Pipelining]]의 5단계가 ILP의 가장 기초 형태다. 명령 하나가 끝나기 전에 다음 명령이 앞 단계에 들어온다.
+- 한 사이클에 새로 들어가는 명령은 하나뿐이라 이상적 IPC 상한은 1이다.
+
+### 슈퍼스칼라 — 한 사이클에 여러 개를 내보낸다
+- **정의**: 페치·디코드·발행 폭을 N으로 넓혀, 한 사이클에 독립 명령을 최대 N개까지 서로 다른 실행 유닛에 발행한다. 이상적 IPC 상한 = 발행 폭 N.
+- **필요한 하드웨어**: 명령 N개를 한 번에 가져오는 페치, 디코더 N개, 여러 실행 유닛, 늘어난 레지스터 파일 포트(피연산자 2개짜리 명령 N개면 읽기 2N·쓰기 N), 같은 묶음 안의 명령끼리 의존성 검사, 결과를 바로 넘기는 바이패스 경로.
+- **비용이 폭보다 빨리 커진다**: 같은 묶음 안 의존성 검사는 명령 쌍마다 비교해야 해서 대략 N²에 비례하고, 바이패스 경로도 실행 유닛 수에 따라 제곱에 가깝게 늘어난다. 그래서 폭을 두 배로 늘리면 면적·전력·사이클 시간 부담이 두 배보다 크다.
+- **인오더 슈퍼스칼라**: 프로그램 순서대로 앞에서부터 독립인 명령만 묶어 발행한다. 앞 명령이 막히면 뒤 명령도 같이 멈춘다. 원조 Pentium(1993)의 U·V 두 파이프, ARM Cortex-A53·A55의 dual-issue가 이 방식이다.
+- **실제 IPC가 N에 못 미치는 이유**: 진짜 의존성(RAW), 분기 오예측, 캐시 미스. 넓게 만들어도 채울 독립 명령이 없으면 슬롯이 빈다.
+
+### 비순차 실행(OoO) — 기다리는 명령을 건너뛴다
+- **문제**: 인오더 코어는 앞 명령이 캐시 미스로 수백 사이클 막히면, 그 결과와 무관한 뒤 명령까지 같이 기다린다.
+- **해법**: 명령을 윈도에 모아두고 피연산자가 준비된 것부터 실행한 뒤, 결과는 프로그램 순서대로 커밋한다. 겉으로는 순차 실행처럼 보인다.
+- **세 장치**:
+	- **리네이밍**: 아키텍처 레지스터를 물리 레지스터에 다시 대응시켜 가짜 의존성(WAR·WAW)을 없앤다.
+	- **스케줄러(예약 스테이션)**: 준비된 명령을 골라 실행 포트에 발행한다.
+	- **ROB(리오더 버퍼)**: 결과를 프로그램 순서로 커밋해 정밀 예외와 투기 실행 복구를 보장한다.
+- **기원**: Tomasulo 알고리즘(IBM System/360 Model 91, 1967)이 예약 스테이션과 리네이밍의 원형이다. ROB로 순서대로 커밋하는 방식은 Smith·Pleszkun(1985)의 정밀 인터럽트 구현에서 나왔다.
+- **슈퍼스칼라와의 관계**: 폭과 순서는 따로 정하는 축이다. 현대 고성능 코어는 둘을 합친 **넓은 비순차 슈퍼스칼라**다. 구현 구조는 [[04-08_CPU_Microarchitecture_OoO]]에 있다.
+
+### VLIW — 컴파일러가 미리 묶는다
+- 하드웨어가 아니라 컴파일러가 독립 명령을 미리 찾아 한 다발로 묶어 발행한다. 런타임 스케줄러가 없어 하드웨어는 단순하지만, 컴파일 시점에 모르는 지연(캐시 미스 등)에는 대응하지 못한다.
 
 **한계(ILP wall)**: 한 명령어 스트림에서 짜낼 수 있는 독립 명령 수에는 수확 체감이 온다 — OoO 윈도를
 두 배로 키워도 추출되는 ILP가 그만큼 안 늘어난다([[00-02_CPU_Stack]]이 "ILP 한계"로 적어둔 지점). 이게 TLP·

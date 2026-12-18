@@ -27,9 +27,8 @@ CPU 클럭은 매년 빨라졌지만 DRAM 접근 지연은 거의 안 줄었다 
 ```
 
 ## 캐시 조직 3종
-<div style="overflow-x:auto">
-<figure style="min-width:700px">
-<svg viewBox="0 0 800 320" style="width:800px;max-width:none" role="img" aria-label="Direct-mapped, set-associative, fully-associative 캐시 조직 비교">
+<figure>
+<svg viewBox="0 0 800 320" role="img" aria-label="Direct-mapped, set-associative, fully-associative 캐시 조직 비교">
 <defs><marker id="cm2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
 <text x="130" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">Direct-mapped</text>
 <text x="130" y="40" text-anchor="middle" font-size="10" fill="var(--sub)">16 entry · 16 set × 1-way</text>
@@ -153,7 +152,6 @@ CPU 클럭은 매년 빨라졌지만 DRAM 접근 지연은 거의 안 줄었다 
 </svg>
 <figcaption class="figcap">그림 — 16-entry 캐시에서 하나의 memory block이 갈 수 있는 슬롯 수를 direct-mapped(1), 4-way set-associative(4), fully-associative(16)로 비교</figcaption>
 </figure>
-</div>
 <p style="font-size:var(--fs-2xs);color:var(--sub)">(모바일 등 좁은 화면에서는 다이어그램을 옆으로 스크롤해서 볼 것 — 3개를 나란히 비교해야 해서 축소하면 글자가 안 보인다)</p>
 
 | 구조 | 매핑 규칙 | 충돌(conflict) | 검색 비용 | ★Hit Time |
@@ -180,8 +178,8 @@ way 선택 MUX 지연이 늘어 hit time이 길어진다(*CAQA 2.2 / COD 5.4, �
 <figure>
 <svg viewBox="0 0 800 300" role="img" aria-label="캐시 주소 분해와 인덱싱">
 <defs><marker id="cm1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
-<text x="40" y="24" font-size="11" font-weight="700" fill="var(--sub)">32비트 주소 예시: 0xABCDEA70</text>
-<text x="40" y="40" font-size="10" fill="var(--sub)">상위 비트 → 하드웨어가 바라보는 태그·세트·라인 내부 위치</text>
+<text x="40" y="20" font-size="11" font-weight="700" fill="var(--sub)">32비트 주소 예시: 0xABCDEA70</text>
+<text x="40" y="35" font-size="10" fill="var(--sub)">상위 비트 → 하드웨어가 바라보는 태그·세트·라인 내부 위치</text>
 <text x="220" y="50" text-anchor="middle" font-size="10" fill="var(--sub)">31 … 12</text>
 <text x="520" y="50" text-anchor="middle" font-size="10" fill="var(--sub)">11 … 4</text>
 <text x="700" y="50" text-anchor="middle" font-size="10" fill="var(--sub)">3 … 0</text>

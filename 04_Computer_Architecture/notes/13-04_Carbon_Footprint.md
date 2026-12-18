@@ -35,9 +35,9 @@ $CI$는 전력의 탄소집약도다. IT 전력만 가진 경우 facility 에너
 <text x="20" y="85" text-anchor="middle" font-size="9" fill="var(--sub)" transform="rotate(-90 20 85)">누적 순배출 차이</text>
 <line x1="40" y1="150" x2="660" y2="150" stroke="var(--line-2)"/>
 <path d="M40 150 L40 70" stroke="var(--mem)" stroke-width="2"/>
-<text x="55" y="75" font-size="8.5" fill="var(--mem)">제조 추가 600 kgCO2e(즉시 발생)</text>
+<text x="48" y="60" font-size="8.5" fill="var(--mem)">제조 추가 600 kgCO2e(즉시 발생)</text>
 <path d="M40 70 L660 130" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
-<text x="400" y="100" font-size="8.5" fill="var(--accent)">매년 100 kgCO2e씩 운영 절감</text>
+<text x="420" y="96" font-size="8.5" fill="var(--accent)">매년 100 kgCO2e씩 운영 절감</text>
 <line x1="400" y1="110" x2="400" y2="150" stroke="var(--line-2)" stroke-dasharray="3 3"/>
 <circle cx="400" cy="110" r="5" fill="var(--fg)"/>
 <text x="400" y="166" text-anchor="middle" font-size="9" fill="var(--fg)">6년째 손익분기(단순 가정)</text>

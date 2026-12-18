@@ -429,7 +429,7 @@ HBM은 여러 DRAM die를 수직으로 쌓고 TSV로 연결해 넓은 병렬 인
 <text x="574" y="324" text-anchor="middle" font-size="10" fill="var(--sub)">간격 표기 = tRCD · tCL · tRP</text>
 <text x="574" y="343" text-anchor="middle" font-size="10" fill="var(--sub)">점선: 명령 순서 · 실선: data 이동</text>
 <path d="M160 158 C250 158 360 113 456 113" fill="none" stroke="var(--cmp)" stroke-dasharray="4 3" marker-end="url(#dram5c)"/>
-<text x="348" y="148" text-anchor="middle" font-size="9" fill="var(--sub)">B0:R1 → ACT R1</text>
+<text x="380" y="147" font-size="9" fill="var(--sub)">B0:R1 → ACT R1</text>
 <text x="574" y="367" text-anchor="middle" font-size="10" fill="var(--sub)">서로 다른 bank lane은 겹칠 수 있지만, 한 bank lane의 순서는 타이밍 제약을 따른다</text>
 </svg>
 <figcaption class="figcap">그림 — 논문에서 bank를 격자나 lane으로 나누고 row buffer를 별도 상태로 표시하며, 점선 명령 화살표와 실선 data 경로를 함께 읽는 방법</figcaption>
