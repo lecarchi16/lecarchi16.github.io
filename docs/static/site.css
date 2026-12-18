@@ -787,7 +787,7 @@ a.libcard:hover { border-color:var(--line-2); text-decoration:none; }
 .archnote #notemd th { background:var(--accent-soft); font-weight:600; }
 
 /* ============ 첫 화면 ============ */
-.home { margin:var(--sp-5) auto 0; max-width:1040px; }
+.home { margin:0; }
 .theory { border:2px solid var(--accent); border-radius:14px; background:var(--accent-soft); padding:var(--sp-4); margin-bottom:var(--sp-7); }
 .thead, .layer { text-align:center; }
 .thead { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-4); }

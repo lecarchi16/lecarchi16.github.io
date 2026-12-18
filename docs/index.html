@@ -13,7 +13,7 @@
      marked·mermaid와 같이 동기 로드해서 렌더 시점에 반드시 존재하게 한다. -->
 <script src="static/vendor/katex/katex.min.js"></script>
 <script src="static/vendor/katex/auto-render.min.js"></script>
-<link rel="stylesheet" href="static/site.css?v=4e5a2eb2">
+<link rel="stylesheet" href="static/site.css?v=6859565e">
 <script src="static/site.js?v=2d7a7d0f"></script>
 </head><body><div class="wrap">
 <header>
@@ -41,9 +41,11 @@ var saved=null;try{saved=localStorage.getItem('radar-theme');}catch(e){}
 function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))?'☀️':'🌙';}
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
+<div class="cols">
+  <aside class="side"><div class="eyebrow">분야</div><nav class="weeks"><a href="01_Theory_of_Computation/index.html">Theory of Computation</a><a href="06_Verification/index.html">Verification</a><a href="04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a><a href="03_Compilers/index.html">Compiler &amp; Runtime</a><a href="02_Programming_Languages/index.html">Programming Languages</a><a href="04_Computer_Architecture/08-01_DSA.html">Accelerator</a><a href="05_Computer_Graphics/index.html">Computer Graphics</a></nav></aside>
+  <section class="rhero"><div class="eyebrow">Overview</div><h1>전체 구조</h1></section>
 <main class="home">
   
-  <div class="rh2">칩에서 위로 쌓기</div>
   
   <div class="theory">
     
@@ -98,4 +100,5 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
   
   </div>
 </main>
+</div>
 </body></html>

@@ -622,8 +622,10 @@ def main():
             dest = OUT / p["out"]
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
-        index_html = render_template_string(public_head(SITE_BRAND, 0, nav) + TPL["index"],
-                                            stages=stage_flow(pages))
+        # 첫 화면도 노트와 같은 틀(왼쪽 목록·제목·본문) — 페이지를 오가도 칸 위치가 안 바뀐다
+        home_side = [{"label": "분야", "links": [{"text": n["name"], "href": n["href"], "now": False} for n in nav]}]
+        index_html = render_template_string(public_head(SITE_BRAND, 0, nav) + TPL["sidebar"] + TPL["index"],
+                                            stages=stage_flow(pages), side=home_side)
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 

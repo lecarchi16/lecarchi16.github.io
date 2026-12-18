@@ -45,6 +45,9 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
 <script>renderDoc({{ md|tojson }});</script></body></html>
 <!--@@ index @@-->
 
+<div class="cols">
+  <aside class="side">{{ sidebar(side) }}</aside>
+  <section class="rhero"><div class="eyebrow">Overview</div><h1>전체 구조</h1></section>
 <main class="home">
   {% macro node(s) %}
     {% if s.meet %}<div class="joint" aria-label="{{s.meet}}"><i></i><span>{{s.meet}}</span><i></i><em>▼</em></div>{% endif %}
@@ -53,7 +56,6 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
     {% if s.kids|length == 1 %}{{ node(s.kids[0]) }}
     {% elif s.kids %}<div class="branch" style="--n:{{s.kids|length}}">{% for k in s.kids %}<div class="col">{{ node(k) }}</div>{% endfor %}</div>{% endif %}
   {% endmacro %}
-  <div class="rh2">칩에서 위로 쌓기</div>
   {% set th = stages.theory %}
   <div class="theory">
     {% set vf = stages.verify %}
@@ -65,6 +67,7 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
     {{ node(stages.root) }}
   </div>
 </main>
+</div>
 </body></html>
 <!--@@ sidebar @@-->
 {% macro sidebar(side) %}{% for g in side %}{% if g.label %}<div class="eyebrow">{{g.label}}</div>{% endif %}<nav class="weeks">{% for it in g.links %}<a href="{{it.href}}"{% if it.now %} class="now"{% endif %}>{{it.text}}</a>{% endfor %}</nav>{% endfor %}{% endmacro %}
