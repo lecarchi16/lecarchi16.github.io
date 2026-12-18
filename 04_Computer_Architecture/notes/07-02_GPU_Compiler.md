@@ -102,9 +102,36 @@ CUDA는 NVIDIA 전용이다. 회사마다 소스 언어·중간 표현·기계�
 - **AMD의 대상 지정**: 기계어를 gfx 번호(예: CDNA3 = gfx942)마다 만들어야 해서, 새 GPU가 나오면 다시 컴파일해야 한다. 최근 LLVM에는 여러 세대를 한 번에 겨냥하는 generic 대상이 추가됐다.
 - **Triton**: 파이썬으로 쓴 커널을 Triton IR → TritonGPU IR(MLIR) → LLVM IR로 내린 뒤, NVIDIA는 PTX로, AMD는 AMDGCN 기계어로 만든다. PyTorch의 `torch.compile`(Inductor)이 GPU용 커널을 Triton으로 생성한다.
 
+## 누가 무엇을 설치하나 — 컴파일러는 드라이버 안에 있다
+일반 사용자는 컴파일러를 설치하지 않는다. **GPU 드라이버를 설치하면 마지막 단계 컴파일러(PTX·SPIR-V → SASS)가 그 안에 라이브러리로 들어 있다.** 컴파일러를 따로 설치하는 사람은 앱을 만드는 개발자뿐이고, 개발자가 만든 앱 안에는 PTX·SPIR-V·SASS가 이미 들어 있다.
+
+| 층 | 어디서 실행되나 | 누가 설치하나 | 들어 있는 것 (NVIDIA 예) |
+|---|---|---|---|
+| 개발 도구 (CUDA Toolkit, Vulkan SDK) | 개발자 PC의 CPU | 개발자만 | `nvcc`·`ptxas`, `glslc`, 디버거·프로파일러 |
+| 사용자 모드 드라이버 | 사용자 PC의 CPU, 앱 프로세스 안 | 모든 사용자 (GPU 드라이버 설치에 포함) | CUDA 드라이버 API, Vulkan 구현, **PTX·SPIR-V → SASS 컴파일러**. Linux에서는 `libcuda.so`, `libnvidia-ptxjitcompiler.so`, `libnvidia-glvkspirv.so`, Windows에서는 `nvcuda.dll`, `nvoglv64.dll` |
+| 커널 모드 드라이버 | CPU, OS 커널 안 | 같은 드라이버 설치에 포함 | GPU 메모리·페이지 테이블 관리, 명령 채널(GPFIFO) 생성, 인터럽트 처리, 펌웨어 올리기. Linux `nvidia.ko`, Windows `nvlddmkm.sys` |
+| GPU 펌웨어 | GPU 안의 마이크로컨트롤러 (Turing부터 RISC-V 코어인 GSP) | 드라이버 패키지에 들어 있다가 부팅 때 GPU에 올라감 | 초기화, 전원·클록 관리, 일부 자원 관리. **컴파일은 하지 않는다** |
+| GPU 하드웨어 | SM·캐시·메모리 컨트롤러 | — | SASS를 실행만 한다 |
+
+- AMD·Intel도 구조가 같다. AMD는 Vulkan 드라이버 안 컴파일러(Linux의 Mesa RADV는 ACO), 커널 드라이버 `amdgpu`, GPU 쪽 명령 처리기 펌웨어(CP·MES)가 있다. Intel은 드라이버 안 IGC 컴파일러와 GuC 펌웨어가 있다.
+- 즉 컴파일러는 GPU 칩 위에서 돌지 않는다. **CPU에서 도는 드라이버 라이브러리**가 컴파일하고, 결과(SASS)를 VRAM에 복사해 둔다.
+
+**칩 자체가 번역을 하는 경우**
+- **x86 CPU의 디코더**: x86 명령을 내부 µop로 쪼갠다. 컴파일러는 아니고, 명령 하나씩 하드웨어로 번역한다.
+- **Transmeta Crusoe(2000), NVIDIA Denver(2014)**: 칩에 딸린 펌웨어가 x86 또는 ARM 코드를 실행 중에 칩 고유 명령으로 다시 컴파일했다(code morphing, dynamic code optimization). "하드웨어에 컴파일러가 들어 있는" 드문 예이고, GPU는 이 방식을 쓰지 않는다.
+
+### 설치부터 실행까지 하드웨어에서 일어나는 순서
+1. **드라이버 설치**: 커널 모드 드라이버, 사용자 모드 드라이버 라이브러리, GPU 펌웨어 파일이 디스크에 깔린다. Vulkan 드라이버는 Vulkan 로더가 찾을 수 있게 자기 위치를 매니페스트(JSON 파일·레지스트리)에 등록한다.
+2. **부팅**: OS가 PCIe 장치를 하나씩 열거하며 vendor ID(NVIDIA = `0x10DE`)와 device ID로 GPU를 찾고, 맞는 커널 모드 드라이버를 올린다.
+3. **GPU 초기화**: 커널 드라이버가 GPU의 BAR(장치 레지스터 창, VRAM 창)를 CPU 주소 공간에 매핑한다. 펌웨어를 GSP에 올려 GPU를 깨우고, GPU용 페이지 테이블을 만든다.
+4. **앱 시작**: CUDA 앱은 CUDA 런타임이 `libcuda`(`nvcuda.dll`)를 불러온다. Vulkan 앱은 Vulkan 로더(`vulkan-1`)가 매니페스트에서 NVIDIA 구현을 찾아 불러온다.
+5. **자원 받기**: 사용자 모드 드라이버가 커널 드라이버에 GPU 컨텍스트, VRAM, 명령 채널을 요청한다. 커널 드라이버가 GPU 페이지 테이블과 GPFIFO를 만들어 준다.
+6. **최종 컴파일**: 앱에 든 PTX·SPIR-V를 사용자 모드 드라이버 안 컴파일러가 SASS로 바꿔 VRAM에 복사한다. 맞는 SASS가 이미 앱에 있거나 캐시에 있으면 건너뛴다.
+7. **실행**: 아래 ③(명령 스트림 → doorbell)과 ④(호스트 인터페이스 → 작업 분배기 → SM)로 이어진다.
+
 ## CUDA와 Vulkan — 설치한 컴파일러에서 GPU 하드웨어까지
-Vulkan도 CUDA처럼 **컴파일러를 설치해서 쓰는 경로**다. 두 경로 모두 같은 4단계를 거친다.
-1. 빌드할 때 내가 설치한 컴파일러가 중간 표현을 만든다.
+앱을 만드는 쪽에서 보면 Vulkan도 CUDA처럼 **개발자가 컴파일러를 설치해 빌드하는 경로**다. 두 경로 모두 같은 4단계를 거친다.
+1. 빌드할 때 개발자가 설치한 컴파일러가 중간 표현을 만든다.
 2. 실행할 때 드라이버 안의 컴파일러가 GPU 기계어(NVIDIA는 SASS)로 바꾼다.
 3. CPU가 명령 스트림을 써서 GPU에 일을 넘긴다.
 4. GPU 하드웨어가 그리드를 블록으로 쪼개 SM에서 실행한다.
@@ -121,7 +148,7 @@ Vulkan도 CUDA처럼 **컴파일러를 설치해서 쓰는 경로**다. 두 경�
   <text x="452" y="36">GPU 하드웨어</text>
 </g>
 <g font-size="9.5" fill="var(--sub)">
-  <text x="28" y="56">① 빌드할 때 — 설치한 컴파일러</text>
+  <text x="28" y="56">① 빌드할 때 — 개발자가 설치한 컴파일러</text>
   <text x="28" y="124">② 실행할 때 — 드라이버 안 컴파일러</text>
   <text x="28" y="192">③ 일 넘기기 — 명령 스트림</text>
 </g>
@@ -156,7 +183,7 @@ Vulkan도 CUDA처럼 **컴파일러를 설치해서 쓰는 경로**다. 두 경�
   <path d="M732 132 V144" marker-end="url(#gc2)"/>
 </g>
 </svg>
-<figcaption class="figcap">그림 — 컴파일은 두 번(빌드 때 내가 설치한 컴파일러, 실행 때 드라이버) 일어나고, 일을 넘기는 것은 메모리에 쓴 명령 스트림이다. GPU 쪽 경로는 CUDA와 Vulkan이 같다</figcaption>
+<figcaption class="figcap">그림 — 컴파일은 두 번(빌드 때 개발자가 설치한 컴파일러, 실행 때 사용자 PC의 드라이버) 일어나고, 일을 넘기는 것은 메모리에 쓴 명령 스트림이다. GPU 쪽 경로는 CUDA와 Vulkan이 같다</figcaption>
 </figure>
 
 **용어 대응**
@@ -172,7 +199,7 @@ Vulkan도 CUDA처럼 **컴파일러를 설치해서 쓰는 경로**다. 두 경�
 | 전역 메모리 포인터 | storage buffer (descriptor로 연결) | VRAM |
 | stream | queue + command buffer | 명령 스트림을 받는 채널 |
 
-### ① 빌드할 때 — 설치하는 컴파일러
+### ① 빌드할 때 — 개발자가 설치하는 컴파일러
 - **CUDA**: CUDA Toolkit을 설치하면 `nvcc`가 생긴다.
 	- `nvcc`는 `.cu` 파일을 host 코드와 device 코드로 나눈다. host 코드는 일반 C++ 컴파일러(GCC·MSVC)로 보낸다.
 	- device 코드는 NVVM(LLVM 기반)이 PTX로 만들고, `ptxas`가 그 PTX를 대상 세대의 SASS(cubin)로 바꾼다. 둘을 fatbinary로 묶어 실행 파일 안에 넣는다.
@@ -244,6 +271,10 @@ Tenstorrent·TPU 같은 칩은 GPU가 아니라 **AI 가속기**다. 첫 화면 
 - NVIDIA, *CUDA Binary Utilities* — `cuobjdump`·`nvdisasm`으로 SASS 보기
 - NVIDIA, *Kepler GK110 Architecture Whitepaper*(2012) — Grid Management Unit과 CUDA Work Distributor
 - NVIDIA, [open-gpu-doc](https://github.com/NVIDIA/open-gpu-doc) — 호스트 인터페이스, GPFIFO·pushbuffer 형식
+- NVIDIA, *Linux Driver README* — 드라이버가 설치하는 구성 요소(`libcuda.so`, `libnvidia-ptxjitcompiler.so`, `libnvidia-glvkspirv.so`, `nvidia.ko`)
+- NVIDIA, [open-gpu-kernel-modules](https://github.com/NVIDIA/open-gpu-kernel-modules) — 커널 모드 드라이버, GSP 펌웨어
+- Khronos, *Vulkan Loader Interface* 문서 — 매니페스트(ICD JSON)로 드라이버를 찾는 방식
+- Transmeta, Code Morphing Software(Dehnert 외, CGO 2003) · NVIDIA Denver(Boggs 외, IEEE Micro 2015)
 - Khronos, *Vulkan 1.3 Specification* — Shaders, Pipelines(파이프라인 캐시), Command Buffers, Dispatching Commands, Synchronization
 - Khronos, *SPIR-V Specification*
 - LunarG Vulkan SDK, Google shaderc(`glslc`), Khronos glslang 문서
