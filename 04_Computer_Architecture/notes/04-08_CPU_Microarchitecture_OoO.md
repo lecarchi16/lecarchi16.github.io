@@ -26,6 +26,76 @@ status: draft
   - **동작** — 스토어는 커밋 전까지 버퍼 대기, 로드는 앞선 스토어와의 주소 충돌 검사(store-to-load 포워딩), 그 아래 L1D–L2–L3 캐시 계층·프리페처.
   - **MLP** — OoO 윈도가 깊을수록 동시에 띄울 수 있는 미스 수가 늘어 메모리 지연을 겹쳐 숨긴다.
 
+<figure>
+<svg viewBox="0 0 800 440" role="img" aria-label="CPU 칩 안의 코어 포함 구조와, 코어 하나의 리네임·ROB 동작 확대">
+<defs><marker id="wcs0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<!-- 왼쪽: 칩 전체 -->
+<rect x="16" y="28" width="404" height="400" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="28" y="48" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">CPU 칩</text>
+<rect x="28" y="60" width="24" height="252" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="40" y="186" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 40 186)">코어 N</text>
+<text x="64" y="190" text-anchor="middle" font-size="12" fill="var(--sub)">⋯</text>
+<rect x="76" y="60" width="24" height="252" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="88" y="186" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 88 186)">코어 2</text>
+<rect x="106" y="60" width="24" height="252" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="118" y="186" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 118 186)">코어 1</text>
+<rect x="140" y="60" width="268" height="252" rx="6" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5"/>
+<rect x="140" y="60" width="268" height="22" rx="6" fill="var(--accent-soft)"/>
+<text x="274" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">코어 0</text>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="150" y="90" width="248" height="22" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="274" y="105">프런트엔드 — 분기예측 · L1I · 디코드 · μop 캐시</text>
+  <rect x="150" y="117" width="248" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="274" y="132">리네임 / 할당 (RAT · ROB 항목 배정)</text>
+  <rect x="150" y="144" width="248" height="22" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="274" y="159">스케줄러 (예약 스테이션)</text>
+  <rect x="150" y="171" width="248" height="22" rx="4" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="274" y="186">실행 포트 — ALU · FP/SIMD · 분기 · AGU</text>
+  <rect x="150" y="198" width="248" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="274" y="213">ROB — 프로그램 순서로 커밋</text>
+  <rect x="150" y="225" width="248" height="22" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="274" y="240">LSQ (로드/스토어 큐)</text>
+  <rect x="150" y="252" width="248" height="22" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="274" y="267">L1 데이터 캐시</text>
+  <rect x="150" y="279" width="248" height="22" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="274" y="294">L2 캐시 (코어 전용)</text>
+  <rect x="28" y="322" width="380" height="24" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="218" y="338">코어 간 연결망 (링 · 메시)</text>
+  <rect x="28" y="354" width="380" height="24" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="218" y="370">공유 L3 캐시 (LLC, 코어마다 슬라이스 하나)</text>
+  <rect x="28" y="386" width="222" height="30" rx="4" fill="var(--mem)" fill-opacity="0.35" stroke="var(--mem)"/><text x="139" y="405">메모리 컨트롤러 → DRAM</text>
+  <rect x="258" y="386" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--line-2)"/><text x="333" y="405">PCIe · I/O</text>
+</g>
+<!-- 확대 표시 -->
+<path d="M398 117 L440 28" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<path d="M398 220 L440 428" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<!-- 오른쪽: 리네임과 ROB -->
+<rect x="440" y="28" width="344" height="400" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="452" y="48" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">확대 — 리네임과 ROB</text>
+<rect x="456" y="60" width="312" height="74" rx="5" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="468" y="77" font-size="10" font-weight="700" fill="var(--fg)">명령 (프로그램 순서)</text>
+<text x="468" y="95" font-size="10" fill="var(--fg)">I1: r1 ← r2 + r3</text>
+<text x="468" y="111" font-size="10" fill="var(--fg)">I2: r4 ← load [r1]</text><text x="620" y="111" font-size="9" fill="var(--sub)">캐시 미스</text>
+<text x="468" y="127" font-size="10" fill="var(--fg)">I3: r1 ← r5 × 2</text><text x="620" y="127" font-size="9" fill="var(--sub)">r1을 다시 씀 (WAW)</text>
+<rect x="456" y="146" width="148" height="118" rx="5" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="468" y="163" font-size="10" font-weight="700" fill="var(--fg)">RAT (아키텍처 → 물리)</text>
+<g font-size="10" fill="var(--fg)">
+  <text x="468" y="183">r1 → p9</text><text x="530" y="183" font-size="9" fill="var(--sub)">p1 → p7 → p9</text>
+  <text x="468" y="199">r2 → p2</text>
+  <text x="468" y="215">r3 → p3</text>
+  <text x="468" y="231">r4 → p8</text>
+  <text x="468" y="247">r5 → p5</text>
+</g>
+<rect x="616" y="146" width="152" height="54" rx="5" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/>
+<text x="628" y="163" font-size="10" font-weight="700" fill="var(--fg)">프리 리스트</text>
+<text x="628" y="185" font-size="10" fill="var(--fg)">p10 · p11 · p12 …</text>
+<text x="616" y="224" font-size="9" fill="var(--sub)">같은 r1이어도 I1 → p7, I3 → p9</text>
+<text x="616" y="240" font-size="9" fill="var(--sub)">WAW 의존성이 사라진다</text>
+<rect x="456" y="276" width="312" height="104" rx="5" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="468" y="293" font-size="10" font-weight="700" fill="var(--fg)">ROB (오래된 것 → 최신)</text>
+<g font-size="10" text-anchor="middle" fill="var(--fg)">
+  <rect x="464" y="302" width="96" height="44" rx="4" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="512" y="320">I1 · p7</text><text x="512" y="336" font-size="9">완료 ✓</text>
+  <rect x="566" y="302" width="96" height="44" rx="4" fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)"/><text x="614" y="320">I2 · p8</text><text x="614" y="336" font-size="9">미스 대기</text>
+  <rect x="668" y="302" width="92" height="44" rx="4" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/><text x="714" y="320">I3 · p9</text><text x="714" y="336" font-size="9">완료 ✓</text>
+</g>
+<text x="512" y="366" text-anchor="middle" font-size="9" fill="var(--sub)">head — 커밋 위치</text>
+<text x="714" y="366" text-anchor="middle" font-size="9" fill="var(--sub)">tail — 새 항목</text>
+<text x="456" y="400" font-size="9.5" fill="var(--sub)">I1은 커밋하면서 이전 r1의 p1을 프리 리스트에 돌려준다.</text>
+<text x="456" y="416" font-size="9.5" fill="var(--sub)">I3은 끝났어도 I2가 커밋될 때까지 기다린다 — 겉보기 순서 유지.</text>
+</svg>
+<figcaption class="figcap">그림 — CPU 칩 → 코어 → 코어 안 블록으로 들어가는 포함 구조. 오른쪽은 리네임이 같은 아키텍처 레지스터를 서로 다른 물리 레지스터로 나눠 WAW를 없애고, ROB가 완료 순서와 상관없이 프로그램 순서로만 커밋하는 모습</figcaption>
+</figure>
+
 **x86 대 ARM·RISC-V 지형.**
 - **프런트엔드에서 갈림** — x86은 가변 길이 디코드가 병목이라 μop 캐시·클러스터 디코드(Zen 5의 2×4)로 우회, 고정 길이인 ARM은 디코더를 그냥 넓힌다(Cortex-X925 10-wide 디코드).
 - **메모리 모델** — x86은 TSO라 LSQ가 강한 순서를 지켜야 하고, ARM·RISC-V(RVWMO)는 약한 모델이라 재배열 여지가 크다.

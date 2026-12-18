@@ -83,6 +83,79 @@ Channel은 독립된 데이터 경로, rank는 그 경로에 연결된 DRAM 칩 
 
 실제 주소가 channel·rank·bank·row·column으로 나뉘는 방식은 메모리 컨트롤러와 제품에 따라 달라질 수 있다. 논문에서 주소 매핑을 따로 정의하는 이유도 이 계층에 요청을 어떻게 흩어 놓는지가 병렬성과 충돌을 바꾸기 때문이다.
 
+<figure>
+<svg viewBox="0 0 800 440" role="img" aria-label="메모리 컨트롤러에서 DIMM·랭크·DRAM 칩·뱅크 그룹·뱅크로 들어가는 포함 구조와 뱅크 하나의 셀 배열·row buffer 확대">
+<defs><marker id="wdr0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--sub)"/></marker></defs>
+<!-- 왼쪽: 메모리 시스템 -->
+<rect x="16" y="28" width="404" height="400" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="28" y="48" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">메모리 시스템 (DDR4 기준)</text>
+<rect x="28" y="58" width="380" height="26" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="218" y="75" text-anchor="middle" font-size="10" fill="var(--fg)">메모리 컨트롤러 (CPU 다이 안)</text>
+<path d="M218 84 V102" fill="none" stroke="var(--sub)" marker-end="url(#wdr0)"/>
+<text x="228" y="97" font-size="9" fill="var(--sub)">채널 — 64비트 데이터 버스 + 명령·주소선</text>
+<rect x="28" y="106" width="380" height="86" rx="6" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="40" y="123" font-size="10" font-weight="700" fill="var(--fg)">DIMM · 랭크 0</text>
+<text x="132" y="123" font-size="9" fill="var(--sub)">x8 칩 8개가 64비트를 8비트씩 나눠 맡는다</text>
+<g font-size="9" text-anchor="middle" fill="var(--fg)">
+  <rect x="40" y="134" width="40" height="40" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="60" y="158">칩 0</text>
+  <rect x="86" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="106" y="158">칩 1</text>
+  <rect x="132" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="152" y="158">칩 2</text>
+  <rect x="178" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="198" y="158">칩 3</text>
+  <rect x="224" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="244" y="158">칩 4</text>
+  <rect x="270" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="290" y="158">칩 5</text>
+  <rect x="316" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="336" y="158">칩 6</text>
+  <rect x="362" y="134" width="40" height="40" rx="4" fill="var(--inset)" stroke="var(--line-2)"/><text x="382" y="158">칩 7</text>
+</g>
+<path d="M40 174 L28 222" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<path d="M80 174 L408 222" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<rect x="28" y="222" width="380" height="194" rx="6" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="40" y="240" font-size="10" font-weight="700" fill="var(--fg)">DRAM 칩 하나 (x8)</text>
+<text x="160" y="240" font-size="9" fill="var(--sub)">뱅크 그룹 4개 × 뱅크 4개 = 뱅크 16개</text>
+<g font-size="9" fill="var(--sub)">
+  <rect x="40" y="252" width="172" height="72" rx="5" fill="var(--inset)" stroke="var(--line-2)"/><text x="48" y="266">뱅크 그룹 0</text>
+  <rect x="224" y="252" width="172" height="72" rx="5" fill="var(--inset)" stroke="var(--line-2)"/><text x="232" y="266">뱅크 그룹 1</text>
+  <rect x="40" y="334" width="172" height="72" rx="5" fill="var(--inset)" stroke="var(--line-2)"/><text x="48" y="348">뱅크 그룹 2</text>
+  <rect x="224" y="334" width="172" height="72" rx="5" fill="var(--inset)" stroke="var(--line-2)"/><text x="232" y="348">뱅크 그룹 3</text>
+</g>
+<g fill="var(--mem)" fill-opacity="0.25" stroke="var(--mem)">
+  <rect x="48" y="276" width="34" height="34" rx="3"/><rect x="89" y="276" width="34" height="34" rx="3"/><rect x="130" y="276" width="34" height="34" rx="3"/><rect x="171" y="276" width="34" height="34" rx="3"/>
+  <rect x="232" y="276" width="34" height="34" rx="3"/><rect x="273" y="276" width="34" height="34" rx="3"/><rect x="314" y="276" width="34" height="34" rx="3"/>
+  <rect x="48" y="358" width="34" height="34" rx="3"/><rect x="89" y="358" width="34" height="34" rx="3"/><rect x="130" y="358" width="34" height="34" rx="3"/><rect x="171" y="358" width="34" height="34" rx="3"/>
+  <rect x="232" y="358" width="34" height="34" rx="3"/><rect x="273" y="358" width="34" height="34" rx="3"/><rect x="314" y="358" width="34" height="34" rx="3"/><rect x="355" y="358" width="34" height="34" rx="3"/>
+</g>
+<rect x="355" y="276" width="34" height="34" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+<!-- 확대 표시 -->
+<path d="M389 276 L440 28" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<path d="M389 310 L440 428" fill="none" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<!-- 오른쪽: 뱅크 하나 -->
+<rect x="440" y="28" width="344" height="400" rx="8" fill="var(--inset)" stroke="var(--line-2)"/>
+<text x="452" y="48" font-size="10" letter-spacing="1.5" font-weight="700" fill="var(--sub)">확대 — 뱅크 하나</text>
+<text x="456" y="66" font-size="9" fill="var(--sub)">ACT: 행 주소</text>
+<text x="768" y="66" text-anchor="end" font-size="9" fill="var(--sub)">셀 = 트랜지스터 1 + 커패시터 1</text>
+<rect x="456" y="74" width="40" height="226" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="476" y="187" text-anchor="middle" font-size="10" fill="var(--fg)" transform="rotate(-90 476 187)">행 디코더</text>
+<rect x="504" y="74" width="264" height="226" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<g stroke="var(--line-2)" stroke-width="1">
+  <path d="M504 98 H768 M504 126 H768 M504 182 H768 M504 210 H768 M504 238 H768 M504 266 H768"/>
+  <path d="M528 74 V300 M556 74 V300 M584 74 V300 M612 74 V300 M640 74 V300 M668 74 V300 M696 74 V300 M724 74 V300 M752 74 V300"/>
+</g>
+<path d="M496 154 H768" stroke="var(--accent)" stroke-width="2.5"/>
+<rect x="590" y="139" width="168" height="14" rx="3" fill="var(--card)"/>
+<text x="674" y="150" text-anchor="middle" font-size="9" fill="var(--accent)">ACT로 연 행 (워드라인 하나)</text>
+<rect x="504" y="310" width="264" height="32" rx="4" fill="var(--mem)" fill-opacity="0.3" stroke="var(--mem)"/>
+<text x="636" y="324" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">센스 앰프 = row buffer</text>
+<text x="636" y="337" text-anchor="middle" font-size="9" fill="var(--sub)">열린 행 전체(칩당 1KB)를 붙잡아 둔다</text>
+<text x="456" y="370" font-size="9" fill="var(--sub)">열 주소</text>
+<path d="M488 367 H500" fill="none" stroke="var(--sub)" marker-end="url(#wdr0)"/>
+<rect x="504" y="354" width="264" height="26" rx="4" fill="var(--card)" stroke="var(--line-2)"/>
+<text x="636" y="371" text-anchor="middle" font-size="10" fill="var(--fg)">열 디코더 — READ/WRITE가 고른 열만 통과</text>
+<path d="M636 380 V390" fill="none" stroke="var(--sub)" marker-end="url(#wdr0)"/>
+<rect x="566" y="394" width="140" height="24" rx="4" fill="var(--cmp)" fill-opacity="0.3" stroke="var(--cmp)"/>
+<text x="636" y="410" text-anchor="middle" font-size="10" fill="var(--fg)">데이터 I/O (8비트 × burst 8)</text>
+</svg>
+<figcaption class="figcap">그림 — 메모리 컨트롤러 → 채널 → DIMM·랭크 → DRAM 칩 → 뱅크 그룹 → 뱅크로 들어가는 포함 구조. 오른쪽은 뱅크 하나: ACT가 행 하나를 열어 센스 앰프(row buffer)로 읽어 오고, READ/WRITE가 그중 열만 골라 내보내며, PRE가 행을 닫는다</figcaption>
+</figure>
+
 ## 4. 단계별 동작 다이어그램
 
 <figure>
