@@ -2120,12 +2120,6 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .home .rbox h4 a { color:inherit; }
 .home .subfields { margin-top:var(--sp-3); }
 .home .subfields a.sf:hover { color:var(--fg); text-decoration:none; border-color:var(--line-2); }
-.toc { margin-top:var(--sp-7); }
-.toc details { border-top:1px solid var(--line); padding:var(--sp-3) 0; }
-.toc summary { cursor:pointer; font-weight:700; }
-.toc summary span { color:var(--sub); font-weight:400; margin-left:6px; }
-.toc .grp { margin-top:var(--sp-3); }
-.toc .links { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:4px; word-break:keep-all; }
 @media (max-width:760px) { .flow li { grid-template-columns:minmax(0,1fr); } .flow .step { padding:0; }
   .flow li + li::before { display:none; } }
 .theory { border:2px solid var(--accent); border-radius:14px; background:var(--accent-soft); padding:var(--sp-3); margin-bottom:var(--sp-7); }
@@ -2141,9 +2135,6 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .layer .lname small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin-top:2px; word-break:keep-all; }
 .layer .lbody { padding:var(--sp-4); min-width:0; }
 .layer .lbody .subfields { margin:0; }
-.skip { margin-top:var(--sp-3); font-size:var(--fs-sm); line-height:1.7; color:var(--sub); word-break:keep-all; }
-.skip b { display:block; font-weight:600; color:var(--fg); }
-.skip em, .pairs em { font-style:normal; color:var(--fg); font-size:var(--fs-2xs); font-weight:700; }
 .joint { display:grid; grid-template-columns:230px minmax(0,1fr); }
 .joint .arrow { display:flex; flex-direction:column; align-items:center; padding:2px 0; color:var(--accent); }
 .joint .arrow i { width:2px; flex:1; min-height:14px; background:var(--accent); }
@@ -2151,7 +2142,6 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .joint .jbody { padding:var(--sp-2) var(--sp-4); border-left:2px solid var(--accent); margin:var(--sp-2) 0;
   font-size:var(--fs-sm); line-height:1.7; word-break:keep-all; min-width:0; }
 .joint .jbody b { color:var(--fg); }
-.joint .jbody .pairs, .joint .jbody .none { color:var(--sub); }
 .branch { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--sp-4); }
 .branch .layer { grid-template-columns:minmax(0,1fr); }
 .branch .layer .lname { border-right:0; border-bottom:1px solid var(--line); }
@@ -2162,22 +2152,17 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
   .joint .arrow i { width:2px; height:18px; flex:none; } .joint .arrow em { display:none; } }
 </style>
 <main class="home">
-  {% macro names(ns) %}{% for n in ns %}{% if n.layer and (loop.first or loop.previtem.layer != n.layer) %}{% if not loop.first %} · {% endif %}<em>{{n.layer}}</em> {% elif not loop.first %}, {% endif %}<a href="{{n.href}}">{{n.text}}</a>{% endfor %}{% endmacro %}
-  {% macro rows(rs) %}{% for r in rs %}<div>{{ names(r.left) }} ↔ {{ names(r.right) }}</div>{% endfor %}{% endmacro %}
   {% macro layer(s) %}
-    {% if s.joint %}
+    {% if s.meet %}
     <div class="joint">
       <div class="arrow" aria-hidden="true"><i></i><em>▼</em></div>
-      <div class="jbody"><b>{{s.joint.meet}}</b>
-        {% if s.joint.rows %}<div class="pairs">{{ rows(s.joint.rows) }}</div>{% endif %}
-      </div>
+      <div class="jbody"><b>{{s.meet}}</b></div>
     </div>
     {% endif %}
     <section class="layer">
       <div class="lname"><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
       <div class="lbody">
         <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
-        {% if s.skip %}<div class="skip"><b>층을 건너 이어짐</b>{{ rows(s.skip) }}</div>{% endif %}
       </div>
     </section>
   {% endmacro %}
@@ -2188,7 +2173,6 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
       <div class="lname"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small></div>
       <div class="lbody">
         <div class="subfields">{% for c in th.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
-        {% if th.skip %}<div class="skip"><b>각 층과 이어짐</b>{{ rows(th.skip) }}</div>{% endif %}
       </div>
     </div>
     <div class="stack">
@@ -2197,21 +2181,5 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
     </div>
   </div>
 
-  <section class="toc">
-    <div class="rh2">전체 노트</div>
-    {% for s in sections %}
-    <details id="{{s.dir}}">
-      <summary>{{s.label}}<span>{{s.n}}편</span></summary>
-      {% for g in s.toc %}
-      <div class="grp">{% if g.label %}<div class="eyebrow">{{g.label}}</div>{% endif %}
-        <div class="links">{% for l in g.links %}<a href="{{l.href}}">{{l.text}}</a>{% endfor %}</div>
-      </div>
-      {% endfor %}
-    </details>
-    {% endfor %}
-  </section>
-  <script>(function(){ function openHash(){ var d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } }
-    openHash(); window.addEventListener('hashchange', openHash); })();</script>
 </main>
 </body></html>

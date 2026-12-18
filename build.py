@@ -25,6 +25,7 @@ FIELDS = [("Theory_of_Computation", "계산 이론", "01_Theory_of_Computation",
           ("Computer_Graphics", "그래픽스", "05_Computer_Graphics", "CS_Domains/Graphics/Computer_Graphics")]
 ARCH_LABEL = "컴퓨터 아키텍처"
 ARCH_DIR = "04_Computer_Architecture"
+ARCH_FIRST = "00-01_System_Data_Movement"  # 상단 메뉴가 여는 첫 단원 — 왼쪽에 전체 목차
 ARCH_STUDY = "Computer_Architecture/Notes"
 ARCH_NOTES = ROOT / ARCH_DIR / "notes"
 # 상대 링크를 풀 때만 쓰는 가상의 Study\CS 뿌리 — 실제 파일시스템은 보지 않는다
@@ -380,7 +381,7 @@ def bad_targets(text, out_rel=None):
 
 def site_nav(depth, fields):
     up = "../" * depth
-    arch = (f"{up}index.html#{ARCH_DIR}", ARCH_LABEL, f"/{ARCH_DIR}/")
+    arch = (f"{up}{ARCH_DIR}/{ARCH_FIRST}.html", ARCH_LABEL, f"/{ARCH_DIR}/")
     items = [(f"{up}{f['dir']}/index.html", f["label"], f"/{f['dir']}/") for f in fields]
     items.insert(next(i for i, f in enumerate(fields) if f["dir"] > ARCH_DIR), arch)
     return "".join(f'    <a href="{h}" data-m="{re.escape(m)}">{t}</a>\n' for h, t, m in items)
@@ -390,33 +391,6 @@ def public_head(title, depth, fields):
     up = "../" * depth
     return (TPL["head"].replace("@TITLE@", html.escape(title)).replace("@BRANDHREF@", f"{up}index.html")
             .replace("@AXISNAV@", site_nav(depth, fields)).replace("@UP@", up))
-
-
-def home_sections(groups, fields):
-    """첫 화면의 분야 목록 — 폴더 번호 순서(계산 이론 → … → 그래픽스)."""
-    def href(d, stem):
-        return f"{d}/{quote(stem, safe='-_.')}.html"
-
-    arch = {"dir": ARCH_DIR, "label": ARCH_LABEL, "focus": True,
-            "n": sum(len(g["topics"]) for g in groups),
-            "start": href(ARCH_DIR, groups[0]["topics"][0]["stem"]),
-            "chips": [{"href": href(ARCH_DIR, g["topics"][0]["stem"]), "text": f"{g['label']} {len(g['topics'])}"}
-                      for g in groups],
-            "more": 0,
-            "toc": [{"label": g["label"], "links": [{"href": href(ARCH_DIR, t["stem"]), "text": t["name"]}
-                                                    for t in g["topics"]]} for g in groups]}
-    out = []
-    for f in fields:
-        links = [{"href": href(f["dir"], n["stem"]),
-                  "text": (f"{n['num']}. " if n.get("num") else "") + n["title"]} for n in f["notes"]]
-        out.append({"dir": f["dir"], "label": f["label"], "focus": False, "n": len(f["notes"]),
-                    "start": f"{f['dir']}/index.html",
-                    "chips": [{"href": f"{f['dir']}/index.html", "text": "개요"}] + [
-                        {"href": l["href"], "text": short_title(n["title"])} for l, n in zip(links[:8], f["notes"][:8])],
-                    "more": max(0, len(f["notes"]) - 8),
-                    "toc": [{"label": None, "links": [{"href": f"{f['dir']}/index.html", "text": "분야 개요"}] + links}]})
-    out.append(arch)
-    return sorted(out, key=lambda s: s["dir"])
 
 
 def note_links(pages, linker):
@@ -472,54 +446,15 @@ def linked_pairs(links, by_out):
     return pairs
 
 
-def group_pairs(pairs):
-    """(왼쪽, 오른쪽) 쌍 묶기 — 왼쪽 기준·오른쪽 기준 중 줄이 적은 쪽으로 한 노트에 여러 노트를 붙인다."""
-    def by(side):
-        g = {}
-        for pr in pairs:
-            g.setdefault(pr[side]["href"], (pr[side], []))[1].append(pr[1 - side])
-        rows = []
-        for one, many in g.values():
-            many = sorted({m["href"]: m for m in many}.values(), key=lambda m: (m.get("li", 0), m["text"]))
-            rows.append({"left": [one], "right": many} if side == 0 else {"left": many, "right": [one]})
-        return sorted(rows, key=lambda r: (-len(r["left"]) - len(r["right"]), r["left"][0]["text"]))
-    if not pairs:
-        return []
-    return min(by(0), by(1), key=len)
-
-
-def stage_flow(pages, links):
-    """첫 화면 층: 층마다 대표 노트, 이웃 층과 맞닿는 곳에 실제로 링크된 노트 쌍, 층을 건너뛴 링크."""
+def stage_flow(pages):
+    """첫 화면 층: 층마다 대표 노트와 아래 층과 맞닿는 곳 한 줄."""
     by_out = {p["out"]: p for p in pages if p["kind"] != "field"}
     by_stem = {p["stem"]: p for p in by_out.values()}
-    stage = {o: stage_of(p) for o, p in by_out.items()}
-
-    def note(o, layer=None):
-        n = {"href": quote(o, safe="/.-_"), "text": short_title(by_out[o]["title"])}
-        if layer is not None:
-            n["layer"], n["li"] = STAGES[layer][0], layer
-        return n
-
-    joint, skip = {}, {}
-    for a, b in linked_pairs(links, by_out):
-        if stage[a] == stage[b]:
-            continue
-        if stage[a] > stage[b]:
-            a, b = b, a  # 칩 쪽 노트가 왼쪽
-        if STAGES[stage[b]][4] == stage[a]:
-            joint.setdefault(stage[b], []).append((note(a), note(b)))
-        elif stage[b] == THEORY:  # 바탕은 틀 머리에만 적는다
-            skip.setdefault(THEORY, []).append((note(b), note(a, stage[a])))
-        else:
-            skip.setdefault(stage[a], []).append((note(a), note(b, stage[b])))
-            skip.setdefault(stage[b], []).append((note(b), note(a, stage[a])))
-    layers = []
-    for i, (title, desc, stems, meet, below) in enumerate(STAGES):
-        layers.append({"title": title, "desc": desc,
-                       "chips": [note(by_stem[s]["out"]) for s in stems if s in by_stem],
-                       "total": sum(1 for v in stage.values() if v == i),
-                       "skip": group_pairs(skip.get(i, [])),
-                       "joint": {"meet": meet, "rows": group_pairs(joint.get(i, []))} if meet else None})
+    stage = [stage_of(p) for p in by_out.values()]
+    layers = [{"title": title, "desc": desc, "meet": meet, "total": stage.count(i),
+               "chips": [{"href": quote(by_stem[s]["out"], safe="/.-_"), "text": short_title(by_stem[s]["title"])}
+                         for s in stems if s in by_stem]}
+              for i, (title, desc, stems, meet, below) in enumerate(STAGES)]
     kids = {i: [j for j, st in enumerate(STAGES) if st[4] == i] for i in range(len(STAGES))}
 
     def chain(i):  # 가지가 하나뿐인 동안 위로 따라간다
@@ -601,7 +536,7 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html_out, encoding="utf-8")
         index_html = render_template_string(public_head(SITE_BRAND, 0, fields) + TPL["index"],
-                                            sections=home_sections(groups, fields), stages=stage_flow(pages, links))
+                                            stages=stage_flow(pages))
         (OUT / "index.html").write_text(index_html, encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
