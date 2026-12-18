@@ -481,10 +481,19 @@ def stage_flow(pages, links):
         key = tuple(sorted((sa, sb)))
         count[key] = count.get(key, 0) + 1
         examples.setdefault(key, []).append(f"{short_title(by_out[a]['title'])} ↔ {short_title(by_out[b]['title'])}")
+    # 칩 = 대표 노트 + 다른 층과 실제로 이어진 노트. 선은 칩끼리만 긋는다
+    cross = [(a, b) for a, b in linked_pairs(links, by_out) if stage[a] != stage[b]]
+    joined = {}
+    for a, b in cross:
+        joined.setdefault(a, set()).add(b)
+        joined.setdefault(b, set()).add(a)
     out = []
     for i, (title, desc, side, stems) in enumerate(STAGES):
-        chips = [{"href": quote(by_stem[s]["out"], safe="/.-_"), "text": short_title(by_stem[s]["title"])}
-                 for s in stems if s in by_stem]
+        shown = [by_stem[s]["out"] for s in stems if s in by_stem]
+        shown += sorted((o for o in joined if stage[o] == i and o not in shown), key=lambda o: by_out[o]["stem"])
+        chips = [{"href": quote(o, safe="/.-_"), "text": short_title(by_out[o]["title"]), "o": o,
+                  "tip": ", ".join(sorted(short_title(by_out[x]["title"]) for x in joined.get(o, ())))}
+                 for o in shown]
         others = [{"j": j, "stage": STAGES[j][0], "n": count[tuple(sorted((i, j)))],
                    "ex": "; ".join(sorted(examples[tuple(sorted((i, j)))])[:3])}
                   for j in range(len(STAGES)) if j != i and tuple(sorted((i, j))) in count]
@@ -492,10 +501,10 @@ def stage_flow(pages, links):
         if i + 1 < len(STAGES):
             key = (i, i + 1)
             nxt = {"n": count.get(key, 0), "ex": "; ".join(sorted(examples.get(key, []))[:2])}
-        far = [o for o in others if abs(o["j"] - i) > 1]
-        out.append({"n": i + 1, "title": title, "desc": desc, "side": side, "chips": chips, "far": far, "next": nxt,
+        out.append({"n": i + 1, "title": title, "desc": desc, "side": side, "chips": chips, "next": nxt,
                     "total": sum(1 for s in stage.values() if s == i)})
-    return out
+    edges = [{"a": a, "b": b, "far": abs(stage[a] - stage[b]) > 1} for a, b in sorted(cross)]
+    return {"layers": out, "edges": json.dumps(edges, ensure_ascii=False)}
 
 
 def field_connections(page, pages, links):

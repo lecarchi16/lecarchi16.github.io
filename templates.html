@@ -2136,34 +2136,73 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .layer .lname .side { display:block; font-size:var(--fs-2xs); font-weight:700; letter-spacing:.04em; color:var(--sub); margin-bottom:4px; }
 .layer .lbody { padding:var(--sp-4); min-width:0; }
 .layer .lbody .subfields { margin:0; }
-.layer .far { margin-top:var(--sp-2); color:var(--sub); font-size:var(--fs-sm); word-break:keep-all; }
-.layer .far span { border-bottom:1px dotted var(--line-2); cursor:help; }
 .layer.app .lname { background:var(--accent-soft); border-left-color:var(--accent); }
 .layer.sw .lname { background:var(--inset); border-left-color:var(--accent); }
 .layer.edge { border-top:2px solid var(--fg); border-bottom:2px solid var(--fg); }
 .layer.edge .lname { background:var(--bg); border-left-color:var(--fg); }
 .layer.hw .lname { background:var(--inset); border-left-color:var(--mem); }
-.joint { display:flex; justify-content:center; align-items:center; gap:var(--sp-2); padding:3px var(--sp-3);
-  border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg);
-  color:var(--sub); font-size:var(--fs-xs); word-break:keep-all; text-align:center; }
-.joint.none { border-style:dashed; color:var(--line-2); }
-.joint b { color:var(--fg); }
+.stack { position:relative; }
+.stack svg.wires { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; z-index:1; }
+.stack .layer + .layer { border-top:1px solid var(--line); }
+.stack .layer.edge { border-top:2px solid var(--fg); border-bottom:2px solid var(--fg); }
+.stack .lbody .sf { position:relative; z-index:2; background:var(--card); }
+.stack .lbody .sf.linked { border-color:var(--accent); }
+path.w { fill:none; stroke:var(--accent); stroke-width:1.3; opacity:.4; }
+path.w.far { stroke-dasharray:5 4; opacity:.28; }
+.stack.focus path.w { opacity:.06; }
+.stack.focus path.w.hl { opacity:1; stroke-width:2.2; }
+.stack.focus .lbody .sf { opacity:.35; }
+.stack.focus .lbody .sf.hl { opacity:1; color:var(--fg); border-color:var(--accent); }
+.stackhint { color:var(--sub); font-size:var(--fs-sm); margin:calc(-1 * var(--sp-2)) 0 var(--sp-3); word-break:keep-all; }
 @media (max-width:760px) { .layer { grid-template-columns:minmax(0,1fr); } .layer .lname { border-right:0; border-bottom:1px solid var(--line); } }
 </style>
 <main class="home">
   <div class="rh2">컴퓨터 계층</div>
-  <div class="stack">
-    {% for s in stages %}
+  <p class="stackhint">실선 = 이웃한 층 노트 사이의 링크 · 점선 = 층을 건너뛴 링크 · 칩에 마우스를 올리면 그 노트의 연결만</p>
+  <div class="stack" data-edges='{{ stages.edges }}'>
+    <svg class="wires" aria-hidden="true"></svg>
+    {% for s in stages.layers %}
     <section class="layer {{s.side}}">
       <div class="lname"><span class="side">{{ {'app': '응용', 'sw': '소프트웨어', 'edge': '하드웨어 ↔ 소프트웨어 경계', 'hw': '하드웨어'}[s.side] }}</span><b>{{s.title}} <span class="rchip">{{s.total}}편</span></b><small>{{s.desc}}</small></div>
       <div class="lbody">
-        <div class="subfields">{% for c in s.chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div>
-        {% if s.far %}<div class="far">건너뛰어 이어진 층: {% for o in s.far %}<span title="{{o.ex}}">{{o.stage}} {{o.n}}</span>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+        <div class="subfields">{% for c in s.chips %}<a class="sf{% if c.tip %} linked{% endif %}" data-o="{{c.o}}" href="{{c.href}}"{% if c.tip %} title="이어진 노트: {{c.tip}}"{% endif %}>{{c.text}}</a>{% endfor %}</div>
       </div>
     </section>
-    {% if s.next %}<div class="joint{% if not s.next.n %} none{% endif %}" title="{{s.next.ex}}">{% if s.next.n %}↕ 이어진 노트 <b>{{s.next.n}}쌍</b>{% else %}↕ 이어진 노트 없음{% endif %}</div>{% endif %}
     {% endfor %}
   </div>
+  <script>(function () {
+    var stack = document.querySelector('.stack'), svg = stack.querySelector('svg.wires');
+    var edges = JSON.parse(stack.dataset.edges), NS = 'http://www.w3.org/2000/svg';
+    function chip(o) { return stack.querySelector('[data-o="' + o + '"]'); }
+    function draw() {
+      var R = stack.getBoundingClientRect();
+      svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      edges.forEach(function (e) {
+        var a = chip(e.a), b = chip(e.b); if (!a || !b) return;
+        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        if (ra.top > rb.top) { var t = ra; ra = rb; rb = t; }
+        var x1 = ra.left + ra.width / 2 - R.left, y1 = ra.bottom - R.top;
+        var x2 = rb.left + rb.width / 2 - R.left, y2 = rb.top - R.top, d = (y2 - y1) / 2;
+        var p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + d) + ' ' + x2 + ',' + (y2 - d) + ' ' + x2 + ',' + y2);
+        p.setAttribute('class', 'w' + (e.far ? ' far' : ''));
+        p.dataset.a = e.a; p.dataset.b = e.b; svg.appendChild(p);
+      });
+    }
+    function clear() { stack.classList.remove('focus'); stack.querySelectorAll('.hl').forEach(function (x) { x.classList.remove('hl'); }); }
+    stack.addEventListener('mouseover', function (ev) {
+      var c = ev.target.closest('[data-o]'); clear(); if (!c) return;
+      var o = c.dataset.o; stack.classList.add('focus'); c.classList.add('hl');
+      svg.querySelectorAll('path').forEach(function (p) {
+        if (p.dataset.a === o || p.dataset.b === o) { p.classList.add('hl'); chip(p.dataset.a === o ? p.dataset.b : p.dataset.a).classList.add('hl'); }
+      });
+    });
+    stack.addEventListener('mouseleave', clear);
+    window.addEventListener('resize', draw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    draw();
+  })();</script>
 
   <section class="toc">
     <div class="rh2">전체 노트</div>
