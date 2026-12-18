@@ -16,6 +16,34 @@ source: ["DDCA RISC-V edition Ch.3 (Sequential Logic Design)", "Study/CS/Compute
 
 동기식 회로에서는 `현재 상태 → 조합논리 → 다음 상태`를 clock 경계로 나눈다. reset의 동기/비동기 여부, 활성 극성, 해제 시점도 설계 계약이다. 초기화되지 않은 상태를 시뮬레이터의 0으로 가정하면 실제 회로와 어긋날 수 있다.
 
+### 게이트로 만드는 저장 소자
+**SR 래치 — NOR 2개를 엇갈려 연결**
+$$Q = \overline{R + \overline{Q}}, \qquad \overline{Q} = \overline{S + Q}$$
+
+| S | R | Q | $\overline{Q}$ | 뜻 |
+|---|---|---|---|---|
+| 0 | 0 | 이전 Q | 이전 $\overline{Q}$ | 유지 — 두 NOR가 서로의 출력을 붙잡는다 |
+| 0 | 1 | 0 | 1 | reset |
+| 1 | 0 | 1 | 0 | set |
+| 1 | 1 | 0 | 0 | 금지 — Q와 $\overline{Q}$가 같아지고, 동시에 0으로 풀면 어느 쪽으로 갈지 정해지지 않는다 |
+
+**D 래치 — SR 래치 앞에 AND 2개**
+- $S = D \cdot CLK$, $R = \overline{D} \cdot CLK$. S와 R이 동시에 1이 될 수 없어 금지 상태가 사라진다.
+- CLK = 1: 투명 — Q가 D를 그대로 따라간다.
+- CLK = 0: 불투명 — 마지막 값을 유지한다.
+
+**D 플립플롭 — D 래치 2개를 반대 클록으로 이음 (master-slave)**
+- master 래치는 $\overline{CLK}$로, slave 래치는 CLK로 연다.
+- CLK = 0: master가 투명이라 D를 따라가고, slave는 닫혀서 Q를 유지한다.
+- CLK가 0 → 1로 바뀌는 순간: master가 닫히며 그때의 D를 붙잡고, slave가 열려 그 값을 Q로 내보낸다.
+- 결과: **상승 엣지 순간의 D만** Q로 들어간다. 래치는 레벨(CLK가 1인 동안 내내), 플립플롭은 엣지(바뀌는 순간)로 동작한다.
+
+**enable·reset 붙이기**
+- **enable 플립플롭**: D 앞에 2:1 MUX를 둔다. $D_{FF} = EN \cdot D + \overline{EN} \cdot Q$. enable이 0이면 자기 값을 다시 넣어 유지한다. 클록 선에 AND를 거는 방식(clock gating)은 glitch와 skew 위험이 있어서 따로 검증된 셀로만 한다.
+- **동기 reset**: $D_{FF} = \overline{RESET} \cdot D$. 다음 클록 엣지에 0이 된다.
+- **비동기 reset**: 래치 내부 노드에 직접 연결해 클록과 무관하게 바로 0으로 만든다. 해제 순간이 클록 엣지와 겹치면 metastability가 생길 수 있어서, 해제는 클록에 맞춰 동기화한다.
+- **레지스터**: 같은 CLK를 쓰는 플립플롭 N개를 묶은 것이다.
+
 ## FSM (finite state machine)
 
 ### 구성: 레지스터 하나 + 조합논리 두 덩어리
@@ -314,11 +342,20 @@ $$t_{ccq}+t_{cd}\ge t_{hold}+t_{skew}$$
 
 $t_{pcq}/t_{ccq}$는 clock-to-Q의 최대/최소 지연, $t_{pd}/t_{cd}$는 조합 경로의 최대/최소 지연이다. positive skew는 setup을 돕지만 hold를 어렵게 한다. clock을 느리게 하면 setup 위반은 완화할 수 있지만 같은 edge의 hold 위반은 일반적으로 해결되지 않는다.
 
+**계산 예시** (skew 0)
+- setup: $t_{pcq}$ = 40 ps, 가장 긴 조합 경로 $t_{pd}$ = 350 ps, $t_{setup}$ = 30 ps → $T \ge 40 + 350 + 30 = 420$ ps. 최대 클록 주파수 = 1 / 420 ps ≈ 2.38 GHz.
+- hold: $t_{ccq}$ = 30 ps, 가장 짧은 조합 경로 $t_{cd}$ = 25 ps, $t_{hold}$ = 70 ps → $30 + 25 = 55 < 70$. 15 ps 모자라서 hold 위반이다.
+- hold 위반은 클록을 느리게 해도 고쳐지지 않는다(식에 T가 없다). 짧은 경로에 버퍼를 넣어 $t_{cd}$를 15 ps 이상 늘려야 한다. 칩이 나온 뒤 hold 위반이 발견되면 어떤 클록에서도 동작하지 않는다.
+
 ## 비동기 입력과 metastability
 
 setup/hold 구간에 입력이 변하면 출력이 일정 시간 0/1로 정착하지 않을 수 있다. 2단 synchronizer는 단일 비트 제어 신호의 실패 확률을 낮추지만 0으로 만들지는 않는다. 여러 비트 데이터를 각각 2단으로 통과시키면 서로 다른 시점의 비트가 합쳐질 수 있다. 데이터 전달에는 handshake·Gray code·비동기 FIFO 등 적절한 CDC 방식이 필요하다.
 
 [[04-02_Pipelining]]은 상태 경계로 긴 조합 경로를 나눠 주파수를 높이지만, 레지스터 비용과 단계 간 제어가 추가된다.
+
+## 출처
+- Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition* Ch.3(3.2 래치·플립플롭, 3.3 동기 설계, 3.4 FSM, 3.5 타이밍)
+- Weste & Harris, *CMOS VLSI Design* 4판 10장(순차 회로)
 
 ## TODO(검증 필요)
 
