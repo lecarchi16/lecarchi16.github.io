@@ -22,7 +22,8 @@ SITE_SUB = "컴퓨터 아키텍처 · 프로그래밍 언어 · 컴파일러 · 
 FIELDS = [("Theory_of_Computation", "계산 이론", "01_Theory_of_Computation", "CS_Core/Theory_Math/Theory_of_Computation"),
           ("Programming_Languages", "프로그래밍 언어", "02_Programming_Languages", "CS_Core/Languages/Programming_Languages"),
           ("Compilers", "컴파일러", "03_Compilers", "CS_Core/Languages/Compilers"),
-          ("Computer_Graphics", "그래픽스", "05_Computer_Graphics", "CS_Domains/Graphics/Computer_Graphics")]
+          ("Computer_Graphics", "그래픽스", "05_Computer_Graphics", "CS_Domains/Graphics/Computer_Graphics"),
+          ("Verification", "검증", "06_Verification", "CS_Core/Languages/Verification")]
 ARCH_LABEL = "컴퓨터 아키텍처"
 ARCH_DIR = "04_Computer_Architecture"
 ARCH_FIRST = "00-01_System_Data_Movement"  # 상단 메뉴가 여는 첫 단원 — 왼쪽에 전체 목차
@@ -68,10 +69,16 @@ STAGES = [
     ("계산 이론", "모든 층의 바탕 — 무엇을 계산할 수 있나: 오토마타, 형식 언어, 튜링 기계",
      ["01_Automata_And_Programming_Languages", "02_Formal_Language_Two_Roles", "03_Automata_To_Hardware_FSM"],
      None, None),
+    ("검증", "계산 이론에서 이어짐 — 각 층이 명세대로 동작하는지 확인·증명: 테스팅, 프로그램 분석, 모델 체킹, 연역적 검증",
+     ["00_Common_Foundations", "01_Testing_Theory", "03_Program_Analysis", "04_Automated_Reasoning", "05_Model_Checking",
+      "06_Deductive_Verification"],
+     None, None),
 ]
 THEORY = 8
+VERIFY = 9
 # 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호(앞 2자리·5자리)로 나눈다
-STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 7, "01_Theory_of_Computation": 8}
+STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 7, "01_Theory_of_Computation": 8,
+                "06_Verification": 9}
 ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 5, "08": 4, "08-02": 6, "08-03": 6, "08-04": 6, "08-05": 6}
 STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
                   "11-09_Compiler_Dataflow_Dynamic_Kernels": 2, "10-05_LLM_Serving": 2, "10-06_PD_Disaggregation": 2,
@@ -479,7 +486,7 @@ def stage_flow(pages):
                        "groups": [{"label": g, "chips": chips(ss)} for g, ss in groups]})
     for i, st in enumerate(STAGES):
         layers[i]["kids"] = [layers[j] for j, sj in enumerate(STAGES) if sj[4] == i]
-    return {"theory": layers[THEORY], "root": layers[0]}
+    return {"theory": layers[THEORY], "verify": layers[VERIFY], "root": layers[0]}
 
 
 def field_connections(page, pages, links):

@@ -2124,7 +2124,8 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
   .flow li + li::before { display:none; } }
 .theory { border:2px solid var(--accent); border-radius:14px; background:var(--accent-soft); padding:var(--sp-4); margin-bottom:var(--sp-7); }
 .thead, .layer { text-align:center; }
-.thead { margin-bottom:var(--sp-4); }
+.thead { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-4); }
+.thead .tarrow { color:var(--accent); font-size:14px; }
 .thead b, .layer b { display:block; font-size:var(--fs-lg); }
 .thead small, .layer small { display:block; color:var(--sub); font-size:var(--fs-sm); line-height:1.5; margin:2px 0 var(--sp-3); word-break:keep-all; }
 .thead .subfields, .layer .subfields { justify-content:center; margin:0; }
@@ -2136,7 +2137,7 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
 .joint span { font-size:var(--fs-sm); font-weight:600; color:var(--fg); text-align:center; word-break:keep-all; padding:3px 0; }
 .joint em { font-style:normal; font-size:12px; line-height:1; }
 .branch { display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); gap:var(--sp-4); }
-@media (max-width:760px) { .branch { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:760px) { .branch, .thead { grid-template-columns:minmax(0,1fr); } .thead .tarrow { transform:rotate(90deg); justify-self:center; } }
 </style>
 <main class="home">
   {% macro node(s) %}
@@ -2149,8 +2150,14 @@ const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).
   <div class="rh2">칩에서 위로 쌓기</div>
   {% set th = stages.theory %}
   <div class="theory">
-    <div class="thead"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small>
-      <div class="subfields">{% for c in th.groups[0].chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+    {% set vf = stages.verify %}
+    <div class="thead">
+      <div class="tbox"><b>{{th.title}} <span class="rchip">{{th.total}}편</span></b><small>{{th.desc}}</small>
+        <div class="subfields">{% for c in th.groups[0].chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+      <div class="tarrow" aria-hidden="true">▶</div>
+      <div class="tbox"><b>{{vf.title}} <span class="rchip">{{vf.total}}편</span></b><small>{{vf.desc}}</small>
+        <div class="subfields">{% for c in vf.groups[0].chips %}<a class="sf" href="{{c.href}}">{{c.text}}</a>{% endfor %}</div></div>
+    </div>
     {{ node(stages.root) }}
   </div>
 </main>
