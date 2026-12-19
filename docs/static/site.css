@@ -309,7 +309,7 @@ details.sidelinks summary:hover { color:var(--fg); }
 .mdbox .mermaid { display:flex; justify-content:center; margin:var(--sp-4) 0; overflow-x:auto; padding-top:var(--sp-2); }
 .mdbox .mermaid svg { overflow:visible; max-width:100%; height:auto; }
 .mdbox figure { margin:16px 0; width:100%; }
-.mdbox figure svg { display:block; width:100%; max-width:800px; height:auto; margin:0 auto; }
+.mdbox figure svg { display:block; width:100%; max-width:100%; height:auto; margin:0 auto; }
 .mdbox figure svg text { font-family:inherit; }
 
 /* ============ 논문 카드 ============ */

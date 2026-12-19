@@ -31,7 +31,7 @@ status: draft-claude
 
 알파벳은 {0, 1}. 1의 개수가 짝수인 문자열만 "예"라고 하는 기계다.
 
-<figure><svg viewBox="0 0 520 200" role="img" aria-label="짝·홀 두 상태를 가진 유한 오토마타. 0은 제자리, 1은 반대 상태로 이동">
+<figure><svg viewBox="0 0 520 200" style="max-width:600px" role="img" aria-label="짝·홀 두 상태를 가진 유한 오토마타. 0은 제자리, 1은 반대 상태로 이동">
 <defs><marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker></defs>
 <line x1="70" y1="112" x2="130" y2="112" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#ahA)"/>
 <text x="70" y="100" font-size="13" fill="var(--sub)">시작</text>
