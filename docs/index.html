@@ -24,6 +24,7 @@
     <a href="06_Verification/index.html">Verification</a>
     <a href="04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a>
     <a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
+    <a href="04_Computer_Architecture/16-01_SSD_Organization.html">Storage</a>
     <a href="03_Compilers/index.html">Compiler &amp; Runtime</a>
     <a href="02_Programming_Languages/index.html">Programming Languages</a>
     <a href="07_Operating_Systems/index.html">Operating Systems</a>
@@ -43,7 +44,7 @@ function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='d
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
 <div class="cols">
-  <aside class="side"><div class="eyebrow">분야</div><nav class="weeks"><a href="01_Theory_of_Computation/index.html">Theory of Computation</a><a href="06_Verification/index.html">Verification</a><a href="04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a><a href="03_Compilers/index.html">Compiler &amp; Runtime</a><a href="02_Programming_Languages/index.html">Programming Languages</a><a href="07_Operating_Systems/index.html">Operating Systems</a><a href="04_Computer_Architecture/08-01_DSA.html">Accelerator</a><a href="05_Computer_Graphics/index.html">Computer Graphics</a></nav></aside>
+  <aside class="side"><div class="eyebrow">분야</div><nav class="weeks"><a href="01_Theory_of_Computation/index.html">Theory of Computation</a><a href="06_Verification/index.html">Verification</a><a href="04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a><a href="04_Computer_Architecture/16-01_SSD_Organization.html">Storage</a><a href="03_Compilers/index.html">Compiler &amp; Runtime</a><a href="02_Programming_Languages/index.html">Programming Languages</a><a href="07_Operating_Systems/index.html">Operating Systems</a><a href="04_Computer_Architecture/08-01_DSA.html">Accelerator</a><a href="05_Computer_Graphics/index.html">Computer Graphics</a></nav></aside>
   <section class="rhero"><div class="eyebrow">Overview</div><h1>전체 구조</h1></section>
 <main class="home">
   
@@ -62,8 +63,8 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
     
     <div class="joint" aria-label="회로로 데이터패스와 제어 FSM을 만든다"><i></i><span>회로로 데이터패스와 제어 FSM을 만든다</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a></b><small>명령어를 실행하는 기계 — ISA, 파이프라인, 캐시, 메모리, 입출력</small>
-      <div class="kinds"><span>CPU</span><span>캐시</span><span>메모리 (DRAM·HBM)</span><span>저장장치 (NAND·SSD)</span><span>인터커넥트 (PCIe·CXL)</span><span>OS 접점</span><span>시스템 (SoC·데이터센터)</span><span>AI 워크로드</span><span>성능·전력</span><span>보안</span><span>신흥 컴퓨팅</span></div></section>
-    <div class="branch" style="--n:3"><div class="col">
+      <div class="kinds"><span>CPU</span><span>캐시</span><span>메모리 (DRAM·HBM)</span><span>인터커넥트 (PCIe·CXL)</span><span>OS 접점</span><span>시스템 (SoC·데이터센터)</span><span>AI 워크로드</span><span>성능·전력</span><span>보안</span><span>신흥 컴퓨팅</span></div></section>
+    <div class="branch" style="--n:4"><div class="col">
     <div class="joint" aria-label="ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다"><i></i><span>ISA — 하드웨어가 실행할 명령어를 컴파일러가 만든다</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="03_Compilers/01_Compiler_Flow.html">Compiler &amp; Runtime</a></b><small>소스를 기계어로, 모델을 GPU·NPU 커널로</small>
       <div class="kinds"><span>범용 (GCC·LLVM)</span><span>GPU (CUDA·HIP·SYCL)</span><span>ML (XLA·TVM·Triton·torch.compile)</span><span>LLM 서빙 런타임 (vLLM·SGLang)</span><span>실행 모델</span></div></section>
@@ -86,7 +87,7 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
     <div class="branch" style="--n:2"><div class="col">
     <div class="joint" aria-label="그래픽스와 범용 병렬 연산"><i></i><span>그래픽스와 범용 병렬 연산</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="04_Computer_Architecture/07-01_GPU_Architecture.html">GPU</a></b><small>수천 개 스레드를 warp로 묶어 돌리는 SIMT 프로세서</small>
-      </section>
+      <div class="kinds"><span>코어 설계</span><span>시스템</span></div></section>
     
     <div class="joint" aria-label="GPU가 렌더링 파이프라인을 돌린다"><i></i><span>GPU가 렌더링 파이프라인을 돌린다</span><i></i><em>▼</em></div>
     <section class="layer"><b><a href="05_Computer_Graphics/00_Rendering_Pipeline_Overview.html">Computer Graphics</a></b><small>GPU 위의 렌더링 파이프라인 — 장면을 화면 픽셀로</small>
@@ -100,6 +101,11 @@ b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(
       </section>
     
   </div></div>
+  </div><div class="col">
+    <div class="joint" aria-label="메모리 계층의 맨 아래 — DMA·NVMe로 메모리와 데이터를 주고받는다"><i></i><span>메모리 계층의 맨 아래 — DMA·NVMe로 메모리와 데이터를 주고받는다</span><i></i><em>▼</em></div>
+    <section class="layer"><b><a href="04_Computer_Architecture/16-01_SSD_Organization.html">Storage</a></b><small>전원이 꺼져도 데이터를 담는 장치 — NAND 플래시, SSD 컨트롤러·FTL, 신뢰성, 저장 시스템 소프트웨어</small>
+      <div class="kinds"><span>기초</span><span>FTL</span><span>신뢰성·보안</span><span>시스템</span></div></section>
+    
   </div></div>
   
     

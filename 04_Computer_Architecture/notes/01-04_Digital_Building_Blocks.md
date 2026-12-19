@@ -438,6 +438,9 @@ endmodule
 
 [[01-02_Combinational_Logic]]의 선택·덧셈과 [[01-03_Sequential_Logic]]의 상태를 결합한 블록들이 [[04-01_Datapath]]을 만든다.
 
+- 같은 ALU·곱셈기를 레인 여러 개로 복제하면 GPU의 CUDA 코어가 된다([[07-05_CUDA_Core_Design]]).
+- 곱셈기를 저정밀로 줄이고 내적 트리로 묶으면 텐서코어가 된다([[07-06_Tensor_Core_Design]]).
+
 ## 출처
 - Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition* Ch.5(가산기·ALU·시프터·곱셈기·메모리 어레이·레지스터 파일)
 - Patterson & Hennessy, *Computer Organization and Design RISC-V Edition* 부록 A(ALU 1비트 조각과 플래그), 3.3(곱셈)

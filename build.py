@@ -52,7 +52,6 @@ STAGES = [
       ("캐시", ["05-01_Cache_Memory_Hierarchy", "05-02_Cache_Coherence", "05-08_Prefetching_Compression"]),
       ("메모리 (DRAM·HBM)", ["05-03_Virtual_Memory_MMU_TLB", "05-04_DRAM_Organization", "05-05_DDR_LPDDR",
                             "05-06_HBM", "05-07_PIM_NDP", "05-09_Persistent_Memory"]),
-      ("저장장치 (NAND·SSD)", ["05-10_NAND_Flash", "05-11_HBF", "05-12_Storage_Systems_RAID", "05-13_SSD_File_Systems"]),
       ("인터커넥트 (PCIe·CXL)", ["09-01_Interconnection_Networks", "09-02_PCIe", "09-03_CXL", "09-04_UCIe_Chiplets",
                                 "09-05_CoWoS_2.5D_Packaging", "09-06_Scale_Up_Fabric", "09-07_GPU_Collectives_Symmetric_Memory",
                                 "09-08_Photonic_Interconnect"]),
@@ -84,7 +83,10 @@ STAGES = [
      ["08-01_DSA", "08-06_CGRA", "08-07_DSA_Sparse_Matrix_Graph", "08-08_DSA_Crypto_SAT_Vision"],
      "CPU가 맡기는 병렬 연산을 전용 하드웨어가 맡는다", 1),
     ("GPU", "수천 개 스레드를 warp로 묶어 돌리는 SIMT 프로세서",
-     ["07-01_GPU_Architecture", "07-03_GPU_Multitenancy", "07-04_GPU_Storage"],
+     # 강의 순서 — 코어 설계는 디지털 논리의 ALU·곱셈기에서 이어진다
+     [("코어 설계", [("07-01_GPU_Architecture", "1강 SM 구조"), ("07-05_CUDA_Core_Design", "2강 CUDA 코어"),
+                    ("07-06_Tensor_Core_Design", "3강 텐서코어")]),
+      ("시스템", [("07-03_GPU_Multitenancy", "4강 멀티테넌시"), ("07-04_GPU_Storage", "5강 GPU × 저장장치")])],
      "그래픽스와 범용 병렬 연산", 4),
     ("NPU", "신경망 행렬 연산 전용 — systolic array, 희소성",
      ["08-02_AI_Accelerators", "08-03_Accelerator_Sparsity", "08-04_Accelerator_Multitenancy",
@@ -104,20 +106,33 @@ STAGES = [
     ("Operating Systems", "프로그램을 실행하고 자원을 나눠주는 시스템 소프트웨어 — 프로세스, 스케줄링, 동기화, 가상메모리, 파일시스템",
      [("가상화", []), ("병행성", []), ("영속성", [])],
      "특권 모드·인터럽트·가상메모리 — ISA의 특권 부분을 OS가 쓴다", 1),
+    # 메모리 계층의 맨 아래 — 강의 순서로 묶는다
+    ("Storage", "전원이 꺼져도 데이터를 담는 장치 — NAND 플래시, SSD 컨트롤러·FTL, 신뢰성, 저장 시스템 소프트웨어",
+     [("기초", [("16-01_SSD_Organization", "1강 SSD 구조"), ("05-10_NAND_Flash", "2강 NAND 셀·동작"),
+               ("16-02_Advanced_NAND_Commands", "3강 고급 NAND 명령")]),
+      ("FTL", [("16-03_FTL_Address_Translation_GC", "4강 주소 변환·GC"), ("16-04_GC_Optimizations", "5강 GC 최적화"),
+               ("16-05_Mapping_Cache", "6강 매핑 캐시"), ("16-06_Mapping_Advanced", "7강 매핑 II·ZNS"),
+               ("16-07_Wear_Leveling", "8강 wear leveling")]),
+      ("신뢰성·보안", [("16-08_NAND_Reliability_ECC", "9강 신뢰성·ECC"), ("16-10_Storage_Security", "10강 보안")]),
+      ("시스템", [("16-09_Cross_Layer_NVMe", "11강 NVMe·계층 간 최적화"), ("16-12_Storage_IO_Stack", "12강 I/O 스택"),
+                 ("05-13_SSD_File_Systems", "13강 SSD 배치·파일시스템"), ("05-12_Storage_Systems_RAID", "14강 RAID"),
+                 ("16-11_In_Storage_Processing", "15강 저장장치 안 연산"), ("05-11_HBF", "부록 HBF")])],
+     "메모리 계층의 맨 아래 — DMA·NVMe로 메모리와 데이터를 주고받는다", 1),
 ]
 THEORY = 8
 VERIFY = 9
-KID_ORDER = [2, 10, 4]
+KID_ORDER = [2, 10, 4, 11]
 # 위 목록 밖의 노트가 어느 층에 속하는지 — 분야 폴더가 기본, 아키텍처는 단원 번호(앞 2자리·5자리)로 나눈다
 STAGE_BY_DIR = {"03_Compilers": 2, "02_Programming_Languages": 3, "05_Computer_Graphics": 7, "01_Theory_of_Computation": 8,
                 "06_Verification": 9, "07_Operating_Systems": 10}
-ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 5, "08": 4, "08-02": 6, "08-03": 6, "08-04": 6, "08-05": 6}
+ARCH_UNIT_STAGE = {"01": 0, "14": 0, "07": 5, "08": 4, "08-02": 6, "08-03": 6, "08-04": 6, "08-05": 6,
+                   "16": 11, "05-10": 11, "05-11": 11, "05-12": 11, "05-13": 11}
 STAGE_OVERRIDE = {"18_Execution_Models": 2, "07-02_GPU_Compiler": 2, "11-08_Compiler_Code_Generation": 2,
                   "11-09_Compiler_Dataflow_Dynamic_Kernels": 2, "10-05_LLM_Serving": 2, "10-06_PD_Disaggregation": 2,
                   "10-08_Looped_Model_Serving": 2}
 
 # 상단 메뉴·왼쪽 목록의 분야 = 첫 화면 그림. (속한 층 번호, 분야 개요 폴더) — 파일 위치·주소는 그대로
-NAV_LAYERS = [([8], "01_Theory_of_Computation"), ([9], "06_Verification"), ([0], None), ([1], None),
+NAV_LAYERS = [([8], "01_Theory_of_Computation"), ([9], "06_Verification"), ([0], None), ([1], None), ([11], None),
               ([2], "03_Compilers"), ([3], "02_Programming_Languages"), ([10], "07_Operating_Systems"), ([4, 5, 6], None),
               ([7], "05_Computer_Graphics")]
 NAV_OF_STAGE = {st: i for i, (sts, _) in enumerate(NAV_LAYERS) for st in sts}

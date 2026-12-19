@@ -170,22 +170,75 @@
    {
     "stem": "05-09_Persistent_Memory",
     "name": "영속 메모리"
+   }
+  ]
+ },
+ {
+  "label": "저장장치",
+  "topics": [
+   {
+    "stem": "16-01_SSD_Organization",
+    "name": "SSD 구조"
    },
    {
     "stem": "05-10_NAND_Flash",
     "name": "NAND Flash"
    },
    {
-    "stem": "05-11_HBF",
-    "name": "HBF"
+    "stem": "16-02_Advanced_NAND_Commands",
+    "name": "고급 NAND 명령"
+   },
+   {
+    "stem": "16-03_FTL_Address_Translation_GC",
+    "name": "주소 변환 · GC"
+   },
+   {
+    "stem": "16-04_GC_Optimizations",
+    "name": "GC 최적화"
+   },
+   {
+    "stem": "16-05_Mapping_Cache",
+    "name": "매핑 캐시"
+   },
+   {
+    "stem": "16-06_Mapping_Advanced",
+    "name": "매핑 II · ZNS"
+   },
+   {
+    "stem": "16-07_Wear_Leveling",
+    "name": "wear leveling"
+   },
+   {
+    "stem": "16-08_NAND_Reliability_ECC",
+    "name": "신뢰성 · ECC"
+   },
+   {
+    "stem": "16-10_Storage_Security",
+    "name": "저장장치 보안"
+   },
+   {
+    "stem": "16-09_Cross_Layer_NVMe",
+    "name": "NVMe · 계층 간 최적화"
+   },
+   {
+    "stem": "16-12_Storage_IO_Stack",
+    "name": "저장 I/O 스택"
+   },
+   {
+    "stem": "05-13_SSD_File_Systems",
+    "name": "SSD 배치 · 파일시스템"
    },
    {
     "stem": "05-12_Storage_Systems_RAID",
     "name": "저장장치 · 스토리지 시스템"
    },
    {
-    "stem": "05-13_SSD_File_Systems",
-    "name": "SSD 배치 · 파일시스템"
+    "stem": "16-11_In_Storage_Processing",
+    "name": "저장장치 안 연산"
+   },
+   {
+    "stem": "05-11_HBF",
+    "name": "HBF"
    }
   ]
  },
@@ -212,6 +265,14 @@
    {
     "stem": "07-01_GPU_Architecture",
     "name": "GPU 아키텍처"
+   },
+   {
+    "stem": "07-05_CUDA_Core_Design",
+    "name": "CUDA 코어 설계"
+   },
+   {
+    "stem": "07-06_Tensor_Core_Design",
+    "name": "텐서코어 설계"
    },
    {
     "stem": "07-02_GPU_Compiler",

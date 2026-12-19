@@ -24,6 +24,7 @@
     <a href="../06_Verification/index.html">Verification</a>
     <a href="../04_Computer_Architecture/01-01_Number_Systems_Boolean_Algebra.html">Digital Logic &amp; VLSI</a>
     <a href="../04_Computer_Architecture/00-01_System_Data_Movement.html">Computer Architecture</a>
+    <a href="../04_Computer_Architecture/16-01_SSD_Organization.html">Storage</a>
     <a href="../03_Compilers/index.html">Compiler &amp; Runtime</a>
     <a href="../02_Programming_Languages/index.html">Programming Languages</a>
     <a href="../07_Operating_Systems/index.html">Operating Systems</a>
@@ -43,7 +44,7 @@ function apply(t){if(t){root.setAttribute('data-theme',t);}b.textContent=(t==='d
 apply(saved);
 b.addEventListener('click',function(){var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');var nx=cur==='dark'?'light':'dark';apply(nx);try{localStorage.setItem('radar-theme',nx);}catch(e){}});})();</script>
 <div class="cols archnote">
-  <aside class="side"><div class="eyebrow">Accelerator</div><nav class="weeks"><a href="08-01_DSA.html">DSA · 도메인 특화</a><a href="08-06_CGRA.html">CGRA · 재구성 어레이</a><a href="08-07_DSA_Sparse_Matrix_Graph.html">DSA — 희소 행렬·그래프</a><a href="08-08_DSA_Crypto_SAT_Vision.html">DSA — 암호·SAT·비전 전용기</a></nav><div class="eyebrow">GPU</div><nav class="weeks"><a href="07-01_GPU_Architecture.html">GPU 아키텍처</a><a href="07-03_GPU_Multitenancy.html">GPU 멀티테넌시</a><a href="07-04_GPU_Storage.html" class="now">GPU × 저장장치</a></nav><div class="eyebrow">NPU</div><nav class="weeks"><a href="08-02_AI_Accelerators.html">DSA — AI 가속기 / NPU</a><a href="08-03_Accelerator_Sparsity.html">DSA — 가속기 희소성(Sparsity)</a><a href="08-04_Accelerator_Multitenancy.html">DSA — AI 가속기 멀티테넌시</a><a href="08-05_Wafer_Scale_Accelerators.html">DSA — 웨이퍼스케일 가속기</a></nav></aside>
+  <aside class="side"><div class="eyebrow">Accelerator</div><nav class="weeks"><a href="08-01_DSA.html">DSA · 도메인 특화</a><a href="08-06_CGRA.html">CGRA · 재구성 어레이</a><a href="08-07_DSA_Sparse_Matrix_Graph.html">DSA — 희소 행렬·그래프</a><a href="08-08_DSA_Crypto_SAT_Vision.html">DSA — 암호·SAT·비전 전용기</a></nav><div class="eyebrow">GPU</div><nav class="weeks"><a href="07-01_GPU_Architecture.html">GPU 아키텍처</a><a href="07-05_CUDA_Core_Design.html">CUDA 코어 설계</a><a href="07-06_Tensor_Core_Design.html">텐서코어 설계</a><a href="07-03_GPU_Multitenancy.html">GPU 멀티테넌시</a><a href="07-04_GPU_Storage.html" class="now">GPU × 저장장치</a></nav><div class="eyebrow">NPU</div><nav class="weeks"><a href="08-02_AI_Accelerators.html">DSA — AI 가속기 / NPU</a><a href="08-03_Accelerator_Sparsity.html">DSA — 가속기 희소성(Sparsity)</a><a href="08-04_Accelerator_Multitenancy.html">DSA — AI 가속기 멀티테넌시</a><a href="08-05_Wafer_Scale_Accelerators.html">DSA — 웨이퍼스케일 가속기</a></nav></aside>
   <section class="rhero"><div class="eyebrow">Accelerator</div><h1>GPU × 저장장치 연동</h1></section>
   <details class="doctoc" open><summary>이 문서 목차</summary><nav id="doctoc" aria-label="이 문서 목차"></nav></details>
   <main><div id="notemd" class="mdbox"></div></main>
