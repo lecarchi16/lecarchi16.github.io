@@ -27,10 +27,32 @@ $$Q = \overline{R + \overline{Q}}, \qquad \overline{Q} = \overline{S + Q}$$
 | 1 | 0 | 1 | 0 | set |
 | 1 | 1 | 0 | 0 | 금지 — Q와 $\overline{Q}$가 같아지고, 동시에 0으로 풀면 어느 쪽으로 갈지 정해지지 않는다 |
 
+```verilog
+module sr_latch (
+    input  wire s, r,
+    output wire q, qn
+);
+    nor g1 (q,  r, qn);
+    nor g2 (qn, s, q);
+endmodule
+```
+- 두 NOR 게이트의 출력이 서로의 입력이 되는 고리를 그대로 연결했다. 시뮬레이터는 이 고리를 값이 안정될 때까지 반복 계산한다.
+
 **D 래치 — SR 래치 앞에 AND 2개**
 - $S = D \cdot CLK$, $R = \overline{D} \cdot CLK$. S와 R이 동시에 1이 될 수 없어 금지 상태가 사라진다.
 - CLK = 1: 투명 — Q가 D를 그대로 따라간다.
 - CLK = 0: 불투명 — 마지막 값을 유지한다.
+
+```verilog
+module d_latch (
+    input  wire clk, d,
+    output reg  q
+);
+    always @(*)
+        if (clk) q = d;            // clk = 0이면 대입이 없어 값을 유지 → 래치
+endmodule
+```
+- `clk = 0`일 때 대입하는 문장이 없다. 그래서 값을 유지해야 하고, 합성 도구는 래치를 만든다. 조합 블록에서 `else`를 빠뜨리면 같은 일이 의도와 상관없이 생긴다.
 
 **D 플립플롭 — D 래치 2개를 반대 클록으로 이음 (master-slave)**
 - master 래치는 $\overline{CLK}$로, slave 래치는 CLK로 연다.
@@ -38,11 +60,46 @@ $$Q = \overline{R + \overline{Q}}, \qquad \overline{Q} = \overline{S + Q}$$
 - CLK가 0 → 1로 바뀌는 순간: master가 닫히며 그때의 D를 붙잡고, slave가 열려 그 값을 Q로 내보낸다.
 - 결과: **상승 엣지 순간의 D만** Q로 들어간다. 래치는 레벨(CLK가 1인 동안 내내), 플립플롭은 엣지(바뀌는 순간)로 동작한다.
 
+```verilog
+module dff_ms (
+    input  wire clk, d,
+    output wire q
+);
+    wire m;
+    d_latch master (.clk(~clk), .d(d), .q(m));   // clk = 0일 때 열림
+    d_latch slave  (.clk(clk),  .d(m), .q(q));   // clk = 1일 때 열림
+endmodule
+```
+- 래치 두 개를 반대 클록으로 이었을 뿐인데, 시뮬레이션에서 상승 엣지 순간의 D만 Q로 나온다. 실제 설계에서는 플립플롭을 이렇게 손으로 만들지 않고 `always @(posedge clk)`로 쓴다(아래).
+
 **enable·reset 붙이기**
 - **enable 플립플롭**: D 앞에 2:1 MUX를 둔다. $D_{FF} = EN \cdot D + \overline{EN} \cdot Q$. enable이 0이면 자기 값을 다시 넣어 유지한다. 클록 선에 AND를 거는 방식(clock gating)은 glitch와 skew 위험이 있어서 따로 검증된 셀로만 한다.
 - **동기 reset**: $D_{FF} = \overline{RESET} \cdot D$. 다음 클록 엣지에 0이 된다.
 - **비동기 reset**: 래치 내부 노드에 직접 연결해 클록과 무관하게 바로 0으로 만든다. 해제 순간이 클록 엣지와 겹치면 metastability가 생길 수 있어서, 해제는 클록에 맞춰 동기화한다.
 - **레지스터**: 같은 CLK를 쓰는 플립플롭 N개를 묶은 것이다.
+
+```verilog
+module dff_en_sr (
+    input  wire clk, rst, en, d,
+    output reg  q
+);
+    always @(posedge clk)
+        if (rst)     q <= 1'b0;    // 동기 reset: 다음 엣지에 0
+        else if (en) q <= d;
+endmodule
+
+module dff_ar (
+    input  wire clk, rst_n, d,
+    output reg  q
+);
+    always @(posedge clk or negedge rst_n)
+        if (!rst_n) q <= 1'b0;     // 비동기 reset: rst_n이 0이 되는 즉시 0
+        else        q <= d;
+endmodule
+```
+- 비동기 reset은 감지 목록에 `negedge rst_n`을 넣는다. rst_n이 0이 되는 순간 클록 없이 블록이 실행된다.
+- 신호 이름 끝의 `_n`은 0일 때 동작(active-low)한다는 관례다.
+- N비트 레지스터는 `output reg [N-1:0] q`로 폭만 늘리면 된다.
 
 ## FSM (finite state machine)
 

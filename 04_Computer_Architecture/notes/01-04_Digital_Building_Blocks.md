@@ -98,6 +98,33 @@ ALU는 덧셈·뺄셈·AND·OR·비교 등의 결과 중 제어 신호로 하나
 - **7 < −8 인가 (SLT)**: B = 1000. 7 − (−8) = 0111 + 0111 + 1 = 1111. 부호 비트만 보면 음수라 "작다"로 틀리게 나온다. V = 1이라서 SLT = 1 XOR 1 = **0**(작지 않음)으로 맞게 나온다.
 - **같은 비트를 부호 없이 (SLTU)**: B = 1000은 부호 없이 8이다. 위 계산의 $c_4$ = 0이라 SLTU = 1, 즉 7 < 8이다.
 
+**Verilog** — 위 제어 코드 표와 플래그 식을 그대로 옮긴 것이다. 모든 코드는 Icarus Verilog 12로 확인했다. 문법은 [[01-05_HDL]].
+```verilog
+module alu #(parameter N = 32) (
+    input  wire [N-1:0] a, b,
+    input  wire [2:0]   op,
+    output reg  [N-1:0] y,
+    output wire         zero, neg, carry, ovf
+);
+    wire         sub = (op == 3'b001) || (op == 3'b101);
+    wire [N-1:0] bb  = sub ? ~b : b;                     // B 반전
+    wire [N:0]   sum = {1'b0, a} + {1'b0, bb} + sub;     // c0 = sub
+    assign carry = sum[N];
+    assign ovf   = (a[N-1] == bb[N-1]) && (sum[N-1] != a[N-1]);
+    always @(*) begin
+        case (op)
+            3'b000, 3'b001: y = sum[N-1:0];
+            3'b010:         y = a & b;
+            3'b011:         y = a | b;
+            3'b101:         y = {{(N-1){1'b0}}, sum[N-1] ^ ovf};   // SLT
+            default:        y = {N{1'bx}};
+        endcase
+    end
+    assign zero = (y == 0);
+    assign neg  = y[N-1];
+endmodule
+```
+
 ### 곱셈기 — 부분곱을 더한다
 - $n \times n$비트 곱셈은 부분곱 $n$개를 만든다. 부분곱 $i$ = A AND $b_i$를 $i$비트 왼쪽으로 민 것이다. AND 게이트 $n^2$개가 필요하다.
 - 배열 곱셈기는 부분곱을 가산기 $n-1$줄로 차례로 더한다. 결과는 $2n$비트다.
@@ -108,6 +135,20 @@ ALU는 덧셈·뺄셈·AND·OR·비교 등의 결과 중 제어 신호로 하나
 	- $b_3$ = 0 → 0
 	- 합: 10110 + 101100 = 1000010 → 8비트 결과 0100 0010 = 66
 - 빠른 곱셈기는 부분곱을 Wallace·Dadda 트리(carry-save 가산기)로 줄인 뒤 마지막에 한 번만 빠른 가산기를 쓴다. 부호 있는 곱셈은 Booth 인코딩으로 부분곱 수를 줄인다.
+
+```verilog
+module mul4 (
+    input  wire [3:0] a, b,
+    output wire [7:0] p
+);
+    wire [7:0] pp0 = b[0] ? {4'b0, a}       : 8'b0;   // 부분곱: a를 i비트 민 것
+    wire [7:0] pp1 = b[1] ? {3'b0, a, 1'b0} : 8'b0;
+    wire [7:0] pp2 = b[2] ? {2'b0, a, 2'b0} : 8'b0;
+    wire [7:0] pp3 = b[3] ? {1'b0, a, 3'b0} : 8'b0;
+    assign p = pp0 + pp1 + pp2 + pp3;
+endmodule
+```
+- 4비트 × 4비트 256가지를 모두 `a * b`와 비교해 맞는 것을 확인했다. 실제 설계에서는 `assign p = a * b;` 한 줄로 쓰고, 합성 도구가 곱셈기 구조를 고른다.
 
 ## 시프터·MUX 트리
 
@@ -147,6 +188,19 @@ MUX는 결과 선택 외에 bypass·주소·입력 선택에도 쓰인다. 기�
 - 단마다 비트당 2:1 MUX 하나라서 8비트 × 3단 = MUX 24개다.
 - 같은 입력을 산술 오른쪽으로 2비트 밀면 부호 비트 1을 채워 11101100, 논리 오른쪽이면 0을 채워 00101100이다.
 
+```verilog
+module barrel8 (
+    input  wire [7:0] x,
+    input  wire [2:0] sh,
+    output wire [7:0] y
+);
+    wire [7:0] s1 = sh[0] ? {x[6:0],  1'b0} : x;     // 1비트 단
+    wire [7:0] s2 = sh[1] ? {s1[5:0], 2'b0} : s1;    // 2비트 단
+    assign     y  = sh[2] ? {s2[3:0], 4'b0} : s2;    // 4비트 단
+endmodule
+```
+- 오른쪽 시프트는 단마다 `{1'b0, s[7:1]}`처럼 반대로 밀면 되고, 산술 오른쪽은 0 대신 부호 비트를 채운다. 연산자로는 `x >> sh`, `$signed(x) >>> sh`다.
+
 ## 순차 빌딩 블록 — 카운터·시프트 레지스터
 **카운터**
 - N비트 카운터 = N비트 레지스터 + 1을 더하는 가산기. 매 클록 $Q \leftarrow Q + 1$, reset이면 0이다.
@@ -154,10 +208,44 @@ MUX는 결과 선택 외에 bypass·주소·입력 선택에도 쓰인다. 기�
 - 4비트 카운터는 0000 → 0001 → … → 1111 → 0000으로 돈다(2⁴ = 16개 상태).
 - 플립플롭 출력을 다음 플립플롭의 클록으로 쓰는 ripple 카운터는 작지만 비트마다 지연이 쌓여 출력이 동시에 바뀌지 않는다. 동기 설계에서는 모든 비트가 같은 클록을 쓰는 위 구조를 쓴다.
 
+```verilog
+module counter #(parameter N = 4) (
+    input  wire         clk, rst, en,
+    output reg  [N-1:0] q
+);
+    always @(posedge clk)
+        if (rst)     q <= 0;
+        else if (en) q <= q + 1'b1;
+endmodule
+```
+
 **시프트 레지스터**
 - **직렬 입력 → 병렬 출력(SIPO)**: 플립플롭 $i$의 D에 플립플롭 $i-1$의 Q를 연결한다. 매 클록 한 비트씩 밀려 들어오고, N클록 뒤 N비트가 병렬로 나온다.
 - **병렬 입력 → 직렬 출력(PISO)**: 각 플립플롭 앞에 2:1 MUX를 두고, load = 1이면 병렬 데이터를, 0이면 옆 플립플롭의 값을 받는다.
 - 쓰이는 곳: SPI·UART 같은 직렬 통신, 칩 테스트용 scan chain(모든 플립플롭을 한 줄 시프트 레지스터로 이어 값을 넣고 뺀다).
+
+```verilog
+module sipo #(parameter N = 8) (
+    input  wire         clk, sin,
+    output reg  [N-1:0] q
+);
+    always @(posedge clk)
+        q <= {q[N-2:0], sin};
+endmodule
+
+module piso #(parameter N = 8) (
+    input  wire         clk, load,
+    input  wire [N-1:0] d,
+    output wire         sout
+);
+    reg [N-1:0] q;
+    always @(posedge clk)
+        if (load) q <= d;                  // 병렬로 한 번에 넣고
+        else      q <= {q[N-2:0], 1'b0};   // 한 비트씩 밀어 낸다
+    assign sout = q[N-1];
+endmodule
+```
+- 10110010을 MSB부터 SIPO에 넣으면 8클록 뒤 그대로 나오고, PISO에 11001010을 넣고 8번 밀면 같은 순서로 나오는 것을 확인했다.
 
 **LFSR — 선형 되먹임 시프트 레지스터**
 - 시프트 레지스터의 몇 비트를 XOR해서 다시 맨 앞에 넣는다.
@@ -165,6 +253,17 @@ MUX는 결과 선택 외에 bypass·주소·입력 선택에도 쓰인다. 기�
 	- 0001 → 0010 → 0100 → 1001 → 0011 → 0110 → 1101 → 1010 → 0101 → 1011 → 0111 → 1111 → 1110 → 1100 → 1000 → 0001
 	- 0000을 뺀 15개 상태를 모두 돈 뒤 처음으로 돌아온다(최대 주기 $2^4 - 1$).
 - 쓰이는 곳: 의사 난수, CRC 계산, 칩 자체 테스트(BIST)의 입력 생성.
+
+```verilog
+module lfsr4 (
+    input  wire       clk, rst,
+    output reg  [3:0] q
+);
+    always @(posedge clk)
+        if (rst) q <= 4'b0001;
+        else     q <= {q[2:0], q[3] ^ q[2]};      // 왼쪽으로 밀고 Q3 XOR Q2를 맨 뒤에
+endmodule
+```
 
 ## 레지스터파일과 메모리 어레이
 
@@ -213,6 +312,21 @@ MUX는 결과 선택 외에 bypass·주소·입력 선택에도 쓰인다. 기�
 - **x0**: 저장 소자 없이 0에 묶고, 쓰기 enable을 만들지 않는다.
 - **같은 사이클에 같은 레지스터를 쓰고 읽으면**: 쓰기는 클록 엣지에 일어나므로 그 사이클의 읽기는 옛 값을 본다. 5단계 파이프라인은 레지스터 파일을 반 사이클 앞에서 쓰고 뒤에서 읽게 만들거나, forwarding으로 새 값을 넘긴다.
 - **포트 비용**: 읽기 포트 하나는 MUX 한 벌이다. 슈퍼스칼라처럼 포트가 늘면 MUX와 배선이 포트 수에 비례해 늘어서, 큰 레지스터 파일은 플립플롭 대신 다중 포트 SRAM 셀로 만든다.
+
+```verilog
+module regfile (
+    input  wire        clk, we,
+    input  wire [4:0]  ra1, ra2, wa,
+    input  wire [31:0] wd,
+    output wire [31:0] rd1, rd2
+);
+    reg [31:0] r [0:31];
+    always @(posedge clk)
+        if (we && wa != 5'd0) r[wa] <= wd;        // 쓰기: 클록 엣지, x0 제외
+    assign rd1 = (ra1 == 5'd0) ? 32'd0 : r[ra1];  // 읽기: 조합, x0은 항상 0
+    assign rd2 = (ra2 == 5'd0) ? 32'd0 : r[ra2];
+endmodule
+```
 
 ### 메모리 셀 — SRAM과 DRAM
 - SRAM: 전원이 있는 동안 상태를 유지하는 셀·wordline·bitline·sense amplifier로 구성하며 refresh가 필요 없다.
@@ -296,6 +410,18 @@ MUX는 결과 선택 외에 bypass·주소·입력 선택에도 쓰인다. 기�
 **ROM으로 논리 함수 만들기**
 - 주소 = 입력, 저장된 데이터 = 출력이면 ROM 하나가 진리표 그 자체다. $k$입력·$m$출력 함수는 $2^k 	imes m$비트 ROM이다.
 - 예: 2입력 XOR는 4 × 1비트 ROM에 주소 00·01·10·11 순서로 0·1·1·0을 저장한다.
+
+```verilog
+module rom_xor (
+    input  wire [1:0] addr,
+    output wire       y
+);
+    reg rom [0:3];
+    initial begin rom[0] = 1'b0; rom[1] = 1'b1; rom[2] = 1'b1; rom[3] = 1'b0; end
+    assign y = rom[addr];
+endmodule
+```
+- `initial`로 넣은 내용은 FPGA에서는 비트스트림에 들어가 ROM 초깃값이 된다. 큰 ROM은 `$readmemh("file.hex", rom);`로 파일에서 읽는다.
 - 입력이 늘면 ROM 크기가 $2^k$로 커진다.
 
 **PLA**
